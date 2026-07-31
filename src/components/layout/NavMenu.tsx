@@ -1,0 +1,63 @@
+import Link from "next/link";
+import { Button } from "@/components/UX-UI/Button";
+import { cn } from "@/lib/utils";
+import { NavDropdown } from "./NavDropdown";
+import { MAIN_ACTION, NAV_ITEMS } from "./navigation";
+
+interface NavMenuProps {
+  /** Etiqueta del landmark. Debe ser distinta en cada `<nav>` de la página. */
+  label: string;
+  className?: string;
+}
+
+/**
+ * Enlaces del sitio más la acción principal. Lo comparten el header y la barra
+ * sticky para que no puedan divergir.
+ *
+ * Oculto por debajo de `lg` hasta que exista el menú móvil.
+ */
+export const NavMenu = ({ label, className }: NavMenuProps) => (
+  <nav
+    aria-label={label}
+    // `self-stretch` y la lista a `h-full`: el desplegable necesita medir el alto
+    // de la fila del header para poder colgar de su borde inferior. Los enlaces
+    // siguen centrados verticalmente dentro de su hueco.
+    // `items-stretch`, no `items-center`: con los hijos centrados, la lista medía
+    // el alto de sus enlaces (48px) en vez del de la fila, y el desplegable —que
+    // cuelga de `top-full`— arrancaba dentro del header. Los ~40px que quedaban
+    // tapados por el fondo blanco del header se leían como un hueco vacío arriba
+    // del submenú.
+    className={cn("hidden items-stretch gap-8 self-stretch lg:flex", className)}
+  >
+    {/* Separación mínima entre enlaces: el relleno horizontal de cada uno ya
+        aporta aire, y sumarle hueco los dejaba flotando sueltos en la fila alta. */}
+    <ul className="flex h-full flex-wrap items-center justify-end gap-1">
+      {NAV_ITEMS.map((item) => (
+        <li key={item.href} className="h-full">
+          {item.children ? (
+            <NavDropdown item={item} />
+          ) : (
+            <span className="flex h-full items-center">
+              <Link
+                href={item.href}
+                className="inline-flex h-12 items-center rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-surface-alt"
+              >
+                {item.label}
+              </Link>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <Button
+      href={MAIN_ACTION.href}
+      variant="success"
+      size="lg"
+      // `self-center` porque el `nav` estira a sus hijos y el botón mide 48px.
+      className="h-12 self-center px-6 text-sm"
+    >
+      {MAIN_ACTION.label}
+    </Button>
+  </nav>
+);

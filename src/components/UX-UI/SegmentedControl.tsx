@@ -1,0 +1,62 @@
+import Link from "next/link";
+import type { ComponentType, SVGProps } from "react";
+import { cn } from "@/lib/utils";
+
+export interface SegmentItem {
+  label: string;
+  href: string;
+  active: boolean;
+  icon?: ComponentType<SVGProps<SVGSVGElement>>;
+}
+
+interface SegmentedControlProps {
+  items: SegmentItem[];
+  /** Nombre del grupo para lectores de pantalla. */
+  label: string;
+  className?: string;
+}
+
+/**
+ * Control segmentado: opciones excluyentes en una misma barra.
+ *
+ * Son enlaces, igual que `Tabs`: cada segmento muestra contenido distinto y eso
+ * es una URL propia. La diferencia con `Tabs` es de jerarquía visual, no de
+ * comportamiento — el segmentado agrupa secciones de primer nivel y las pestañas
+ * subdividen la sección activa.
+ *
+ * Server Component: quien renderiza decide cuál está activo comparando con la URL.
+ */
+export const SegmentedControl = ({
+  items,
+  label,
+  className,
+}: SegmentedControlProps) => (
+  <nav
+    aria-label={label}
+    className={cn(
+      "flex h-10 items-center rounded-control border border-dark-blue-100 bg-surface p-1",
+      className,
+    )}
+  >
+    <ul className="flex h-full w-full items-center justify-center gap-1">
+      {items.map(({ label: text, href, active, icon: Icon }) => (
+        <li key={href} className="h-full">
+          <Link
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex h-full items-center gap-1 rounded-lg px-3 text-base leading-5 font-semibold",
+              "transition-colors duration-150",
+              active
+                ? "bg-green-500 text-white"
+                : "text-neutral-600 hover:text-neutral-900",
+            )}
+          >
+            {Icon && <Icon aria-hidden className="size-5" strokeWidth={1.5} />}
+            {text}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </nav>
+);

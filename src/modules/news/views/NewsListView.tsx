@@ -1,0 +1,109 @@
+import { AccessAside } from "@/components/layout/AccessAside";
+import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
+import { Container } from "@/components/UX-UI/Container";
+import { content } from "@/content/services";
+import type { PostSort } from "@/content/services/contentSource";
+import { EmptyState } from "@/shared/components/EmptyState";
+import { NewsFilters } from "../components/NewsFilters";
+import { NewsListCard } from "../components/NewsListCard";
+
+const PAGE_SIZE = 6;
+
+export interface NewsListFilters {
+  page: number;
+  /** Texto libre de búsqueda. */
+  search?: string;
+  authorId?: string;
+  categorySlug?: string;
+  sort?: PostSort;
+}
+
+/**
+ * Listado de noticias.
+ *
+ * Server Component: los filtros llegan desde la URL ya normalizados y los datos
+ * se resuelven aquí, así que el cliente no carga ni el catálogo de categorías ni
+ * las notas. La única parte interactiva es la barra de filtros, y solo escribe en
+ * la URL.
+ *
+ * Las opciones de los desplegables se piden a la fuente, no se derivan de la
+ * página actual: filtrar por una categoría que solo aparece en la página 3 tiene
+ * que poder hacerse desde la 1.
+ */
+export const NewsListView = async ({
+  page,
+  search,
+  authorId,
+  categorySlug,
+  sort,
+}: NewsListFilters) => {
+  const [result, categories, authors] = await Promise.all([
+    content.listPosts({
+      page,
+      limit: PAGE_SIZE,
+      search,
+      authorId,
+      categorySlug,
+      sort,
+    }),
+    content.listCategories(),
+    content.listAuthors(),
+  ]);
+
+  const hasFilters = Boolean(search || authorId || categorySlug);
+
+  return (
+    <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <Breadcrumb
+          items={[{ label: "Home", href: "/" }, { label: "Noticias" }]}
+        />
+
+        <div className="flex flex-col">
+          <h1 className="font-display text-display-sm text-neutral-900">
+            Noticias
+          </h1>
+          <p className="text-title-lg text-blue-900">
+            Mantente informado sobre el desarrollo de los juegos.
+          </p>
+        </div>
+
+        <NewsFilters
+          page={result.page}
+          totalPages={result.totalPages}
+          categories={categories.map((category) => ({
+            value: category.slug,
+            label: category.name,
+          }))}
+          authors={authors.map((author) => ({
+            value: author.id,
+            label: author.name,
+          }))}
+        />
+
+        {/* El encabezado y los filtros se conservan con el listado vacío: sin
+            ellos no habría forma de deshacer el filtro que lo dejó así. */}
+        {result.items.length === 0 ? (
+          <EmptyState
+            className="mt-8"
+            message={
+              hasFilters
+                ? "No hay noticias para los filtros seleccionados."
+                : "Aún no hay noticias publicadas."
+            }
+          />
+        ) : (
+          <ul className="flex flex-col gap-8 pt-8">
+            {result.items.map((post, index) => (
+              <li key={post.id}>
+                <NewsListCard post={post} priority={index === 0} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <AccessAside />
+    </Container>
+  );
+};
