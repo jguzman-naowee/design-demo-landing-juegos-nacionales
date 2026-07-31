@@ -2,21 +2,32 @@ import { LANDING_SLUG } from "@/config/site";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/locales";
 import { http, type ApiResponse } from "@/services/baseRequest";
 import {
+  toAuthor,
   toBanner,
   toFaq,
   toNavigation,
   toOrganization,
   toPost,
+  toTaxonomy,
 } from "../adapters";
 import type {
+  AuthorDto,
   BannerDto,
   FaqDto,
   NavigationDto,
   OrganizationDto,
   PaginatedDto,
   PostDto,
+  TaxonomyDto,
 } from "../dto/cms.dto";
-import type { Banner, Faq, Navigation, Organization } from "../types";
+import type {
+  Author,
+  Banner,
+  Faq,
+  Navigation,
+  Organization,
+  Taxonomy,
+} from "../types";
 import {
   emptyPage,
   type ContentSource,
@@ -60,6 +71,9 @@ export const cmsSource: ContentSource = {
       limit = 10,
       categorySlug,
       tagSlug,
+      search,
+      authorId,
+      sort = "recent",
       locale = DEFAULT_LOCALE,
     } = query;
 
@@ -67,10 +81,19 @@ export const cmsSource: ContentSource = {
       params: scoped(locale, {
         page,
         limit,
-        sort: "-published_at",
+        sort: sort === "oldest" ? "published_at" : "-published_at",
         depth: 2,
         ...(categorySlug ? { "where[category.slug][equals]": categorySlug } : {}),
         ...(tagSlug ? { "where[tags.slug][in]": tagSlug } : {}),
+        ...(authorId ? { "where[author][equals]": authorId } : {}),
+        // Payload no tiene un "buscar en varios campos": se declara un `or` con
+        // una condición por campo.
+        ...(search
+          ? {
+              "where[or][0][title][like]": search,
+              "where[or][1][excerpt][like]": search,
+            }
+          : {}),
       }),
     });
 
@@ -96,6 +119,20 @@ export const cmsSource: ContentSource = {
     });
     const dto = unwrapList(response).docs[0];
     return dto ? toPost(dto, locale) : null;
+  },
+
+  async listCategories(locale = DEFAULT_LOCALE): Promise<Taxonomy[]> {
+    const response = await http.get<PaginatedDto<TaxonomyDto>>("/categories", {
+      params: scoped(locale, { sort: "name", limit: 100 }),
+    });
+    return unwrapList(response).docs.map(toTaxonomy);
+  },
+
+  async listAuthors(locale = DEFAULT_LOCALE): Promise<Author[]> {
+    const response = await http.get<PaginatedDto<AuthorDto>>("/authors", {
+      params: scoped(locale, { sort: "name", limit: 100, depth: 1 }),
+    });
+    return unwrapList(response).docs.map(toAuthor);
   },
 
   async listBanners(placement, locale = DEFAULT_LOCALE): Promise<Banner[]> {
