@@ -1,7 +1,7 @@
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/UX-UI/Button";
 import { cn } from "@/lib/utils";
+import { NavDropdown } from "./NavDropdown";
 import { MAIN_ACTION, NAV_ITEMS } from "./navigation";
 
 interface NavMenuProps {
@@ -19,21 +19,33 @@ interface NavMenuProps {
 export const NavMenu = ({ label, className }: NavMenuProps) => (
   <nav
     aria-label={label}
-    className={cn("hidden items-center gap-12 lg:flex", className)}
+    // `self-stretch` y la lista a `h-full`: el desplegable necesita medir el alto
+    // de la fila del header para poder colgar de su borde inferior. Los enlaces
+    // siguen centrados verticalmente dentro de su hueco.
+    // `items-stretch`, no `items-center`: con los hijos centrados, la lista medía
+    // el alto de sus enlaces (48px) en vez del de la fila, y el desplegable —que
+    // cuelga de `top-full`— arrancaba dentro del header. Los ~40px que quedaban
+    // tapados por el fondo blanco del header se leían como un hueco vacío arriba
+    // del submenú.
+    className={cn("hidden items-stretch gap-8 self-stretch lg:flex", className)}
   >
-    <ul className="flex flex-wrap items-center justify-end gap-3">
+    {/* Separación mínima entre enlaces: el relleno horizontal de cada uno ya
+        aporta aire, y sumarle hueco los dejaba flotando sueltos en la fila alta. */}
+    <ul className="flex h-full flex-wrap items-center justify-end gap-1">
       {NAV_ITEMS.map((item) => (
-        <li key={item.href}>
-          <Link
-            href={item.href}
-            className="inline-flex h-12 items-center gap-2 rounded-control px-6 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-surface-alt"
-          >
-            {item.label}
-            {/* Decorativo mientras el submenú no exista. */}
-            {item.hasSubmenu ? (
-              <ChevronDown aria-hidden className="size-5 text-green-400" />
-            ) : null}
-          </Link>
+        <li key={item.href} className="h-full">
+          {item.children ? (
+            <NavDropdown item={item} />
+          ) : (
+            <span className="flex h-full items-center">
+              <Link
+                href={item.href}
+                className="inline-flex h-12 items-center rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-surface-alt"
+              >
+                {item.label}
+              </Link>
+            </span>
+          )}
         </li>
       ))}
     </ul>
@@ -42,7 +54,8 @@ export const NavMenu = ({ label, className }: NavMenuProps) => (
       href={MAIN_ACTION.href}
       variant="success"
       size="lg"
-      className="h-12 px-6 text-sm"
+      // `self-center` porque el `nav` estira a sus hijos y el botón mide 48px.
+      className="h-12 self-center px-6 text-sm"
     >
       {MAIN_ACTION.label}
     </Button>

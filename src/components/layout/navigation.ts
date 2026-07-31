@@ -9,14 +9,28 @@
 export interface NavItem {
   label: string;
   href: string;
-  /** Marca el enlace que en el diseño lleva chevron de submenú. */
-  hasSubmenu?: boolean;
+  /**
+   * Enlaces del desplegable. Con `children`, el elemento se renderiza como
+   * disparador de submenú; sin ellos, como enlace normal.
+   *
+   * El propio `href` sigue siendo un destino válido: el submenú es un atajo a sus
+   * secciones, no la única forma de llegar.
+   */
+  children?: { label: string; href: string }[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
   { label: "Noticias", href: "/noticias" },
   { label: "Deportistas", href: "/deportistas" },
-  { label: "Soporte técnico", href: "/soporte", hasSubmenu: true },
+  {
+    label: "Soporte técnico",
+    href: "/soporte",
+    children: [
+      { label: "Soporte técnico", href: "/soporte" },
+      { label: "Directorio", href: "/soporte?seccion=directorio" },
+      { label: "PQRS", href: "/soporte?seccion=pqrs" },
+    ],
+  },
 ];
 
 export const MAIN_ACTION = {

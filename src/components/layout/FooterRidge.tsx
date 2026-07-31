@@ -56,11 +56,32 @@ const LAYERS: Layer[] = [
   { color: "var(--color-footer-surface)", edge: 95 },
 ];
 
-/** Retardo entre capas, en ms. Marca el ritmo de la cascada. */
-const STAGGER = 160;
+/** Separación entre la primera capa y la segunda, en ms. */
+const FIRST_GAP = 170;
 
-/** La capa de encima entra primero, para que cada franja asome bajo la anterior. */
-const delayOf = (index: number) => (LAYERS.length - 1 - index) * STAGGER;
+/**
+ * Cuánto se acorta cada separación respecto a la anterior. La cascada acelera: la
+ * primera franja se hace esperar y las siguientes se van encimando, que es lo que
+ * hace que el gesto se lea como un plisado y no como cuatro animaciones sueltas.
+ */
+const DECAY = 0.55;
+
+/**
+ * Retardo acumulado de cada capa. La de encima entra primero —índice más alto—
+ * para que cada franja asome por debajo de la anterior.
+ */
+const delayOf = (index: number) => {
+  const step = LAYERS.length - 1 - index;
+  let delay = 0;
+  let gap = FIRST_GAP;
+
+  for (let i = 0; i < step; i += 1) {
+    delay += gap;
+    gap *= DECAY;
+  }
+
+  return Math.round(delay);
+};
 
 export const FooterRidge = ({ className }: { className?: string }) => {
   const root = useRef<HTMLDivElement>(null);

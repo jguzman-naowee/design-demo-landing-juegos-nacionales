@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // useMemo/useCallback a mano (mismo criterio que landing-web-olympic-cycle).
   reactCompiler: true,
 
+
   images: {
     // El CMS servirá las imágenes desde S3/CloudFront. next/image bloquea hosts
     // remotos no declarados → 400. Se añaden aquí cuando el bucket se defina (F4).

@@ -23,7 +23,10 @@ export const GallerySection = () => (
   <section aria-labelledby="galeria" className="bg-surface py-16">
     <Container className="flex flex-wrap items-center justify-between gap-10">
       <div className="flex flex-col gap-4">
-        <h2 id="galeria" className="font-display text-display-xs text-neutral-900">
+        <h2
+          id="galeria"
+          className="font-display text-display-xs text-neutral-900"
+        >
           Galería multimedia
         </h2>
         <p className="text-base leading-6 text-neutral-600">

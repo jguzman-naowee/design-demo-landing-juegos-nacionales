@@ -28,7 +28,11 @@ const itemClass = cn(
   "text-sm font-semibold transition-colors",
 );
 
-export const Pagination = ({ state, buildHref, className }: PaginationProps) => {
+export const Pagination = ({
+  state,
+  buildHref,
+  className,
+}: PaginationProps) => {
   if (state.totalPages <= 1) return null;
 
   const pages = buildPageRange(state.page, state.totalPages);

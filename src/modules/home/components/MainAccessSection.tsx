@@ -1,62 +1,6 @@
-import {
-  BookOpen,
-  CalendarDays,
-  ClipboardList,
-  FileText,
-  Ruler,
-  Users,
-} from "lucide-react";
-import {
-  BoxSelector,
-  type BoxSelectorTone,
-} from "@/components/UX-UI/BoxSelector";
+import { BoxSelector } from "@/components/UX-UI/BoxSelector";
 import { Container } from "@/components/UX-UI/Container";
-import type { ComponentType, SVGProps } from "react";
-
-interface Access {
-  label: string;
-  href: string;
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
-  tone: BoxSelectorTone;
-}
-
-/**
- * Accesos de la sección. Son navegación fija, no contenido editable: viven en
- * código hasta que el CMS gestione más que noticias y medios.
- */
-const ACCESSES: Access[] = [
-  {
-    label: "Historia de los juegos",
-    href: "/historia",
-    icon: BookOpen,
-    tone: "greenStrong",
-  },
-  { label: "Reglas deportivas", href: "/reglamento", icon: Ruler, tone: "red" },
-  {
-    label: "Boletines técnicos",
-    href: "/boletines",
-    icon: FileText,
-    tone: "yellow",
-  },
-  {
-    label: "Formularios de permisos",
-    href: "/formularios",
-    icon: ClipboardList,
-    tone: "yellow",
-  },
-  {
-    label: "Manual de convivencia",
-    href: "/convivencia",
-    icon: Users,
-    tone: "green",
-  },
-  {
-    label: "Cronograma",
-    href: "/cronograma",
-    icon: CalendarDays,
-    tone: "red",
-  },
-];
+import { ACCESSES } from "@/config/access";
 
 /**
  * Accesos principales. Rejilla de tarjetas-enlace centrada bajo el banner.

@@ -24,6 +24,8 @@ interface BoxSelectorProps {
   /** Componente de icono (lucide-react o cualquier SVG que acepte className). */
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   tone?: BoxSelectorTone;
+  /** Marca el acceso de la página en la que ya estás. */
+  active?: boolean;
   className?: string;
 }
 
@@ -40,6 +42,7 @@ export const BoxSelector = ({
   href,
   icon: Icon,
   tone = "green",
+  active,
   className,
 }: BoxSelectorProps) => {
   const { border, icon } = TONES[tone];
@@ -47,10 +50,14 @@ export const BoxSelector = ({
   return (
     <NextLink
       href={href}
+      // `aria-current` además del color: el estado activo no puede depender solo
+      // de un fondo (WCAG 1.4.1).
+      aria-current={active ? "page" : undefined}
       className={cn(
-        "flex h-14 items-center gap-1.5 rounded-control border bg-surface py-2 pr-6 pl-1.5",
-        "transition-colors duration-150 hover:bg-surface-alt",
+        "flex h-14 items-center gap-1.5 rounded-control border py-2 pr-6 pl-1.5",
+        "transition-colors duration-150",
         border,
+        active ? "bg-surface-muted" : "bg-surface hover:bg-surface-alt",
         className,
       )}
     >

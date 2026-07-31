@@ -17,7 +17,11 @@ interface BadgeProps {
   className?: string;
 }
 
-export const Badge = ({ children, tone = "neutral", className }: BadgeProps) => (
+export const Badge = ({
+  children,
+  tone = "neutral",
+  className,
+}: BadgeProps) => (
   <span
     className={cn(
       "inline-flex items-center rounded-full px-2.5 py-1",

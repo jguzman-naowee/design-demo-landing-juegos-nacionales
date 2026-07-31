@@ -19,6 +19,36 @@ export const formatDate = (
   }).format(date);
 };
 
+/**
+ * "Viernes, mayo 16 de 2025" — encabezado de nota y tarjetas del listado.
+ *
+ * `Intl` en español da "viernes, 16 de mayo de 2025"; el diseño pide el mes
+ * delante y el día en mayúscula, así que se recomponen las partes en vez de
+ * parsear la cadena formateada.
+ */
+export const formatLongDate = (
+  value: string | Date,
+  locale: Locale = DEFAULT_LOCALE,
+): string => {
+  const date = typeof value === "string" ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return "";
+
+  const parts = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).formatToParts(date);
+
+  const get = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value ?? "";
+
+  const weekday = get("weekday");
+  const capitalized = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+
+  return `${capitalized}, ${get("month")} ${get("day")} de ${get("year")}`;
+};
+
 /** "12 mar" — para agendas y tarjetas compactas. */
 export const formatShortDate = (
   value: string | Date,

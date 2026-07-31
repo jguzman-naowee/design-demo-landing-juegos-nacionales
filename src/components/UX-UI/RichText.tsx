@@ -4,6 +4,13 @@ import { Paragraph } from "./Paragraph";
 
 interface RichTextProps {
   value: RichTextValue;
+  /** Contraste del cuerpo. `strong` para el texto de una nota completa. */
+  tone?: "default" | "strong";
+  /**
+   * Tamaño del cuerpo. Va aquí y no en el `className` del contenedor porque cada
+   * párrafo trae el suyo, y una clase en el padre no lo sobreescribe.
+   */
+  size?: "sm" | "md" | "lg";
   className?: string;
 }
 
@@ -18,12 +25,19 @@ interface RichTextProps {
  * el problema P2: HTML crudo sin sanitizar, cargando además la presentación del
  * consumidor. El contenido llega estructurado y la landing decide su diseño.
  */
-export const RichText = ({ value, className }: RichTextProps) => {
+export const RichText = ({
+  value,
+  tone = "default",
+  size = "md",
+  className,
+}: RichTextProps) => {
   if (value.format === "plain") {
     return (
       <div className={cn("flex flex-col gap-4", className)}>
         {value.paragraphs.map((paragraph, index) => (
-          <Paragraph key={index}>{paragraph}</Paragraph>
+          <Paragraph key={index} tone={tone} size={size}>
+            {paragraph}
+          </Paragraph>
         ))}
       </div>
     );

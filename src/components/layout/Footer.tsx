@@ -22,16 +22,43 @@ export const Footer = () => (
 
     {/* Deja libre el alto del remate. */}
     <div className="pt-26 md:pt-44">
-      <Container className="flex flex-col gap-12 pb-10 md:flex-row md:gap-16 md:pb-16">
-        <Image
-          src="/Media/Logos/colombia-olimpico-footer.svg"
-          alt="Comité Olímpico Colombiano"
-          width={123}
-          height={99}
-          className="h-auto w-30 shrink-0 self-start"
-        />
+      {/* El bloque logo + columnas se centra como conjunto en vez de estirarse:
+          con `flex-1` en las columnas, el sobrante caía todo a la derecha y
+          "Redes" quedaba a media pantalla del borde. */}
+      <Container className="flex flex-col gap-12 pb-10 md:flex-row md:justify-center md:gap-16 md:pb-16">
+        {/*
+          Las dos versiones del logo apiladas: la blanca visible y la de color
+          encima, que aparece al pasar el ratón. Se cruzan con `opacity`, no
+          cambiando el `src`: así la de color ya está descargada cuando toca
+          mostrarla y no hay parpadeo la primera vez.
 
-        <div className="flex flex-1 flex-wrap gap-x-12 gap-y-10">
+          Solo la blanca lleva `alt` — la de color es la misma información, y
+          anunciarla dos veces sobra.
+        */}
+        {/*
+          El `::after` amplía 20px el área que dispara el hover sin tocar la
+          maquetación: es absoluto, así que no ocupa espacio ni desplaza nada.
+          Un `padding` mayor sí movería el logo respecto a las columnas.
+        */}
+        <div className="group relative h-auto w-30 shrink-0 self-start after:absolute after:-inset-5 after:content-['']">
+          <Image
+            src="/Media/Logos/colombia-olimpico-footer.svg"
+            alt="Comité Olímpico Colombiano"
+            width={123}
+            height={99}
+            className="h-auto w-full transition-opacity duration-300 group-hover:opacity-0"
+          />
+          <Image
+            src="/Media/Logos/colombia-olimpico-color.svg"
+            alt=""
+            aria-hidden
+            width={123}
+            height={99}
+            className="absolute inset-0 h-auto w-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-x-12 gap-y-10">
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title} className="flex flex-col gap-2">
               <h2 className="text-xl leading-6 font-bold">{column.title}</h2>

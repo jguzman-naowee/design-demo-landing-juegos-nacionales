@@ -49,13 +49,21 @@ type ButtonAsLink = CommonProps &
  * verse idénticos.
  */
 export const Button = (props: ButtonAsButton | ButtonAsLink) => {
-  const { children, variant = "primary", size = "md", className, ...rest } =
-    props;
+  const {
+    children,
+    variant = "primary",
+    size = "md",
+    className,
+    ...rest
+  } = props;
   const classes = cn(base, VARIANTS[variant], SIZES[size], className);
 
   if (rest.href !== undefined) {
     return (
-      <NextLink {...(rest as ComponentProps<typeof NextLink>)} className={classes}>
+      <NextLink
+        {...(rest as ComponentProps<typeof NextLink>)}
+        className={classes}
+      >
         {children}
       </NextLink>
     );
