@@ -1,60 +1,79 @@
-import { Container } from "@/components/UX-UI/Container";
-import { Badge } from "@/components/UX-UI/Badge";
-import { RichText } from "@/components/UX-UI/RichText";
-import { Title } from "@/components/UX-UI/Title";
-import { formatDate } from "@/lib/format";
-import type { Post } from "@/content/types";
 import Image from "next/image";
+import { AccessAside } from "@/components/layout/AccessAside";
+import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
+import { Container } from "@/components/UX-UI/Container";
+import { RichText } from "@/components/UX-UI/RichText";
+import type { Post } from "@/content/types";
+import { formatLongDate, truncate } from "@/lib/format";
+import { postImageTransitionName } from "../transitions";
 
+/** Largo máximo del título en las migas: más allá parte la línea. */
+const BREADCRUMB_TITLE_MAX = 32;
+
+/**
+ * Detalle de una noticia.
+ *
+ * Server Component: no hay nada interactivo. La única animación es la de vista
+ * compartida sobre la foto, que la resuelve el navegador.
+ *
+ * El cuerpo pasa por `RichText`, el único punto de renderizado de contenido
+ * enriquecido del sitio — hoy pinta la variante `plain` de las fixtures y mañana
+ * el árbol de Lexical del CMS, sin tocar esta vista.
+ */
 export const PostDetailView = ({ post }: { post: Post }) => (
-  <article className="pb-20">
-    {post.hero && (
-      <div className="relative aspect-[21/9] w-full bg-surface-alt">
-        <Image
-          src={post.hero.url}
-          alt={post.hero.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-      </div>
-    )}
+  <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
+    <article className="flex min-w-0 flex-1 flex-col gap-3">
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Noticias", href: "/noticias" },
+          { label: truncate(post.title, BREADCRUMB_TITLE_MAX) },
+        ]}
+      />
 
-    <Container className="max-w-3xl pt-10">
-      <div className="flex flex-wrap items-center gap-3">
-        {post.category && <Badge tone="brand">{post.category.name}</Badge>}
-        <time dateTime={post.publishedAt} className="text-sm text-ink-muted">
-          {formatDate(post.publishedAt, post.locale)}
+      <div className="flex flex-col pb-8">
+        {/* `h1` de 28px: es el título de la página, aunque visualmente pese menos
+            que el de un listado. La jerarquía la marca el nivel, no el tamaño. */}
+        <h1 className="text-[28px] leading-[34px] font-bold text-neutral-900">
+          {post.title}
+        </h1>
+        <time
+          dateTime={post.publishedAt}
+          className="text-title-lg text-blue-900"
+        >
+          {formatLongDate(post.publishedAt, post.locale)}
         </time>
       </div>
 
-      <Title as="h1" size="lg" className="mt-4">
-        {post.title}
-      </Title>
+      {post.hero && (
+        <figure className="flex flex-col gap-8">
+          <div
+            style={{ viewTransitionName: postImageTransitionName(post.slug) }}
+            className="relative aspect-[921/483] w-full overflow-hidden rounded-control border border-dark-blue-100 bg-surface-muted"
+          >
+            <Image
+              src={post.hero.url}
+              alt={post.hero.alt}
+              fill
+              priority
+              sizes="(min-width: 1024px) 921px, 100vw"
+              className="object-cover"
+            />
+          </div>
 
-      <p className="mt-4 text-lg text-ink-soft">{post.excerpt}</p>
-
-      {post.author && (
-        <p className="mt-6 text-sm text-ink-muted">
-          Por <span className="font-semibold text-ink">{post.author.name}</span>
-          {post.author.role && ` · ${post.author.role}`}
-        </p>
+          {/* Autoría y pie de foto comparten sitio: los dos explican la imagen. */}
+          {(post.author || post.hero.caption) && (
+            <figcaption className="text-sm leading-5 tracking-[0.25px] text-neutral-600">
+              {post.hero.caption ??
+                `Autoría: ${post.author?.role ? `${post.author.role} ` : ""}${post.author?.name}`}
+            </figcaption>
+          )}
+        </figure>
       )}
 
-      <div className="mt-8 border-t border-divider pt-8">
-        <RichText value={post.content} />
-      </div>
+      <RichText value={post.content} tone="strong" className="gap-6 py-8" />
+    </article>
 
-      {post.tags.length > 0 && (
-        <ul className="mt-10 flex flex-wrap gap-2">
-          {post.tags.map((tag) => (
-            <li key={tag.id}>
-              <Badge>{tag.name}</Badge>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Container>
-  </article>
+    <AccessAside />
+  </Container>
 );

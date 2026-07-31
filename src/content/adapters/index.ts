@@ -17,7 +17,9 @@ import type {
   MediaDto,
   NavigationDto,
   NavigationItemDto,
+  DocumentDto,
   OrganizationDto,
+  PhotoDto,
   PostDto,
   Relation,
   SeoDto,
@@ -26,12 +28,14 @@ import type {
 import type {
   Author,
   Banner,
+  DocumentFile,
   Faq,
   Link,
   Media,
   Navigation,
   NavigationItem,
   Organization,
+  Photo,
   Post,
   RichText,
   Seo,
@@ -39,7 +43,9 @@ import type {
 } from "../types";
 
 /** Devuelve el documento solo si vino expandido; si es un id suelto, nada. */
-const expanded = <T>(relation: Relation<T> | null | undefined): T | undefined =>
+const expanded = <T>(
+  relation: Relation<T> | null | undefined,
+): T | undefined =>
   relation && typeof relation === "object" ? (relation as T) : undefined;
 
 const nullish = <T>(value: T | null | undefined): T | undefined =>
@@ -53,6 +59,49 @@ export const toMedia = (dto: MediaDto): Media => ({
   width: nullish(dto.width),
   height: nullish(dto.height),
 });
+
+/**
+ * Una foto sin su `media` expandido no es renderizable: se descarta aquí en vez
+ * de dejar que reviente aguas abajo. Mismo criterio que `toBanner`.
+ */
+export const toPhoto = (
+  dto: PhotoDto,
+  locale: Locale = DEFAULT_LOCALE,
+): Photo | undefined => {
+  const media = mapExpanded(dto.media, toMedia);
+  if (!media) return undefined;
+
+  return {
+    id: dto.id,
+    title: dto.title,
+    media,
+    publishedAt: dto.published_at,
+    album: mapExpanded(dto.album, toTaxonomy),
+    locale,
+  };
+};
+
+/**
+ * Un documento necesita una URL: el archivo del CMS o un enlace externo. Sin
+ * ninguna de las dos no hay nada que abrir, así que se descarta.
+ */
+export const toDocument = (
+  dto: DocumentDto,
+  locale: Locale = DEFAULT_LOCALE,
+): DocumentFile | undefined => {
+  const url = mapExpanded(dto.file, toMedia)?.url ?? nullish(dto.external_url);
+  if (!url) return undefined;
+
+  return {
+    id: dto.id,
+    title: dto.title,
+    url,
+    publishedAt: dto.published_at,
+    group: mapExpanded(dto.group, toTaxonomy),
+    sizeInBytes: nullish(dto.filesize),
+    locale,
+  };
+};
 
 export const toAuthor = (dto: AuthorDto): Author => ({
   id: dto.id,
@@ -90,7 +139,10 @@ export const toSeo = (dto: SeoDto): Seo => ({
   noIndex: nullish(dto.no_index),
 });
 
-export const toPost = (dto: PostDto, locale: Locale = DEFAULT_LOCALE): Post => ({
+export const toPost = (
+  dto: PostDto,
+  locale: Locale = DEFAULT_LOCALE,
+): Post => ({
   id: dto.id,
   slug: dto.slug,
   title: dto.title,

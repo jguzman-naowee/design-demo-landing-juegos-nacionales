@@ -1,7 +1,10 @@
 import Image from "next/image";
-import Link from "next/link";
+// `Link` de next-view-transitions, no de next/link: envuelve la navegación en
+// `document.startViewTransition`, que es lo que dispara la animación compartida.
+import { Link } from "next-view-transitions";
 import type { Post } from "@/content/types";
 import { formatLongDate } from "@/lib/format";
+import { postImageTransitionName } from "../transitions";
 
 interface NewsListCardProps {
   post: Post;
@@ -28,7 +31,12 @@ export const NewsListCard = ({ post, priority }: NewsListCardProps) => (
       href={`/noticias/${post.slug}`}
       className="group flex flex-col gap-0 rounded-container border border-border-soft bg-surface-muted p-4 transition-colors hover:border-neutral-400 sm:flex-row sm:items-center"
     >
-      <div className="relative aspect-[383/256] w-full shrink-0 overflow-hidden rounded-control bg-surface sm:aspect-auto sm:h-64 sm:w-[383px]">
+      {/* Mismo `viewTransitionName` que la foto del detalle: es lo que empareja
+          los dos elementos para que uno se transforme en el otro. */}
+      <div
+        style={{ viewTransitionName: postImageTransitionName(post.slug) }}
+        className="relative aspect-[383/256] w-full shrink-0 overflow-hidden rounded-control bg-surface sm:aspect-auto sm:h-64 sm:w-[383px]"
+      >
         {post.hero ? (
           <Image
             src={post.hero.url}

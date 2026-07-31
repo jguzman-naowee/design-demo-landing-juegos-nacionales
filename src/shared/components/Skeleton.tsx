@@ -15,7 +15,10 @@ export const Skeleton = ({ className }: { className?: string }) => (
 export const CardGridSkeleton = ({ count = 3 }: { count?: number }) => (
   <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
     {Array.from({ length: count }, (_, index) => (
-      <div key={index} className="overflow-hidden rounded-2xl border border-border">
+      <div
+        key={index}
+        className="overflow-hidden rounded-2xl border border-border"
+      >
         <Skeleton className="aspect-card w-full rounded-none" />
         <div className="flex flex-col gap-3 p-5">
           <Skeleton className="h-4 w-24" />

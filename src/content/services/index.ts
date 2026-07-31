@@ -17,8 +17,4 @@ const useCms = Boolean(process.env.NEXT_PUBLIC_API_URL);
 
 export const content: ContentSource = useCms ? cmsSource : fixtureSource;
 
-export type {
-  ContentSource,
-  ListPostsQuery,
-  Paginated,
-} from "./contentSource";
+export type { ContentSource, ListPostsQuery, Paginated } from "./contentSource";

@@ -1,8 +1,11 @@
 import {
   fixtureBanners,
+  fixtureDocuments,
   fixtureFaqs,
   fixtureNavigation,
   fixtureOrganizations,
+  fixturePhotoAlbums,
+  fixturePhotos,
   fixturePosts,
 } from "../fixtures";
 import type { ContentSource, ListPostsQuery, Paginated } from "./contentSource";
@@ -92,6 +95,26 @@ export const fixtureSource: ContentSource = {
         .map((post) => [post.author!.id, post.author!]),
     );
     return [...byId.values()];
+  },
+
+  async listDocuments(query = {}) {
+    const { page = 1, limit = 10, group } = query;
+    const filtered = fixtureDocuments.filter(
+      (document) => !group || document.group?.slug === group,
+    );
+    return paginate(filtered, page, limit);
+  },
+
+  async listPhotos(query = {}) {
+    const { page = 1, limit = 12, albumSlug } = query;
+    const filtered = fixturePhotos.filter(
+      (photo) => !albumSlug || photo.album?.slug === albumSlug,
+    );
+    return paginate(filtered, page, limit);
+  },
+
+  async listPhotoAlbums() {
+    return fixturePhotoAlbums;
   },
 
   async listBanners(placement) {

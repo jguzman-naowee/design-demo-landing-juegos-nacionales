@@ -90,6 +90,8 @@
   --color-accent-green-strong: #039c28;
   --color-accent-red: #ed314a;
   --color-accent-yellow: #f5b800;
+  /* Iconografía de archivos adjuntos. */
+  --color-accent-orange: #f05705;
   /* Superficie translúcida del control de idioma (glass/default). */
   --color-glass-default: rgba(40, 40, 52, 0.3);
 
@@ -160,6 +162,66 @@
     outline: 2px solid var(--color-brand-primary);
     outline-offset: 2px;
     border-radius: 2px;
+  }
+
+  /* ── Visor de imágenes ─────────────────────────────────────────────────
+     Animar un `<dialog>` modal no se puede expresar con clases: pasa de
+     `display: none` a `display: block`, así que hacen falta `@starting-style`
+     —para tener un estado inicial desde el que interpolar— y
+     `transition-behavior: allow-discrete`, que retrasa el cambio de `display` y
+     de `overlay` hasta que la transición acaba. Sin lo segundo, al cerrar el
+     diálogo desaparece de golpe y no se ve la salida. */
+  dialog.lightbox {
+    opacity: 0;
+    transition:
+      opacity 200ms ease-out,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  dialog.lightbox[open] {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.lightbox[open] {
+      opacity: 0;
+    }
+  }
+
+  dialog.lightbox::backdrop {
+    opacity: 0;
+    transition:
+      opacity 200ms ease-out,
+      display 200ms allow-discrete,
+      overlay 200ms allow-discrete;
+  }
+
+  dialog.lightbox[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    dialog.lightbox[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  /* Entrada de cada foto: también corre al cambiar de diapositiva, porque la
+     figura se remonta con una `key` nueva. */
+  .lightbox-slide {
+    animation: lightbox-slide-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes lightbox-slide-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

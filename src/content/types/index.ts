@@ -24,6 +24,42 @@ export interface Media {
   height?: number;
 }
 
+/**
+ * Foto de la galería.
+ *
+ * Es más que un `Media`: la galería muestra un título y una fecha por foto, y las
+ * agrupa en álbumes. El `Media` sigue siendo el archivo; esto es la pieza
+ * editorial que lo envuelve.
+ */
+export interface Photo {
+  id: string;
+  title: string;
+  media: Media;
+  publishedAt: string;
+  /** Álbum al que pertenece. Sin álbum, cae en la pestaña general. */
+  album?: Taxonomy;
+  locale: Locale;
+}
+
+/**
+ * Documento descargable: boletines técnicos, formularios, reglamentos.
+ *
+ * Un tipo para todos y no uno por sección: lo que cambia entre un boletín y un
+ * formulario es la agrupación, no la forma del dato.
+ */
+export interface DocumentFile {
+  id: string;
+  title: string;
+  /** URL del archivo. Puede ser un PDF del CMS o un enlace externo. */
+  url: string;
+  publishedAt: string;
+  /** Agrupación: `boletines`, `formularios`… */
+  group?: Taxonomy;
+  /** Tamaño en bytes, si el CMS lo expone. Se muestra junto al enlace. */
+  sizeInBytes?: number;
+  locale: Locale;
+}
+
 export interface Author {
   id: string;
   name: string;

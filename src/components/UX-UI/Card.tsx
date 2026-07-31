@@ -63,4 +63,6 @@ export const CardBody = ({
 }: {
   children: ReactNode;
   className?: string;
-}) => <div className={cn("flex flex-col gap-3 p-5", className)}>{children}</div>;
+}) => (
+  <div className={cn("flex flex-col gap-3 p-5", className)}>{children}</div>
+);

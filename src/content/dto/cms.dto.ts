@@ -25,6 +25,25 @@ export interface MediaDto {
   height?: number | null;
 }
 
+export interface DocumentDto {
+  id: string;
+  title: string;
+  /** El archivo llega como media del CMS o como enlace externo. */
+  file?: Relation<MediaDto> | null;
+  external_url?: string | null;
+  published_at: string;
+  group?: Relation<TaxonomyDto> | null;
+  filesize?: number | null;
+}
+
+export interface PhotoDto {
+  id: string;
+  title: string;
+  media: Relation<MediaDto>;
+  published_at: string;
+  album?: Relation<TaxonomyDto> | null;
+}
+
 export interface AuthorDto {
   id: string;
   name: string;

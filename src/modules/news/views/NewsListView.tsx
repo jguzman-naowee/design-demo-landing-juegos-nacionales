@@ -1,9 +1,9 @@
+import { AccessAside } from "@/components/layout/AccessAside";
 import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
 import { content } from "@/content/services";
 import type { PostSort } from "@/content/services/contentSource";
 import { EmptyState } from "@/shared/components/EmptyState";
-import { NewsAsideAccess } from "../components/NewsAsideAccess";
 import { NewsFilters } from "../components/NewsFilters";
 import { NewsListCard } from "../components/NewsListCard";
 
@@ -53,7 +53,7 @@ export const NewsListView = async ({
   const hasFilters = Boolean(search || authorId || categorySlug);
 
   return (
-    <Container className="flex gap-6 py-14 md:py-22">
+    <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <Breadcrumb
           items={[{ label: "Home", href: "/" }, { label: "Noticias" }]}
@@ -103,7 +103,7 @@ export const NewsListView = async ({
         )}
       </div>
 
-      <NewsAsideAccess />
+      <AccessAside />
     </Container>
   );
 };

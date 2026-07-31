@@ -4,28 +4,34 @@ import { http, type ApiResponse } from "@/services/baseRequest";
 import {
   toAuthor,
   toBanner,
+  toDocument,
   toFaq,
   toNavigation,
   toOrganization,
+  toPhoto,
   toPost,
   toTaxonomy,
 } from "../adapters";
 import type {
   AuthorDto,
   BannerDto,
+  DocumentDto,
   FaqDto,
   NavigationDto,
   OrganizationDto,
   PaginatedDto,
+  PhotoDto,
   PostDto,
   TaxonomyDto,
 } from "../dto/cms.dto";
 import type {
   Author,
   Banner,
+  DocumentFile,
   Faq,
   Navigation,
   Organization,
+  Photo,
   Taxonomy,
 } from "../types";
 import {
@@ -53,7 +59,9 @@ const scoped = (locale: Locale, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const unwrapList = <T>(response: ApiResponse<PaginatedDto<T>>): PaginatedDto<T> =>
+const unwrapList = <T>(
+  response: ApiResponse<PaginatedDto<T>>,
+): PaginatedDto<T> =>
   response.data ?? {
     docs: [],
     totalDocs: 0,
@@ -83,7 +91,9 @@ export const cmsSource: ContentSource = {
         limit,
         sort: sort === "oldest" ? "published_at" : "-published_at",
         depth: 2,
-        ...(categorySlug ? { "where[category.slug][equals]": categorySlug } : {}),
+        ...(categorySlug
+          ? { "where[category.slug][equals]": categorySlug }
+          : {}),
         ...(tagSlug ? { "where[tags.slug][in]": tagSlug } : {}),
         ...(authorId ? { "where[author][equals]": authorId } : {}),
         // Payload no tiene un "buscar en varios campos": se declara un `or` con
@@ -135,6 +145,71 @@ export const cmsSource: ContentSource = {
     return unwrapList(response).docs.map(toAuthor);
   },
 
+  async listDocuments(query = {}) {
+    const { page = 1, limit = 10, group, locale = DEFAULT_LOCALE } = query;
+
+    const response = await http.get<PaginatedDto<DocumentDto>>("/documents", {
+      params: scoped(locale, {
+        page,
+        limit,
+        sort: "-published_at",
+        depth: 2,
+        ...(group ? { "where[group.slug][equals]": group } : {}),
+      }),
+    });
+
+    const data = unwrapList(response);
+    const items = data.docs
+      .map((dto) => toDocument(dto, locale))
+      .filter((document): document is DocumentFile => Boolean(document));
+
+    if (!items.length) return emptyPage(limit);
+
+    return {
+      items,
+      total: data.totalDocs,
+      page: data.page,
+      limit: data.limit,
+      totalPages: data.totalPages,
+    } satisfies Paginated<DocumentFile>;
+  },
+
+  async listPhotos(query = {}) {
+    const { page = 1, limit = 12, albumSlug, locale = DEFAULT_LOCALE } = query;
+
+    const response = await http.get<PaginatedDto<PhotoDto>>("/photos", {
+      params: scoped(locale, {
+        page,
+        limit,
+        sort: "-published_at",
+        depth: 2,
+        ...(albumSlug ? { "where[album.slug][equals]": albumSlug } : {}),
+      }),
+    });
+
+    const data = unwrapList(response);
+    const items = data.docs
+      .map((dto) => toPhoto(dto, locale))
+      .filter((photo): photo is Photo => Boolean(photo));
+
+    if (!items.length) return emptyPage(limit);
+
+    return {
+      items,
+      total: data.totalDocs,
+      page: data.page,
+      limit: data.limit,
+      totalPages: data.totalPages,
+    } satisfies Paginated<Photo>;
+  },
+
+  async listPhotoAlbums(locale = DEFAULT_LOCALE): Promise<Taxonomy[]> {
+    const response = await http.get<PaginatedDto<TaxonomyDto>>("/albums", {
+      params: scoped(locale, { sort: "name", limit: 100 }),
+    });
+    return unwrapList(response).docs.map(toTaxonomy);
+  },
+
   async listBanners(placement, locale = DEFAULT_LOCALE): Promise<Banner[]> {
     const response = await http.get<PaginatedDto<BannerDto>>("/banners", {
       params: scoped(locale, {
@@ -152,13 +227,16 @@ export const cmsSource: ContentSource = {
     location,
     locale = DEFAULT_LOCALE,
   ): Promise<Navigation | null> {
-    const response = await http.get<PaginatedDto<NavigationDto>>("/navigation", {
-      params: scoped(locale, {
-        "where[location][equals]": location,
-        limit: 1,
-        depth: 2,
-      }),
-    });
+    const response = await http.get<PaginatedDto<NavigationDto>>(
+      "/navigation",
+      {
+        params: scoped(locale, {
+          "where[location][equals]": location,
+          limit: 1,
+          depth: 2,
+        }),
+      },
+    );
     const dto = unwrapList(response).docs[0];
     return dto ? toNavigation(dto) : null;
   },

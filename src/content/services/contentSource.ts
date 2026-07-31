@@ -1,10 +1,12 @@
 import type { Locale } from "@/i18n/locales";
 import type {
   Author,
+  DocumentFile,
   Banner,
   Faq,
   Navigation,
   Organization,
+  Photo,
   Post,
   Taxonomy,
 } from "../types";
@@ -36,6 +38,22 @@ export interface ListPostsQuery {
   locale?: Locale;
 }
 
+export interface ListDocumentsQuery {
+  page?: number;
+  limit?: number;
+  /** Agrupación: `boletines`, `formularios`… Sin valor, todos. */
+  group?: string;
+  locale?: Locale;
+}
+
+export interface ListPhotosQuery {
+  page?: number;
+  limit?: number;
+  /** Álbum. Sin valor, todas las fotos. */
+  albumSlug?: string;
+  locale?: Locale;
+}
+
 /**
  * Contrato de la fuente de contenido.
  *
@@ -61,6 +79,12 @@ export interface ContentSource {
    */
   listCategories(locale?: Locale): Promise<Taxonomy[]>;
   listAuthors(locale?: Locale): Promise<Author[]>;
+
+  listDocuments(query?: ListDocumentsQuery): Promise<Paginated<DocumentFile>>;
+
+  listPhotos(query?: ListPhotosQuery): Promise<Paginated<Photo>>;
+  /** Álbumes de la galería. Son las pestañas del listado. */
+  listPhotoAlbums(locale?: Locale): Promise<Taxonomy[]>;
 
   listBanners(placement: string, locale?: Locale): Promise<Banner[]>;
   getNavigation(location: string, locale?: Locale): Promise<Navigation | null>;
