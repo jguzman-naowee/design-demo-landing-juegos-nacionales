@@ -1,0 +1,134 @@
+/**
+ * Modelo de dominio de la landing.
+ *
+ * Estos tipos son lo que consumen los componentes. NO son la forma en que el
+ * CMS devuelve los datos — para eso están los DTO (`content/dto`) y los
+ * adapters que traducen de uno al otro. Esa frontera es lo que permite que el
+ * día que exista el CMS solo cambie el fetcher, no un solo componente.
+ *
+ * Derivados del modelo de contenido de "CMS Central §6.3".
+ */
+
+import type { Locale } from "@/i18n/locales";
+
+/** Estado editorial. La landing pública solo debería ver `published`. */
+export type PublicationStatus = "draft" | "published";
+
+export interface Media {
+  id: string;
+  url: string;
+  /** Requerido por el CMS. Nunca se renderiza una imagen sin alt. */
+  alt: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface Author {
+  id: string;
+  name: string;
+  role?: string;
+  bio?: string;
+  photo?: Media;
+}
+
+export interface Taxonomy {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+/**
+ * Contenido de texto enriquecido.
+ *
+ * En el CMS esto es un árbol JSON de Lexical, nunca HTML (problemas P1 y P2 del
+ * análisis). La landing todavía no trae el renderer, así que por ahora el tipo
+ * es opaco y las fixtures usan la variante `plain`. Cuando entre el renderer,
+ * se añade la variante `lexical` y `<RichText>` hace el switch — los llamantes
+ * no cambian.
+ */
+export type RichText =
+  | { format: "plain"; paragraphs: string[] }
+  | { format: "lexical"; root: unknown };
+
+export interface Post {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  hero?: Media;
+  content: RichText;
+  author?: Author;
+  category?: Taxonomy;
+  tags: Taxonomy[];
+  publishedAt: string;
+  /** Ciudad de origen de la nota. Se muestra junto a la fecha: "Bogotá, 16 de
+   *  mayo de 2025". Opcional: no toda nota tiene procedencia. */
+  location?: string;
+  status: PublicationStatus;
+  locale: Locale;
+  seo?: Seo;
+}
+
+export interface Seo {
+  title?: string;
+  description?: string;
+  image?: Media;
+  noIndex?: boolean;
+}
+
+export interface Banner {
+  id: string;
+  title: string;
+  subtitle?: string;
+  image: Media;
+  cta?: Link;
+  /** Dónde se muestra: `home-hero`, `news-sidebar`, etc. */
+  placement: string;
+  order: number;
+  startsAt?: string;
+  endsAt?: string;
+}
+
+export interface Link {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface NavigationItem extends Link {
+  id: string;
+  children?: NavigationItem[];
+}
+
+export interface Navigation {
+  /** `header`, `footer`, `topbar`. */
+  location: string;
+  items: NavigationItem[];
+}
+
+export interface Faq {
+  id: string;
+  question: string;
+  answer: RichText;
+  group?: string;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  logo?: Media;
+  description?: string;
+  address?: string;
+  phone?: string;
+  email?: string;
+  website?: string;
+}
+
+/*
+ * Nota: el catálogo de bloques de página (`Page`, `Block` y sus variantes) vivía
+ * aquí. Se retiró junto con `content/blocks`: el CMS Central arranca sirviendo
+ * solo noticias y medios, y las páginas de esta landing se componen a mano. Si
+ * más adelante entra la composición por bloques, se rehace contra la config real
+ * de Payload en vez de contra un catálogo especulativo.
+ */

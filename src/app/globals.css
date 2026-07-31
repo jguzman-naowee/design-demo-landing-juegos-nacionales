@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+/* La landing es light-only. Se declara la variante para neutralizar cualquier
+   estilo `dark:` que llegue con un componente portado de otro repo. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: var(--font-body);
+  /* Por ahora display y cuerpo son la misma familia. Cuando haya manual de
+     marca, esta línea apunta a su propia variable de next/font. */
+  --font-display: var(--font-body);
+}
+
+@theme {
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  /* Ancho de contenido del sitio. Se usa como `max-w-site` en el header y en
+     todas las secciones, para que todo alinee contra la misma columna. */
+  --container-site: 1240px;
+
+  /* Alto del header. Fuente única: `h-header` en el header y `top-header` en
+     cualquier elemento sticky que deba quedar justo debajo. */
+  /* El header son dos franjas: la barra GOV.CO arriba y la fila principal
+     debajo. `--spacing-header` es la suma, y es lo que consume
+     `scroll-padding-top` para que un ancla no quede tapada. */
+  --spacing-header-gov: 4rem; /* 64px */
+  --spacing-header-main: 8.25rem; /* 132px */
+  --spacing-header: 12.25rem; /* 196px = 64 + 132 */
+  /* Alto al que se encoge la fila principal con el scroll. */
+  --spacing-header-compact: 4.5rem; /* 72px */
+
+  /* ── Tipografía ──────────────────────────────────────────────────────── */
+  /* Se usa la escala estándar de Tailwind (text-xs…text-7xl). Único token
+     propio: micro-etiquetas por debajo de 12px, que la escala no cubre. */
+  --text-2xs: 0.6875rem; /* 11px — eyebrows, tags, badges */
+  --text-2xs--line-height: 1.35;
+
+  /* Título de sección del diseño (display/xsmall). La escala de Tailwind no
+     tiene 40px con este interletraje. */
+  --text-display-xs: 2.5rem; /* 40px */
+  --text-display-xs--line-height: 3rem; /* 48px */
+  --text-display-xs--letter-spacing: -0.0625rem; /* -1px */
+  --text-display-xs--font-weight: 700;
+
+  --tracking-eyebrow: 0.2em;
+  --tracking-label: 0.12em;
+
+  /* ── Marca ───────────────────────────────────────────────────────────── */
+  /* PLACEHOLDER: reemplazar por la paleta oficial de los Juegos Paranacionales
+     cuando exista el manual de marca. Todo el sitio consume estos tokens, así
+     que el cambio de identidad es editar este bloque. */
+  --color-brand-primary: #1b4dd8;
+  --color-brand-primary-dark: #143aa6;
+  --color-brand-primary-100: #dbe4fb;
+  --color-brand-primary-50: #eef2fd;
+  --color-brand-accent: #f0a500;
+  --color-brand-accent-dark: #c98700;
+
+  /* ── Diseño ──────────────────────────────────────────────────────────── */
+  /* Nombres tomados del sistema de diseño. Si alguno no coincide con el nombre
+     definitivo del token, se renombra aquí y en sus usos. */
+  --color-dark-blue-500: #435dcb; /* barra GOV.CO */
+  --color-dark-blue-100: #d0d4e6; /* divisor entre logos */
+  --color-green-500: #1f8923; /* acción principal */
+  --color-green-500-dark: #19701c; /* hover de la acción principal */
+  --color-green-400: #6ebc32; /* iconografía de acento */
+  --color-neutral-900: #282834; /* títulos y etiquetas */
+  --color-neutral-600: #646587; /* texto secundario */
+  --color-neutral-400: #9c9ebf; /* metadatos: fechas, procedencia */
+
+  /* Acentos de categoría. Cada acceso de la home lleva uno; no codifican
+     estado, solo distinguen tarjetas entre sí. */
+  --color-accent-green: #14a919;
+  --color-accent-green-strong: #039c28;
+  --color-accent-red: #ed314a;
+  --color-accent-yellow: #f5b800;
+  /* Superficie translúcida del control de idioma (glass/default). */
+  --color-glass-default: rgba(40, 40, 52, 0.3);
+
+  /* Footer: fondo casi negro y las tres franjas grises del remate superior,
+     de la más clara (arriba) a la más oscura. */
+  --color-footer-surface: #151414;
+  --color-footer-ridge-light: #b9b8b8;
+  --color-footer-ridge-mid: #969595;
+  --color-footer-ridge-dark: #626161;
+
+  /* Radios del diseño: 20px en contenedores (header, tarjetas, media), 12px en
+     controles. */
+  --radius-container: 20px;
+  --radius-control: 12px;
+
+  /* ── Neutros ─────────────────────────────────────────────────────────── */
+  --color-ink: #16181d;
+  --color-ink-soft: #3f4146;
+  --color-ink-muted: #6e7177;
+  --color-border: #e4e4e6;
+  --color-divider: #d8d8da;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f7f7f8;
+  --color-surface-dark: #0c0d10;
+
+  /* ── Estados ─────────────────────────────────────────────────────────── */
+  --color-success: #1e8e3e;
+  --color-success-50: #e6f4ea;
+  --color-warning: #b26a00;
+  --color-warning-50: #fdf3e3;
+  --color-danger: #c5221f;
+  --color-danger-50: #fce8e6;
+
+  /* ── Medallas ────────────────────────────────────────────────────────── */
+  --color-medal-gold: #e8b923;
+  --color-medal-silver: #c8ccd2;
+  --color-medal-bronze: #b06a32;
+
+  /* ── Formas ──────────────────────────────────────────────────────────── */
+  /* Proporción de las imágenes de tarjeta. */
+  --aspect-card: 19 / 10;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Un ancla queda bajo la barra sticky sin este offset. El header ya no es
+       fijo, así que la referencia es el alto de la barra compacta. */
+    scroll-padding-top: var(--spacing-header-compact);
+
+    /* Sin rebote elástico al pasarse del final de la página, que es lo que hace
+       un trackpad por inercia. Efecto colateral asumido: en móvil desactiva el
+       "tirar para recargar". */
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Accesibilidad: es una landing de deporte paralímpico, el foco visible no es
+     negociable. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Visible solo para lectores de pantalla. */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}
