@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { Button } from "@/components/UX-UI/Button";
+import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import { NavDropdown } from "./NavDropdown";
 import { MAIN_ACTION, NAV_ITEMS } from "./navigation";
@@ -14,9 +17,13 @@ interface NavMenuProps {
  * Enlaces del sitio más la acción principal. Lo comparten el header y la barra
  * sticky para que no puedan divergir.
  *
- * Oculto por debajo de `lg` hasta que exista el menú móvil.
+ * Oculto por debajo de `lg`: ahí toma el relevo `MobileNav`, que sirve los mismos
+ * `NAV_ITEMS` desde el panel del burger.
  */
-export const NavMenu = ({ label, className }: NavMenuProps) => (
+export const NavMenu = ({ label, className }: NavMenuProps) => {
+  const t = useT();
+
+  return (
   <nav
     aria-label={label}
     // `self-stretch` y la lista a `h-full`: el desplegable necesita medir el alto
@@ -40,9 +47,9 @@ export const NavMenu = ({ label, className }: NavMenuProps) => (
             <span className="flex h-full items-center">
               <Link
                 href={item.href}
-                className="inline-flex h-12 items-center rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-surface-alt"
+                className="inline-flex h-12 items-center rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
               >
-                {item.label}
+                {t(item.labelKey)}
               </Link>
             </span>
           )}
@@ -57,7 +64,8 @@ export const NavMenu = ({ label, className }: NavMenuProps) => (
       // `self-center` porque el `nav` estira a sus hijos y el botón mide 48px.
       className="h-12 self-center px-6 text-sm"
     >
-      {MAIN_ACTION.label}
+      {t(MAIN_ACTION.labelKey)}
     </Button>
   </nav>
-);
+  );
+};

@@ -8,6 +8,7 @@ import type { Photo } from "@/content/types";
 import { formatDate } from "@/lib/format";
 import { loadPhotosPage } from "../actions";
 import { PhotoCard } from "./PhotoCard";
+import { useT } from "@/i18n/LocaleProvider";
 
 /** Cuántas fotos se cargan sin diferir: aproximadamente el primer pantallazo. */
 const EAGER_COUNT = 4;
@@ -40,6 +41,7 @@ export const PhotoGrid = ({
   initialHasMore,
   albumSlug,
 }: PhotoGridProps) => {
+  const t = useT();
   const [photos, setPhotos] = useState(initialPhotos);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -119,7 +121,7 @@ export const PhotoGrid = ({
       )}
 
       <Lightbox
-        label="Visor de la galería"
+        label={t("gallery.viewer")}
         index={openIndex}
         count={photos.length}
         onClose={() => setOpenIndex(null)}
@@ -131,23 +133,38 @@ export const PhotoGrid = ({
           // entrada vuelve a correr, así el cambio se ve.
           <figure
             key={current.id}
-            className="lightbox-slide flex max-h-full flex-col items-center gap-4"
+            className="lightbox-slide flex h-full max-h-full flex-col items-center justify-center gap-4"
           >
             {/*
-              Sin fondo bajo la imagen: con `object-contain` el hueco entre la
-              foto y la caja se veía como esquinas blancas. El radio va en la
-              propia imagen, que es la que tiene la forma real.
+              La caja de la foto mide siempre lo mismo, aunque la foto no la
+              llene. Sin ella, cada diapositiva cambiaba el alto de la fila y con
+              él la posición del pie y de las flechas: pasar fotos movía los
+              controles bajo el cursor.
             */}
-            <Image
-              src={current.media.url}
-              alt={current.media.alt}
-              width={current.media.width ?? 1600}
-              height={current.media.height ?? 1200}
-              sizes="(min-width: 768px) 80vw, 100vw"
-              // Medidas reales para que no haya salto de layout, y el límite en
-              // CSS para que la foto quepa en cualquier pantalla.
-              className="max-h-[70vh] w-auto rounded-container object-contain"
-            />
+            <div className="flex h-[58vh] w-full items-center justify-center md:h-[66vh]">
+              {/*
+                Sin fondo bajo la imagen: con `object-contain` el hueco entre la
+                foto y la caja se veía como esquinas blancas. El radio va en la
+                propia imagen, que es la que tiene la forma real.
+              */}
+              <Image
+                src={current.media.url}
+                alt={current.media.alt}
+                width={current.media.width ?? 1600}
+                height={current.media.height ?? 1200}
+                sizes="(min-width: 768px) 80vw, 100vw"
+                // Medidas reales para que no haya salto de layout; los límites en
+                // CSS para que quepa en cualquier pantalla.
+                //
+                // `min-h` es lo que rescata a las fotos de baja resolución: sin
+                // él se pintaban a su tamaño real y una de 320px se veía como un
+                // sello en medio de la pantalla. El mínimo es deliberadamente
+                // corto: subirlo más las ampliaba tanto que el pixelado pesaba
+                // más que el tamaño ganado. `max-w` evita que una panorámica se
+                // salga por los lados al forzarle el alto.
+                className="max-h-full min-h-[28vh] w-auto max-w-full rounded-container object-contain sm:min-h-[34vh]"
+              />
+            </div>
 
             <figcaption className="flex flex-col items-center gap-1 text-center text-white">
               <p className="text-base leading-6 font-semibold">

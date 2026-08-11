@@ -44,6 +44,10 @@ export const SegmentedControl = ({
           <Link
             href={href}
             aria-current={active ? "page" : undefined}
+            // `scroll={false}`: cambiar de pestaña reemplaza contenido dentro de
+            // la misma página, y `next/link` por defecto sube el scroll arriba.
+            // Perder la posición al filtrar obliga a volver a bajar cada vez.
+            scroll={false}
             className={cn(
               "flex h-full items-center gap-1 rounded-lg px-3 text-base leading-5 font-semibold",
               "transition-colors duration-150",

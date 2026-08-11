@@ -37,6 +37,10 @@ export const Tabs = ({ items, label, className }: TabsProps) => (
           <Link
             href={item.href}
             aria-current={item.active ? "page" : undefined}
+            // `scroll={false}`: cambiar de pestaña reemplaza contenido dentro de
+            // la misma página, y `next/link` por defecto sube el scroll arriba.
+            // Perder la posición al filtrar obliga a volver a bajar cada vez.
+            scroll={false}
             className={cn(
               "flex h-12 items-center rounded-t-lg px-4 text-sm leading-[18px] font-semibold",
               "transition-colors duration-150",

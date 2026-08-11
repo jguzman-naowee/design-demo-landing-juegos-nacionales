@@ -6,6 +6,7 @@ import { Accordion } from "@/components/UX-UI/Accordion";
 import { RichText } from "@/components/UX-UI/RichText";
 import type { Faq } from "@/content/types";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { useT } from "@/i18n/LocaleProvider";
 
 /** Búsqueda insensible a mayúsculas y tildes. */
 const normalize = (text: string) =>
@@ -30,6 +31,7 @@ const answerText = (faq: Faq) =>
  * la pregunta suele recordar una palabra del contenido.
  */
 export const FaqList = ({ faqs }: { faqs: Faq[] }) => {
+  const t = useT();
   const [query, setQuery] = useState("");
 
   const needle = normalize(query.trim());
@@ -46,10 +48,10 @@ export const FaqList = ({ faqs }: { faqs: Faq[] }) => {
 
         <input
           type="search"
-          aria-label="Buscar en las preguntas frecuentes"
+          aria-label={t("support.faqSearch")}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Buscar por palabra"
+          placeholder={t("support.faqSearchPlaceholder")}
           className="min-w-0 flex-1 bg-transparent text-sm leading-[18px] text-neutral-900 outline-none placeholder:text-neutral-600"
         />
 
@@ -57,7 +59,7 @@ export const FaqList = ({ faqs }: { faqs: Faq[] }) => {
           <button
             type="button"
             onClick={() => setQuery("")}
-            aria-label="Limpiar búsqueda"
+            aria-label={t("action.clearSearch")}
             className="flex size-6 shrink-0 items-center justify-center rounded-full text-neutral-600 hover:text-neutral-900"
           >
             <X aria-hidden className="size-4" />
@@ -69,8 +71,8 @@ export const FaqList = ({ faqs }: { faqs: Faq[] }) => {
         <EmptyState
           message={
             faqs.length === 0
-              ? "Aún no hay preguntas publicadas."
-              : "Ninguna pregunta coincide con la búsqueda."
+              ? t("support.faqEmpty")
+              : t("support.faqNoMatch")
           }
         />
       ) : (

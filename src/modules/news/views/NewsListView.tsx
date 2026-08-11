@@ -6,6 +6,7 @@ import type { PostSort } from "@/content/services/contentSource";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { NewsFilters } from "../components/NewsFilters";
 import { NewsListCard } from "../components/NewsListCard";
+import { getT } from "@/i18n/server";
 
 const PAGE_SIZE = 6;
 
@@ -37,6 +38,7 @@ export const NewsListView = async ({
   categorySlug,
   sort,
 }: NewsListFilters) => {
+  const t = await getT();
   const [result, categories, authors] = await Promise.all([
     content.listPosts({
       page,
@@ -56,7 +58,8 @@ export const NewsListView = async ({
     <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <Breadcrumb
-          items={[{ label: "Home", href: "/" }, { label: "Noticias" }]}
+          items={[{ label: t("breadcrumb.home"), href: "/" },
+            { label: t("page.news") },]}
         />
 
         <div className="flex flex-col">
@@ -64,7 +67,7 @@ export const NewsListView = async ({
             Noticias
           </h1>
           <p className="text-title-lg text-blue-900">
-            Mantente informado sobre el desarrollo de los juegos.
+            {t("news.subtitle")}
           </p>
         </div>
 

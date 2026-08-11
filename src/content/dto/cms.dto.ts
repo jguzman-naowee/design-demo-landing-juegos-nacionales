@@ -17,7 +17,8 @@
 export type Relation<T> = string | T;
 
 export interface MediaDto {
-  id: string;
+  /** Payload sobre Postgres usa ids numéricos; el dominio los normaliza a string. */
+  id: number | string;
   url: string;
   alt: string;
   caption?: string | null;
@@ -33,19 +34,45 @@ export interface DocumentDto {
   external_url?: string | null;
   published_at: string;
   group?: Relation<TaxonomyDto> | null;
+  category?: Relation<TaxonomyDto> | null;
   filesize?: number | null;
 }
 
-export interface PhotoDto {
-  id: string;
-  title: string;
-  media: Relation<MediaDto>;
-  published_at: string;
-  album?: Relation<TaxonomyDto> | null;
+/**
+ * Un documento de la collection `media` de Payload, tal como lo devuelve su
+ * API nativa.
+ *
+ * Dos diferencias con el resto de este archivo, y son deliberadas:
+ *
+ *  - **camelCase, no snake_case.** La convención `snake_case` de §5.3 es del
+ *    gateway de Laravel. Mientras la landing hable con la API nativa de Payload
+ *    (F1), los campos llegan en camelCase. Cuando exista la capa de lectura
+ *    pública con el envoltorio de la casa (F4, condición 5), este es el tipo
+ *    que se ajusta — y el adapter absorbe el cambio.
+ *  - **No hay collection `photos`.** Una foto de la galería es un documento de
+ *    `media` con `mimeType` de imagen. El álbum es su `category`.
+ */
+export interface MediaDocDto extends MediaDto {
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  createdAt: string;
+  updatedAt?: string | null;
+  thumbnailURL?: string | null;
+  sizes?: Record<string, MediaSizeDto> | null;
+  category?: Relation<TaxonomyDto> | null;
+  tags?: Relation<TaxonomyDto>[] | null;
+  landings?: Relation<{ id: number | string; slug: string }>[] | null;
+}
+
+export interface MediaSizeDto {
+  url?: string | null;
+  width?: number | null;
+  height?: number | null;
 }
 
 export interface AuthorDto {
-  id: string;
+  id: number | string;
   name: string;
   position?: string | null;
   bio?: string | null;
@@ -53,7 +80,7 @@ export interface AuthorDto {
 }
 
 export interface TaxonomyDto {
-  id: string;
+  id: number | string;
   name: string;
   slug: string;
 }
@@ -67,22 +94,30 @@ export interface SeoDto {
   title?: string | null;
   description?: string | null;
   image?: Relation<MediaDto> | null;
-  no_index?: boolean | null;
+  noIndex?: boolean | null;
 }
 
+/**
+ * Una noticia tal como la devuelve la collection `posts` de Payload.
+ *
+ * camelCase por el mismo motivo que `MediaDocDto`: es la API nativa. Los campos
+ * localizados (`title`, `excerpt`, `content`) llegan ya resueltos al `locale`
+ * de la consulta, no como diccionario por idioma.
+ */
 export interface PostDto {
-  id: string;
+  id: number | string;
   slug: string;
   title: string;
-  excerpt: string;
+  excerpt?: string | null;
   hero?: Relation<MediaDto> | null;
   content: LexicalDto;
   author?: Relation<AuthorDto> | null;
   category?: Relation<TaxonomyDto> | null;
   tags?: Relation<TaxonomyDto>[] | null;
-  landings?: Relation<{ id: string; slug: string }>[] | null;
-  published_at: string;
-  location?: string | null;
+  landings?: Relation<{ id: number | string; slug: string }>[] | null;
+  publishedAt?: string | null;
+  createdAt: string;
+  featured?: boolean | null;
   _status?: "draft" | "published";
   seo?: SeoDto | null;
 }

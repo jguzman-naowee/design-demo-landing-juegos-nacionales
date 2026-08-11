@@ -1,6 +1,7 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { getT } from "@/i18n/server";
 
 export interface BreadcrumbItem {
   label: string;
@@ -20,8 +21,11 @@ interface BreadcrumbProps {
  * El último nivel no es enlace —navegar a donde ya estás no hace nada— y lleva
  * `aria-current="page"`.
  */
-export const Breadcrumb = ({ items, className }: BreadcrumbProps) => (
-  <nav aria-label="Ruta de navegación" className={className}>
+export const Breadcrumb = async ({ items, className }: BreadcrumbProps) => {
+  const t = await getT();
+
+  return (
+  <nav aria-label={t("breadcrumb.label")} className={className}>
     <ol className="flex flex-wrap items-center gap-2">
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
@@ -58,4 +62,5 @@ export const Breadcrumb = ({ items, className }: BreadcrumbProps) => (
       })}
     </ol>
   </nav>
-);
+  );
+};

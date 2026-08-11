@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { DocumentsView } from "@/modules/documents/views/DocumentsView";
+import { getT } from "@/i18n/server";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Boletines técnicos",
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await getT())("page.bulletins"),
   description:
     "Boletines técnicos de los deportes de los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
-};
+});
 
 /** Un valor de página inválido cae a la 1 en vez de reventar. */
 const toPage = (value?: string) => {
@@ -20,18 +21,19 @@ export default async function BulletinsPage({
 }: {
   searchParams: Promise<{ page?: string }>;
 }) {
+  const t = await getT();
   const { page } = await searchParams;
 
   return (
     <DocumentsView
       group="boletines"
-      title="Boletines técnicos"
-      description="Boletines técnicos de los deportes de los Juegos Deportivos Nacionales y Paranacionales."
-      breadcrumbLabel="Boletines"
+      title={t("documents.bulletins.title")}
+      description={t("documents.bulletins.body")}
+      breadcrumbLabel={t("documents.bulletins.crumb")}
       href="/boletines"
       banner={{
         src: "/images/banner-boletines-tecnicos.png",
-        label: "Boletines técnicos",
+        label: t("documents.bulletins.title"),
       }}
       page={toPage(page)}
     />

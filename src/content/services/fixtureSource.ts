@@ -98,10 +98,14 @@ export const fixtureSource: ContentSource = {
   },
 
   async listDocuments(query = {}) {
-    const { page = 1, limit = 10, group } = query;
-    const filtered = fixtureDocuments.filter(
-      (document) => !group || document.group?.slug === group,
-    );
+    const { page = 1, limit = 10, group, category, search } = query;
+    const filtered = fixtureDocuments
+      .filter((document) => !group || document.group?.slug === group)
+      .filter((document) => !category || document.category?.slug === category)
+      .filter(
+        (document) =>
+          !search || normalize(document.title).includes(normalize(search.trim())),
+      );
     return paginate(filtered, page, limit);
   },
 

@@ -14,10 +14,16 @@
 export const LANDING_SLUG = "national-para-games";
 
 export const siteConfig = {
-  name: "Juegos Paranacionales",
-  shortName: "Paranacionales",
+  /**
+   * El nombre del evento son los DOS certámenes, no solo uno. Decir
+   * "Paranacionales" a secas deja fuera a la mitad de la competición y es lo que
+   * indexan los buscadores, así que aquí se escribe entero.
+   */
+  name: "Juegos Nacionales y Paranacionales",
+  /** Para la plantilla del título, donde el nombre entero no cabe. */
+  shortName: "Juegos Nacionales y Paranacionales",
   description:
-    "Sitio oficial de los Juegos Paranacionales: noticias, calendario, resultados y medallería.",
+    "Sitio oficial de los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027: noticias, calendario, resultados y medallería.",
   /** Se rellena en F4, cuando exista el dominio definitivo. */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   locale: "es_CO",

@@ -5,7 +5,7 @@ import { Button } from "@/components/UX-UI/Button";
 import { Container } from "@/components/UX-UI/Container";
 import { Paragraph } from "@/components/UX-UI/Paragraph";
 import { Title } from "@/components/UX-UI/Title";
-import { t } from "@/i18n/dictionary";
+import { useT } from "@/i18n/LocaleProvider";
 
 export default function Error({
   error,
@@ -14,6 +14,7 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useT();
   useEffect(() => {
     // TODO(F4): enviar a la herramienta de monitoreo que se defina.
     console.error(error);

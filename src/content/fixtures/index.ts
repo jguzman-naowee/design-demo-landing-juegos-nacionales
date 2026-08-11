@@ -6,6 +6,7 @@ import type {
   Navigation,
   Organization,
   Photo,
+  PlainParagraph,
   Post,
   RichText,
   Taxonomy,
@@ -21,10 +22,16 @@ import type {
  * Regla: nada fuera de `content/` debe importar de aquí.
  */
 
-const plain = (...paragraphs: string[]): RichText => ({
+const plain = (...paragraphs: PlainParagraph[]): RichText => ({
   format: "plain",
   paragraphs,
 });
+
+/**
+ * Párrafo de apertura o entradilla: la línea de lugar y fecha con la que abren
+ * las notas, o la frase que introduce lo que viene después. Se pinta en semibold.
+ */
+const lead = (text: string): PlainParagraph => ({ text, emphasis: "lead" });
 
 /** Las dos notas reales reparten sus imágenes entre las de relleno. */
 const FILLER_HEROES = [
@@ -69,6 +76,18 @@ const FILLER_TITLES = [
 ];
 
 /**
+ * Origen de las fechas del relleno: un día antes de la nota real más antigua.
+ *
+ * El relleno tiene que quedar SIEMPRE por detrás de las notas reales. Antes las
+ * fechas se derivaban del índice y caían repartidas por 2026, más nuevas que las
+ * dos notas reales: con el listado ordenado de más nueva a más vieja, la portada
+ * —que pide solo dos— mostraba contenido de demostración y las notas de verdad no
+ * aparecían en ningún sitio.
+ */
+const FILLER_ORIGIN = Date.parse("2025-05-15T12:00:00.000Z");
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
  * Notas de relleno.
  *
  * Existen para poder trabajar la paginación y los filtros —con dos notas no hay
@@ -79,9 +98,10 @@ const FILLER_TITLES = [
  * demostración es el mismo en cada build y las páginas prerenderizadas no cambian
  * sin motivo.
  */
+// Sin usar mientras `fixturePosts` deje fuera el relleno. Se conserva —y se calla
+// el aviso— porque volver a activarlo es descomentar una línea allí.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const filler: Post[] = FILLER_TITLES.map((title, index) => {
-  const month = String(((index + 2) % 12) + 1).padStart(2, "0");
-
   return {
     id: `post-filler-${index + 1}`,
     slug: `nota-de-prueba-${index + 1}`,
@@ -98,7 +118,7 @@ const filler: Post[] = FILLER_TITLES.map((title, index) => {
       ...FILLER_CATEGORIES[index % FILLER_CATEGORIES.length],
     },
     author: { ...FILLER_AUTHORS[index % FILLER_AUTHORS.length] },
-    publishedAt: `2026-${month}-1${index % 9}T12:00:00.000Z`,
+    publishedAt: new Date(FILLER_ORIGIN - index * WEEK_MS).toISOString(),
     location: index % 2 === 0 ? "Montería" : "Sincelejo",
     status: "published",
     locale: DEFAULT_LOCALE,
@@ -111,8 +131,11 @@ export const fixturePosts: Post[] = [
     slug: "47-escenarios-para-los-juegos-deportivos",
     title:
       "En total, 47 escenarios se proyectan para albergar los Juegos Deportivos Nacionales y Paranacionales 2027",
+    // La entradilla no repite la línea de fecha y ciudad: la tarjeta del listado
+    // ya imprime `location` y `publishedAt` justo encima, y salía dos veces —con
+    // dos ciudades distintas, además, porque la nota está fechada en Sincelejo.
     excerpt:
-      "Sincelejo, mayo 16 de 2025. El compromiso de Colombia con sus atletas para ofrecerles los mejores eventos, es el suficiente impulso con el que avanzan la planeación y organización de los XXIII Juegos Deportivos Nacionales y VII Paranacionales.",
+      "El compromiso de Colombia con sus atletas para ofrecerles los mejores eventos es el impulso con el que avanzan la planeación y organización de los XXIII Juegos Deportivos Nacionales y VII Paranacionales.",
     hero: {
       id: "media-noticia-1",
       url: "/Media/Noticias/noticia-1.png",
@@ -121,14 +144,25 @@ export const fixturePosts: Post[] = [
       height: 898,
     },
     content: plain(
-      "El compromiso de Colombia con sus atletas para ofrecerles los mejores eventos es el impulso con el que avanzan la planeación y organización de los XXIII Juegos Deportivos Nacionales y VII Paranacionales.",
-      "La verificación técnica de escenarios continúa en las ciudades sede.",
+      lead("Sincelejo, mayo 16 de 2025"),
+      "El compromiso de Colombia con sus atletas para ofrecerles los mejores eventos, es el suficiente impulso con el que avanzan la planeación y organización de los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales Córdoba Sucre 2027.",
+      "La ministra del Deporte, Patricia Duque, lo evidenció en el segundo comité organizador del certamen multideportivo más importante del país, que se cumplió este viernes en el centro comercial Guacarí de la capital de Sucre.",
+      "En el comité, el área técnica del ministerio presentó la ruta para comprometer los recursos, que incluye los proyectos de infraestructura; la justificación técnica y económica; el aval fiscal de CONFIS; el documento CONPES; el trámite de vigencias futuras excepcionales y la firma de convenios.",
+      "En cuanto a infraestructura, se revisó el estado de los cuatro proyectos iniciales presentados por cada sede, con financiación de esta cartera: coliseo de Pelotas en Tolú; adecuación del estadio de fútbol de Sincelejo; coliseo de voleibol en Ciénaga de Oro y parque de raquetas en Montería.",
+      "Dentro de la proyección de los Juegos, están contemplados un total de 47 escenarios en las sedes y subsedes de Córdoba y Sucre, bajo los ítems de construcción, mejoramiento y puesta a punto.",
+      "Se presentaron igualmente los balances de las visitas técnicas a algunos escenarios y el aval de las federaciones nacionales. Inicialmente, se estableció que el surf se disputará en San Bernardo del Viento, el campeonato de taekwondo en Sincelejo, mientras que la prueba cross country de MTB se haría en el Batallón de Infantería de Marina de Coveñas, la de downhill está por definirse y el campeonato de canotaje recibió el visto bueno para la Ciénaga de Betancí.",
+      "También se avanza favorablemente en los instructivos de competencia y se confirmó la inclusión del hapkido en la Carta Fundamental de los Juegos y de igual manera, al porrismo como deporte de exhibición.",
+      "“Es fundamental la articulación de todos los entes para que sigamos avanzando en la organización; por eso es importante resaltar cómo estos dos departamentos trabajan de la mano para que esta región haga unos grandes Juegos. Un mensaje de hermandad y compromiso para Colombia”, dijo la ministra Duque.",
+      "El trabajo en equipo como mensaje de región y país, destacó la jefe de cartera en la instalación, donde estuvo acompañada de Lucy García, gobernadora de Sucre; Erasmo Zuleta, gobernador de Córdoba; Yahir Acuña, alcalde de Sincelejo y José Aldiver García, presidente del Comité Paralímpico Colombiano.",
+      "Los Juegos Deportivos Nacionales llegarán a Córdoba y Sucre a su edición número 23, mientras los Paranacionales cumplirán la séptima. Los mejores atletas del país se alistan desde ya para vivir y disfrutar de su evento máximo.",
     ),
     tags: [{ id: "tag-3", name: "Sedes", slug: "sedes" }],
     category: { id: "cat-1", name: "Noticias", slug: "noticias" },
-    author: { id: "author-1", name: "Comité Organizador", role: "Prensa" },
+    author: { id: "author-1", name: "Fabián Rozo", role: "Prensa Mindeporte" },
     publishedAt: "2025-05-16T14:00:00.000Z",
-    location: "Bogotá",
+    // La nota está fechada en Sincelejo, no en Bogotá: era lo que contradecía a su
+    // propia entradilla en la tarjeta del listado.
+    location: "Sincelejo",
     status: "published",
     locale: DEFAULT_LOCALE,
   },
@@ -137,8 +171,10 @@ export const fixturePosts: Post[] = [
     slug: "comunicado-reglamentacion-juegos-deportivos-nacionales",
     title:
       "Comunicado sobre la reglamentación de los XXIII Juegos Deportivos Nacionales y VII Paranacionales 2027",
+    // Decía "en proceso de reglamentación", que es lo contrario de lo que dice el
+    // comunicado: ya están reglamentados, y por eso lo publican.
     excerpt:
-      "El Ministerio del Deporte se permite informar a la opinión pública que: En virtud a lo previsto en el artículo 27 del decreto 1228 de 1995, los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027 se encuentran en proceso de reglamentación.",
+      "El Ministerio del Deporte informa que los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027 se encuentran reglamentados mediante las resoluciones No.001258 de diciembre 24 de 2024 y 000381 del 9 de junio de 2025.",
     hero: {
       id: "media-noticia-2",
       url: "/Media/Noticias/noticia-2.png",
@@ -147,7 +183,14 @@ export const fixturePosts: Post[] = [
       height: 898,
     },
     content: plain(
-      "En virtud a lo previsto en el artículo 27 del decreto 1228 de 1995, los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027 se encuentran en proceso de reglamentación.",
+      lead("Bogotá D.C, abril 16 de 2026"),
+      lead("El Ministerio del Deporte se permite informar a la opinión pública que:"),
+      "En virtud a lo previsto en el artículo 27 del decreto 1228 de 1995, los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027 se encuentran reglamentados mediante las resoluciones No.001258 -de diciembre 24 de 2024- y 000381 del 9 de junio de 2025, cuyo marco normativo y convocatoria de deportes obedece, tanto a la estrategia de posicionamiento y liderazgo deportivo del país, como a criterios de cumplimiento de principios de derecho social, universalidad, participación comunitaria, integración funcional, democratización y ética deportiva.",
+      "Así mismo se consideran variables subyacentes los fallos judiciales, las demandas de derechos adquiridos y el análisis particular de la naturaleza, no solo general sino específica, de los deportes convocados, entendiéndose éstos como estructuras de competencia bajo criterios técnicos y científicos eminentemente diferentes.",
+      "Por lo anterior, la definición de pruebas y medallas en disputa se desarrolla mediante el consenso con los responsables en materia técnica deportiva, dentro del territorio, como son las Federaciones Deportivas Nacionales, en función a lo previsto en el artículo 11º del Decreto 1228 de 1995.",
+      "En consecuencia, se consideran inexactas las interpretaciones sobre la coherencia y equidad en los criterios, dado que desdibujan la estructura diferencial y particular de cada disciplina que, en ningún caso, bajo los reglamentos internacionales, pueden equipararse en su estudio y desarrollo técnico.",
+      "En cuanto a los derechos de petición suscritos por Indeportes Antioquia, los mismos se han proyectado y respondido en los términos de la Ley 1755 de 2015 y en virtud de lo dispuesto en la normatividad citada.",
+      "Finalmente, reafirmamos el valor y el rigor técnico de los Juegos Deportivos Nacionales y Paranacionales, reconocidos históricamente como el evento multideportivo más importante de Colombia. A lo largo de más de 20 ediciones, se han desarrollado en observancia a los principios constitucionales, legales y deportivos, consolidándose como un certamen ejemplar que promueve la formación en valores de atletas, Para atletas y de toda la comunidad del Sistema Nacional del Deporte.",
     ),
     tags: [{ id: "tag-4", name: "Comunicados", slug: "comunicados" }],
     category: { id: "cat-2", name: "Comunicados", slug: "comunicados" },
@@ -161,91 +204,228 @@ export const fixturePosts: Post[] = [
     status: "published",
     locale: DEFAULT_LOCALE,
   },
-  ...filler,
+  // Las notas de relleno quedan fuera: el sitio muestra únicamente las dos notas
+  // reales. Se descomenta para volver a tener volumen con el que probar la
+  // paginación y los filtros del listado.
+  // ...filler,
 ];
 
 const DOCUMENT_GROUPS = {
   boletines: { id: "group-1", name: "Boletines técnicos", slug: "boletines" },
   formularios: { id: "group-2", name: "Formularios", slug: "formularios" },
+  reglamentos: { id: "group-3", name: "Reglamentos", slug: "reglamentos" },
 } as const;
+
+/** Clasificación de los reglamentos: son las pestañas de `/reglamento`. */
+const SPORT_KINDS = {
+  individuales: {
+    id: "kind-1",
+    name: "Deportes individuales",
+    slug: "individuales",
+  },
+  conjunto: { id: "kind-2", name: "Deportes de conjunto", slug: "conjunto" },
+  para: { id: "kind-3", name: "Para deportes", slug: "para" },
+  otro: { id: "kind-4", name: "Otro", slug: "otro" },
+} as const;
+
+/** Reglamentos de demostración: deporte y a qué pestaña pertenece. */
+const FIXTURE_REGULATIONS: [string, keyof typeof SPORT_KINDS][] = [
+  ["Ajedrez", "individuales"],
+  ["Atletismo", "individuales"],
+  ["Para-Atletismo", "para"],
+  ["Baloncesto", "conjunto"],
+  ["Baloncesto 3×3", "conjunto"],
+  ["Boxeo", "individuales"],
+  ["Ciclismo", "individuales"],
+  ["Fútbol", "conjunto"],
+  ["Fútbol sala", "conjunto"],
+  ["Goalball", "para"],
+  ["Judo", "individuales"],
+  ["Levantamiento de pesas", "individuales"],
+  ["Natación", "individuales"],
+  ["Para-Natación", "para"],
+  ["Patinaje", "individuales"],
+  ["Tenis de mesa", "individuales"],
+  ["Voleibol", "conjunto"],
+  ["Voleibol sentado", "para"],
+  ["Ceremonias y protocolo", "otro"],
+  ["Clasificación funcional", "otro"],
+];
+
+export const fixtureRegulations: DocumentFile[] = FIXTURE_REGULATIONS.map(
+  ([sport, kind], index) => ({
+    id: `regulation-${index + 1}`,
+    title: `Reglamento de ${sport} 2026`,
+    url: `/documentos/reglamento-${index + 1}.pdf`,
+    publishedAt: "2026-01-15T12:00:00.000Z",
+    group: { ...DOCUMENT_GROUPS.reglamentos },
+    category: { ...SPORT_KINDS[kind] },
+    locale: DEFAULT_LOCALE,
+  }),
+);
+
+/** Cuántos boletines de demostración se generan. */
+const FIXTURE_BULLETINS = 22;
 
 /**
  * Boletines de demostración.
  *
+ * Son 22 —más de una página— para poder evaluar el paginador: con ocho, que es el
+ * tamaño de página, nunca aparecía.
+ *
+ * Las fechas se derivan del índice y no de `Date.now()`, así el contenido de
+ * demostración es el mismo en cada build.
+ *
  * `url` apunta a un archivo que no existe todavía: hasta que el CMS sirva los
  * PDF, pulsar "Ver" da 404. Es preferible a inventar un enlace que parezca válido.
  */
-export const fixtureDocuments: DocumentFile[] = [
-  ["001", "2025-06-11"],
-  ["002", "2025-07-18"],
-  ["003", "2025-08-25"],
-  ["004", "2025-09-15"],
-  ["005", "2025-10-30"],
-  ["006", "2025-11-20"],
-  ["007", "2025-12-10"],
-  ["008", "2026-01-22"],
-].map(([number, date], index) => ({
-  id: `document-${index + 1}`,
-  title: `Boletín Técnico N.º ${number}`,
-  url: `/documentos/boletin-tecnico-${number}.pdf`,
-  publishedAt: `${date}T12:00:00.000Z`,
-  group: { ...DOCUMENT_GROUPS.boletines },
-  locale: DEFAULT_LOCALE,
-}));
+const fixtureBulletins: DocumentFile[] = Array.from(
+  { length: FIXTURE_BULLETINS },
+  (_, index) => {
+    const number = String(index + 1).padStart(3, "0");
+    // Uno cada dos semanas a partir de junio de 2025, del más reciente al más
+    // antiguo: el listado ordena por fecha descendente.
+    const day = 6 + index * 14;
+    const month = 6 + Math.floor(day / 30);
+    const dayOfMonth = (day % 30) + 1;
 
-const PHOTO_ALBUMS = [
-  { id: "album-1", name: "General", slug: "general" },
-  { id: "album-2", name: "Ceremonias", slug: "ceremonias" },
+    return {
+      id: `document-${index + 1}`,
+      title: `Boletín Técnico N.º ${number}`,
+      url: `/documentos/boletin-tecnico-${number}.pdf`,
+      publishedAt: `${2025 + Math.floor((month - 1) / 12)}-${String(
+        ((month - 1) % 12) + 1,
+      ).padStart(2, "0")}-${String(dayOfMonth).padStart(2, "0")}T12:00:00.000Z`,
+      group: { ...DOCUMENT_GROUPS.boletines },
+      locale: DEFAULT_LOCALE,
+    };
+  },
+);
+
+/** Todo lo descargable en una sola colección, como lo servirá el CMS. */
+export const fixtureDocuments: DocumentFile[] = [
+  ...fixtureBulletins,
+  ...fixtureRegulations,
+];
+
+/**
+ * Álbumes de la galería. Cada uno es una pestaña en `/galeria`.
+ *
+ * Los dos de demostración quedan comentados a la espera de los álbumes reales.
+ * "General" además chocaba con la pestaña que no filtra —que se llama igual—, así
+ * que salían dos pestañas idénticas y las dos marcadas como página actual.
+ *
+ * Sin álbumes, la galería se queda con esa única pestaña y todas las fotos dentro.
+ */
+const PHOTO_ALBUMS: Taxonomy[] = [
+  // { id: "album-1", name: "General", slug: "general" },
+  // { id: "album-2", name: "Ceremonias", slug: "ceremonias" },
+];
+
+/*
+ * Aquí vivían unas proporciones inventadas —verticales, cuadradas, alargadas— con
+ * las que evaluar la mampostería. Se van con las fichas duplicadas: declaraban un
+ * alto que el archivo no tiene, así que `object-cover` recortaba la imagen para
+ * cuadrar con una forma falsa. Cada foto usa ahora sus medidas reales; la variedad
+ * de la rejilla saldrá de tener fotos de verdad.
+ */
+
+/**
+ * Fotos reales de la galería, en el orden en que deben salir.
+ *
+ * El título y el `alt` describen lo que se ve en cada archivo, no una etiqueta
+ * genérica: media galería son piezas gráficas y no fotografías de competencia, y
+ * llamar "Atletismo" al emblema del evento dejaba el pie contradiciendo la imagen
+ * —y el `alt`, mintiendo a quien no la ve—.
+ */
+const GALLERY_SOURCES = [
+  {
+    id: "media-gallery-1",
+    url: "/Media/Noticias/noticia-2.png",
+    title: "Comunicado oficial del Ministerio del Deporte",
+    alt: "Pieza gráfica con el texto Comunicado oficial del Ministerio del Deporte",
+    width: 1416,
+    height: 898,
+  },
+  {
+    id: "media-gallery-2",
+    url: "/Media/Noticias/noticia-1.png",
+    title: "Visita técnica del comité organizador",
+    alt: "Comité organizador de los Juegos reunido tras la visita técnica",
+    width: 1416,
+    height: 898,
+  },
+  {
+    id: "media-gallery-3",
+    url: "/images/gallery-example4.png",
+    title: "Emblema de los Juegos",
+    alt: "Emblema de los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales, Córdoba y Sucre 2027",
+    width: 320,
+    height: 216,
+  },
+  {
+    id: "media-gallery-4",
+    url: "/images/gallery-example3.png",
+    title: "Córdoba y Sucre, rumbo a 2027",
+    alt: "Montaje de deportistas de Córdoba y Sucre con el lema ¡Vamos por los Juegos Nacionales 2027!",
+    width: 320,
+    height: 216,
+  },
+  {
+    id: "media-gallery-5",
+    url: "/images/gallery-example-2.png",
+    title: "Rueda de prensa de los Juegos",
+    alt: "Tres voceros de los Juegos en la mesa de una rueda de prensa; la del centro habla por micrófono ante el telón del evento",
+    width: 900,
+    height: 600,
+  },
+  {
+    id: "media-gallery-6",
+    url: "/images/gallery-example.png",
+    title: "Recorrido por los escenarios",
+    alt: "Dos integrantes del comité organizador conversando sobre una cancha de fútbol",
+    width: 320,
+    height: 216,
+  },
 ] as const;
 
 /**
- * Fotos de la galería.
+ * Una ficha por imagen disponible, sin repetir.
  *
- * Las proporciones se declaran variadas —verticales, cuadradas y horizontales—
- * porque la rejilla en mampostería es justo lo que hay que poder evaluar. Los
- * archivos de `public/` son todos horizontales, así que en las verticales la
- * imagen se recorta: es un mock, y el recorte lo asume `object-cover`.
+ * Antes eran doce fichas sobre seis archivos, para dar volumen a la mampostería y
+ * poder probar la paginación. El precio era que cada foto salía dos veces, y en
+ * una galería eso no se lee como relleno de mock sino como un error del sitio: la
+ * misma imagen dos veces con dos títulos y dos formas distintas.
+ *
+ * Con seis fotos y `PHOTOS_PER_PAGE = 8` la galería cabe en una sola página, así
+ * que el botón "Ver más fotos" no aparece. Para volver a ejercitar ese camino, lo
+ * honesto es añadir archivos nuevos a `GALLERY_SOURCES`, no clonar los que hay.
  */
-const PHOTO_SHAPES = [
-  { width: 900, height: 1200 }, // vertical
-  { width: 1200, height: 900 }, // horizontal
-  { width: 1000, height: 1000 }, // cuadrada
-  { width: 900, height: 1400 }, // vertical alargada
-] as const;
+export const fixturePhotos: Photo[] = GALLERY_SOURCES.map((source, index) => {
+    // `length` puede ser cero: sin álbumes definidos el resto da `NaN` y el acceso
+    // devuelve `undefined`, que es justo lo que hay que propagar.
+    const album = PHOTO_ALBUMS[index % PHOTO_ALBUMS.length] as
+      | Taxonomy
+      | undefined;
 
-const PHOTO_TITLES = [
-  "Final nacional de boxeo juvenil",
-  "Atletismo",
-  "Baloncesto 3x3",
-  "Baloncesto",
-  "Boxeo",
-  "Wilbelly Panesso",
-  "Anggello Bueno",
-  "Voleibol",
-  "Antonio Mantiego Sierra",
-  "Medallistas",
-  "Juan Manuel Agudelo",
-  "BMX",
-];
-
-export const fixturePhotos: Photo[] = PHOTO_TITLES.map((title, index) => {
-  const shape = PHOTO_SHAPES[index % PHOTO_SHAPES.length];
-  const source = FILLER_HEROES[index % FILLER_HEROES.length];
-
-  return {
-    id: `photo-${index + 1}`,
-    title,
-    media: {
-      id: `${source.id}-photo-${index + 1}`,
-      url: source.url,
-      alt: `${title} — Juegos Deportivos Nacionales y Paranacionales 2027`,
-      width: shape.width,
-      height: shape.height,
-    },
-    publishedAt: "2025-10-20T12:00:00.000Z",
-    album: { ...PHOTO_ALBUMS[index % PHOTO_ALBUMS.length] },
-    locale: DEFAULT_LOCALE,
-  };
+    return {
+      id: `photo-${index + 1}`,
+      title: source.title,
+      media: {
+        id: `${source.id}-photo-${index + 1}`,
+        url: source.url,
+        alt: source.alt,
+        // Medidas reales del archivo: son las que evitan el salto de layout y las
+        // que dicen la verdad sobre la resolución de cada imagen.
+        width: source.width,
+        height: source.height,
+      },
+      publishedAt: "2025-10-20T12:00:00.000Z",
+      // Sin álbumes definidos la foto se queda sin álbum, que es un caso válido
+      // del modelo: cae en la pestaña que no filtra.
+      album: album && { ...album },
+      locale: DEFAULT_LOCALE,
+    };
 });
 
 export const fixturePhotoAlbums: Taxonomy[] = PHOTO_ALBUMS.map((album) => ({

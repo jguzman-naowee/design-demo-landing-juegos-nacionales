@@ -2,15 +2,22 @@ import { AccessAside } from "@/components/layout/AccessAside";
 import { Banner, INTERIOR_BANNER } from "@/components/UX-UI/Banner";
 import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
+import { Tabs } from "@/components/UX-UI/Tabs";
 import { content } from "@/content/services";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { DocumentRow } from "../components/DocumentRow";
-import { DocumentsPager } from "../components/DocumentsPager";
+import { DocumentsFilters } from "../components/DocumentsFilters";
+import { getT } from "@/i18n/server";
 
 const PAGE_SIZE = 8;
 
+export interface DocumentCategory {
+  slug: string;
+  label: string;
+}
+
 export interface DocumentsViewProps {
-  /** Agrupación que se lista: `boletines`, `formularios`… */
+  /** Agrupación que se lista: `boletines`, `reglamentos`… */
   group: string;
   title: string;
   description: string;
@@ -20,14 +27,22 @@ export interface DocumentsViewProps {
   href: string;
   banner: { src: string; label: string };
   page: number;
+  /** Pestañas de clasificación. Sin ellas no se renderiza la fila. */
+  categories?: DocumentCategory[];
+  /** Categoría activa. Sin valor, "Todos". */
+  category?: string;
+  /** Muestra el buscador. */
+  searchable?: boolean;
+  search?: string;
 }
 
 /**
  * Listado de documentos descargables.
  *
- * Server Component y genérico a propósito: boletines, formularios y reglamentos
- * son la misma pantalla con otra agrupación y otros textos. Cada ruta la monta con
- * sus props en vez de duplicar la vista.
+ * Server Component y genérico a propósito: boletines, reglamentos y formularios
+ * son la misma pantalla con otra agrupación, otros textos y —opcionalmente—
+ * pestañas y buscador. Cada ruta la monta con sus props en vez de duplicar la
+ * vista.
  */
 export const DocumentsView = async ({
   group,
@@ -37,12 +52,28 @@ export const DocumentsView = async ({
   href,
   banner,
   page,
+  categories,
+  category,
+  searchable,
+  search,
 }: DocumentsViewProps) => {
+  const t = await getT();
   const result = await content.listDocuments({
     page,
     limit: PAGE_SIZE,
     group,
+    category,
+    search,
   });
+
+  /** Enlace de una pestaña, conservando la búsqueda y volviendo a la página 1. */
+  const categoryHref = (slug?: string) => {
+    const params = new URLSearchParams();
+    if (slug) params.set("tipo", slug);
+    if (search) params.set("q", search);
+    const query = params.toString();
+    return query ? `${href}?${query}` : href;
+  };
 
   return (
     <>
@@ -58,7 +89,7 @@ export const DocumentsView = async ({
       <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <Breadcrumb
-            items={[{ label: "Home", href: "/" }, { label: breadcrumbLabel }]}
+            items={[{ label: t("breadcrumb.home"), href: "/" }, { label: breadcrumbLabel }]}
           />
 
           <div className="flex flex-col">
@@ -68,20 +99,39 @@ export const DocumentsView = async ({
             <p className="text-title-lg text-blue-900">{description}</p>
           </div>
 
-          {/* El paginador va arriba, alineado a la derecha, como en el diseño. */}
-          {result.totalPages > 1 && (
-            <div className="flex justify-end pt-6">
-              <DocumentsPager
-                page={result.page}
-                totalPages={result.totalPages}
-              />
-            </div>
+          {categories && categories.length > 0 && (
+            <Tabs
+              label={t("documents.types")}
+              className="mt-8"
+              items={[
+                { label: t("documents.all"), href: categoryHref(), active: !category },
+                ...categories.map((item) => ({
+                  label: item.label,
+                  href: categoryHref(item.slug),
+                  active: item.slug === category,
+                })),
+              ]}
+            />
           )}
 
+          <div className="pt-6">
+            <DocumentsFilters
+              page={result.page}
+              totalPages={result.totalPages}
+              searchable={searchable}
+            />
+          </div>
+
+          {/* Encabezado, pestañas y filtros se conservan con la lista vacía: son
+              la única forma de deshacer el filtro que la dejó así. */}
           {result.items.length === 0 ? (
             <EmptyState
               className="mt-8"
-              message="Aún no hay documentos publicados."
+              message={
+                search || category
+                  ? "No hay documentos para los filtros seleccionados."
+                  : "Aún no hay documentos publicados."
+              }
             />
           ) : (
             // Separadores entre filas y no bordes por fila: son elementos de una

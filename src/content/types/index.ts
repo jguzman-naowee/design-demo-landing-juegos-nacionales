@@ -53,8 +53,13 @@ export interface DocumentFile {
   /** URL del archivo. Puede ser un PDF del CMS o un enlace externo. */
   url: string;
   publishedAt: string;
-  /** Agrupación: `boletines`, `formularios`… */
+  /** Agrupación: `boletines`, `formularios`, `reglamentos`… */
   group?: Taxonomy;
+  /**
+   * Clasificación dentro de la agrupación. En reglamentos son las pestañas
+   * (individuales, de conjunto, para-deportes…); en boletines no se usa.
+   */
+  category?: Taxonomy;
   /** Tamaño en bytes, si el CMS lo expone. Se muestra junto al enlace. */
   sizeInBytes?: number;
   locale: Locale;
@@ -83,8 +88,21 @@ export interface Taxonomy {
  * se añade la variante `lexical` y `<RichText>` hace el switch — los llamantes
  * no cambian.
  */
+/**
+ * Párrafo de la variante `plain`.
+ *
+ * Una cadena es un párrafo de cuerpo. La forma con `emphasis` es para los
+ * párrafos que no son cuerpo pero tampoco titular: la línea de lugar y fecha con
+ * la que abren las notas, o una entradilla que introduce lo que sigue.
+ *
+ * `emphasis` describe el papel del párrafo, no su aspecto: el peso y el color los
+ * decide `RichText`. En cuanto el contenido venga del CMS esto lo cubre el
+ * formato de los nodos de Lexical, que ya distingue negrita.
+ */
+export type PlainParagraph = string | { text: string; emphasis: "lead" };
+
 export type RichText =
-  | { format: "plain"; paragraphs: string[] }
+  | { format: "plain"; paragraphs: PlainParagraph[] }
   | { format: "lexical"; root: unknown };
 
 export interface Post {

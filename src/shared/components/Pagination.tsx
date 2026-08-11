@@ -6,6 +6,7 @@ import {
   hasPreviousPage,
   type PaginationState,
 } from "../types/pagination.types";
+import { getT } from "@/i18n/server";
 
 interface PaginationProps {
   state: PaginationState;
@@ -28,18 +29,19 @@ const itemClass = cn(
   "text-sm font-semibold transition-colors",
 );
 
-export const Pagination = ({
+export const Pagination = async ({
   state,
   buildHref,
   className,
 }: PaginationProps) => {
+  const t = await getT();
   if (state.totalPages <= 1) return null;
 
   const pages = buildPageRange(state.page, state.totalPages);
 
   return (
     <nav
-      aria-label="Paginación"
+      aria-label={t("pagination.label")}
       className={cn("flex items-center justify-center gap-1", className)}
     >
       {hasPreviousPage(state) && (

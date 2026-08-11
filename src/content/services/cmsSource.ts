@@ -8,7 +8,7 @@ import {
   toFaq,
   toNavigation,
   toOrganization,
-  toPhoto,
+  toPhotoFromMedia,
   toPost,
   toTaxonomy,
 } from "../adapters";
@@ -17,10 +17,10 @@ import type {
   BannerDto,
   DocumentDto,
   FaqDto,
+  MediaDocDto,
   NavigationDto,
   OrganizationDto,
   PaginatedDto,
-  PhotoDto,
   PostDto,
   TaxonomyDto,
 } from "../dto/cms.dto";
@@ -52,23 +52,48 @@ import {
  * consumidor quien pide lo suyo (CMS Central §6.7).
  */
 
-/** Parámetros presentes en toda consulta pública. */
+/**
+ * Parámetros presentes en toda consulta pública.
+ *
+ * El filtro va por `landings.slug` y no por `landings`: en Payload la relación
+ * guarda ids, y el slug es lo estable entre ambientes.
+ */
 const scoped = (locale: Locale, extra: Record<string, unknown> = {}) => ({
   locale,
-  "where[landings][in]": LANDING_SLUG,
+  "where[landings.slug][equals]": LANDING_SLUG,
   ...extra,
 });
 
+const EMPTY_DTO_PAGE = {
+  docs: [],
+  totalDocs: 0,
+  page: 1,
+  limit: 0,
+  totalPages: 0,
+};
+
+/**
+ * Acepta las dos formas de respuesta y no le importa cuál llegó:
+ *
+ *  - la nativa de Payload, que devuelve `{ docs, totalDocs, … }` en la raíz
+ *  - la envuelta en `{ state, data }`, que es la que traerá la capa de lectura
+ *    pública de F4 (condición 5)
+ *
+ * Tolerar ambas es lo que permite que F4 entre sin tocar este archivo.
+ */
 const unwrapList = <T>(
-  response: ApiResponse<PaginatedDto<T>>,
-): PaginatedDto<T> =>
-  response.data ?? {
-    docs: [],
-    totalDocs: 0,
-    page: 1,
-    limit: 0,
-    totalPages: 0,
-  };
+  response: ApiResponse<PaginatedDto<T>> | PaginatedDto<T>,
+): PaginatedDto<T> => {
+  if (!response || typeof response !== "object") return EMPTY_DTO_PAGE;
+
+  const direct = response as Partial<PaginatedDto<T>>;
+  if (Array.isArray(direct.docs)) return direct as PaginatedDto<T>;
+
+  const wrapped = (response as ApiResponse<PaginatedDto<T>>).data;
+  if (wrapped && Array.isArray(wrapped.docs)) return wrapped;
+
+  return EMPTY_DTO_PAGE;
+};
 
 export const cmsSource: ContentSource = {
   name: "cms",
@@ -89,7 +114,7 @@ export const cmsSource: ContentSource = {
       params: scoped(locale, {
         page,
         limit,
-        sort: sort === "oldest" ? "published_at" : "-published_at",
+        sort: sort === "oldest" ? "publishedAt" : "-publishedAt",
         depth: 2,
         ...(categorySlug
           ? { "where[category.slug][equals]": categorySlug }
@@ -131,22 +156,33 @@ export const cmsSource: ContentSource = {
     return dto ? toPost(dto, locale) : null;
   },
 
+  /**
+   * Categorías y autores no llevan filtro por landing: son taxonomías
+   * compartidas del pool, no contenido asignado a un sitio (§6.7).
+   */
   async listCategories(locale = DEFAULT_LOCALE): Promise<Taxonomy[]> {
     const response = await http.get<PaginatedDto<TaxonomyDto>>("/categories", {
-      params: scoped(locale, { sort: "name", limit: 100 }),
+      params: { locale, sort: "name", limit: 100 },
     });
     return unwrapList(response).docs.map(toTaxonomy);
   },
 
   async listAuthors(locale = DEFAULT_LOCALE): Promise<Author[]> {
     const response = await http.get<PaginatedDto<AuthorDto>>("/authors", {
-      params: scoped(locale, { sort: "name", limit: 100, depth: 1 }),
+      params: { locale, sort: "name", limit: 100, depth: 1 },
     });
     return unwrapList(response).docs.map(toAuthor);
   },
 
   async listDocuments(query = {}) {
-    const { page = 1, limit = 10, group, locale = DEFAULT_LOCALE } = query;
+    const {
+      page = 1,
+      limit = 10,
+      group,
+      category,
+      search,
+      locale = DEFAULT_LOCALE,
+    } = query;
 
     const response = await http.get<PaginatedDto<DocumentDto>>("/documents", {
       params: scoped(locale, {
@@ -155,6 +191,8 @@ export const cmsSource: ContentSource = {
         sort: "-published_at",
         depth: 2,
         ...(group ? { "where[group.slug][equals]": group } : {}),
+        ...(category ? { "where[category.slug][equals]": category } : {}),
+        ...(search ? { "where[title][like]": search } : {}),
       }),
     });
 
@@ -174,22 +212,31 @@ export const cmsSource: ContentSource = {
     } satisfies Paginated<DocumentFile>;
   },
 
+  /**
+   * La galería es la collection `media` filtrada por landing. No hay
+   * collection `photos` en el CMS: una foto es un medio con `mimeType` de
+   * imagen, y su álbum es la categoría.
+   *
+   * Se ordena por `-createdAt` porque `media` no tiene `publishedAt`: los
+   * medios no se publican, se suben.
+   */
   async listPhotos(query = {}) {
     const { page = 1, limit = 12, albumSlug, locale = DEFAULT_LOCALE } = query;
 
-    const response = await http.get<PaginatedDto<PhotoDto>>("/photos", {
+    const response = await http.get<PaginatedDto<MediaDocDto>>("/media", {
       params: scoped(locale, {
         page,
         limit,
-        sort: "-published_at",
-        depth: 2,
-        ...(albumSlug ? { "where[album.slug][equals]": albumSlug } : {}),
+        sort: "-createdAt",
+        depth: 1,
+        "where[mimeType][like]": "image",
+        ...(albumSlug ? { "where[category.slug][equals]": albumSlug } : {}),
       }),
     });
 
     const data = unwrapList(response);
     const items = data.docs
-      .map((dto) => toPhoto(dto, locale))
+      .map((dto) => toPhotoFromMedia(dto, locale))
       .filter((photo): photo is Photo => Boolean(photo));
 
     if (!items.length) return emptyPage(limit);
@@ -203,9 +250,16 @@ export const cmsSource: ContentSource = {
     } satisfies Paginated<Photo>;
   },
 
+  /**
+   * Los álbumes son las categorías del CMS.
+   *
+   * Limitación conocida: `categories` es una taxonomía compartida con las
+   * noticias, así que aquí pueden aparecer categorías sin ninguna foto. Se
+   * resuelve en F2, cuando la galería tenga su propia agrupación.
+   */
   async listPhotoAlbums(locale = DEFAULT_LOCALE): Promise<Taxonomy[]> {
-    const response = await http.get<PaginatedDto<TaxonomyDto>>("/albums", {
-      params: scoped(locale, { sort: "name", limit: 100 }),
+    const response = await http.get<PaginatedDto<TaxonomyDto>>("/categories", {
+      params: { locale, sort: "name", limit: 100 },
     });
     return unwrapList(response).docs.map(toTaxonomy);
   },

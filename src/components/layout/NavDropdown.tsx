@@ -3,6 +3,7 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "./navigation";
 
@@ -23,6 +24,7 @@ import type { NavItem } from "./navigation";
  * qué va a pasar al pulsarlo.
  */
 export const NavDropdown = ({ item }: { item: NavItem }) => {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -70,9 +72,9 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-surface-alt"
+        className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
       >
-        {item.label}
+        {t(item.labelKey)}
         <ChevronDown
           aria-hidden
           className={cn(
@@ -98,8 +100,20 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         Capa de posición: cuelga del canto del header y mide lo que mida el
         submenú (`w-max`). No recorta, así que es la que puede llevar las cuñas de
         empalme en sus laterales, alineadas con los bordes reales del panel.
+
+        `pointer-events-none` cerrada, y esto NO es un detalle: esta capa existe
+        siempre y ocupa el rectángulo entero del submenú justo debajo del botón.
+        El panel de dentro sí es `inert`, pero eso lo saca a él del hit-testing,
+        no a este contenedor —así que el puntero lo alcanzaba a él—. Como es hijo
+        del bloque que escucha `onPointerEnter`, el evento burbujeaba y el menú se
+        abría con solo pasar por debajo del botón, sin haberlo tocado.
       */}
-      <div className="absolute top-full left-0 z-50 w-max min-w-56">
+      <div
+        className={cn(
+          "absolute top-full left-0 z-50 w-max min-w-56",
+          !open && "pointer-events-none",
+        )}
+      >
         {/*
           Esquinas invertidas: en vez de redondear hacia dentro —que dejaría dos
           muescas contra el header—, dos cuñas del color del fondo curvan hacia
@@ -108,6 +122,12 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         <InvertedCorner side="left" visible={open} />
         <InvertedCorner side="right" visible={open} />
 
+        {/*
+          Sin sombra: el panel se separa de la página por su fondo, el mismo blanco
+          roto del header. Una sombra aquí pedía elegir entre verse —y entonces
+          dibujaba una costura en la unión con el header, porque se extiende también
+          hacia arriba— o no molestar y no separar nada.
+        */}
         <div
           id={menuId}
           inert={!open}
@@ -123,23 +143,13 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
           // borde inferior salía en ángulo durante toda la animación y solo se
           // redondeaba al terminar, cuando el `border-radius` del elemento volvía
           // a ser el límite visible.
-          //
-          // La sombra va en `filter: drop-shadow()` y como estilo directo:
-          //  - `box-shadow` no sirve, porque `clip-path` recorta todo lo que pinta
-          //    el elemento, sombra incluida;
-          //  - `filter` se aplica DESPUÉS del recorte, así que la sombra sigue la
-          //    forma recortada y crece con la animación;
-          //  - en línea y no como clase para no depender de cómo Tailwind parsea
-          //    un valor arbitrario con paréntesis y comas.
           style={{
             clipPath: open
               ? `inset(0 round 0 0 ${PANEL_RADIUS}px ${PANEL_RADIUS}px)`
               : `inset(0 0 100% 0 round 0 0 ${PANEL_RADIUS}px ${PANEL_RADIUS}px)`,
-            filter:
-              "drop-shadow(0 6px 6px rgba(40, 40, 52, 0.12)) drop-shadow(0 14px 18px rgba(40, 40, 52, 0.18))",
           }}
           className={cn(
-            "overflow-hidden bg-surface",
+            "overflow-hidden bg-chrome-surface",
             "rounded-b-container transition-[clip-path] duration-200 ease-out",
           )}
         >
@@ -154,9 +164,9 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
                 <Link
                   href={child.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-4 py-2.5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-surface-muted"
+                  className="block rounded-lg px-4 py-2.5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
                 >
-                  {child.label}
+                  {t(child.labelKey)}
                 </Link>
               </li>
             ))}
@@ -211,7 +221,7 @@ const InvertedCorner = ({ side, visible }: InvertedCornerProps) => (
       style={{
         background: `radial-gradient(circle ${CORNER}px at ${
           side === "left" ? "0" : "100%"
-        } 100%, transparent ${CORNER - 0.5}px, var(--color-surface) ${CORNER}px)`,
+        } 100%, transparent ${CORNER - 0.5}px, var(--color-chrome-surface) ${CORNER}px)`,
         // Duración distinta por sentido: entra deprisa —recorre 12px frente a los
         // ~60 del panel, y con la misma duración parecía arrastrada— pero sale
         // acompañando al panel. Con la salida igual de rápida, la cuña se

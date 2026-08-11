@@ -41,8 +41,12 @@ export interface ListPostsQuery {
 export interface ListDocumentsQuery {
   page?: number;
   limit?: number;
-  /** Agrupación: `boletines`, `formularios`… Sin valor, todos. */
+  /** Agrupación: `boletines`, `formularios`, `reglamentos`… Sin valor, todos. */
   group?: string;
+  /** Clasificación dentro de la agrupación. Sin valor, todas. */
+  category?: string;
+  /** Búsqueda por título. La resuelve la fuente, no la UI. */
+  search?: string;
   locale?: Locale;
 }
 

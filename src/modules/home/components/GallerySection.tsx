@@ -1,63 +1,86 @@
 import { ScanEye } from "lucide-react";
+import Image from "next/image";
 import { Button } from "@/components/UX-UI/Button";
 import { Carousel } from "@/components/UX-UI/Carousel";
 import { Container } from "@/components/UX-UI/Container";
+import { content } from "@/content/services";
+import { EmptyState } from "@/shared/components/EmptyState";
+import { getT } from "@/i18n/server";
 
-/**
- * Número de huecos del carrusel mientras no haya medios reales.
- *
- * Provisional: cuando el CMS sirva la galería, esto pasa a
- * `content.listMedia(...)` y cada hueco a una `<Image>` con su `alt`. Se deja
- * como constante y no suelto en el JSX para que el reemplazo sea de una línea.
- */
-const PLACEHOLDER_SLIDES = 8;
+/** Fotos del carrusel. Las demás viven en `/galeria`. */
+const SLIDE_LIMIT = 6;
 
 /**
  * Galería multimedia. Encabezado alineado a la izquierda con el CTA a la
  * derecha, y debajo un carrusel a sangre de tarjetas de 320×216.
  *
- * Las diapositivas de hoy son bloques grises: el mock existe para validar
- * medidas y comportamiento del scroll, no el contenido.
+ * Server Component: pide las fotos a la fuente de contenido activa (fixtures hoy,
+ * CMS cuando exista) y no lleva nada al cliente más allá del propio carrusel.
  */
-export const GallerySection = () => (
-  <section aria-labelledby="galeria" className="bg-surface py-16">
-    <Container className="flex flex-wrap items-center justify-between gap-10">
-      <div className="flex flex-col gap-4">
-        <h2
-          id="galeria"
-          className="font-display text-display-xs text-neutral-900"
+export const GallerySection = async () => {
+  const t = await getT();
+  const { items } = await content.listPhotos({ limit: SLIDE_LIMIT });
+
+  return (
+    <section aria-labelledby="galeria" className="bg-surface py-16">
+      <Container className="flex flex-wrap items-center justify-between gap-10">
+        <div className="flex flex-col gap-4">
+          <h2
+            id="galeria"
+            className="font-display text-display-xs text-neutral-900"
+          >
+            {t("home.gallery.title")}
+          </h2>
+          <p className="text-base leading-6 text-neutral-600">
+            {t("home.gallery.body")}
+          </p>
+        </div>
+
+        <Button
+          href="/galeria"
+          variant="success"
+          size="lg"
+          className="h-12 px-6 text-sm"
         >
-          Galería multimedia
-        </h2>
-        <p className="text-base leading-6 text-neutral-600">
-          Explora las imágenes durante las competencias.
-        </p>
-      </div>
+          <ScanEye aria-hidden className="size-5" strokeWidth={1.3} />
+          {t("home.gallery.cta")}
+        </Button>
+      </Container>
 
-      <Button
-        href="/galeria"
-        variant="success"
-        size="lg"
-        className="h-12 px-6 text-sm"
-      >
-        <ScanEye aria-hidden className="size-5" strokeWidth={1.3} />
-        Ver más fotos
-      </Button>
-    </Container>
-
-    {/* A sangre: el carrusel se corta contra el borde del viewport para que se
-        vea que hay más contenido a los lados. */}
-    <Carousel
-      label="Galería de imágenes"
-      className="mt-14"
-      slides={Array.from({ length: PLACEHOLDER_SLIDES }, (_, index) => (
-        <div
-          key={index}
-          className="h-54 w-80 rounded-control bg-surface-alt"
-          role="img"
-          aria-label={`Imagen de la galería ${index + 1} — pendiente de publicación`}
+      {/* Encabezado y cuerpo separados: sin fotos se conserva el título y solo se
+          reemplaza esto. */}
+      {items.length === 0 ? (
+        <Container className="mt-14">
+          <EmptyState message={t("home.gallery.empty")} />
+        </Container>
+      ) : (
+        /* A sangre: el carrusel se corta contra el borde del viewport para que se
+           vea que hay más contenido a los lados. */
+        <Carousel
+          label={t("home.gallery.title")}
+          className="mt-14"
+          slides={items.map((photo, index) => (
+            <div
+              key={photo.id}
+              className="relative h-54 w-80 overflow-hidden rounded-control bg-surface-muted"
+            >
+              <Image
+                src={photo.media.url}
+                alt={photo.media.alt}
+                fill
+                // Las dos primeras entran en la primera pantalla del carrusel; el
+                // resto llega con el desplazamiento y puede diferirse.
+                priority={index < 2}
+                // Medida fija: la tarjeta mide 320px en todos los tamaños, así que
+                // no hay que declarar tramos. Sin esto `next/image` sirve la
+                // variante de ancho completo para cada tarjeta.
+                sizes="320px"
+                className="object-cover"
+              />
+            </div>
+          ))}
         />
-      ))}
-    />
-  </section>
-);
+      )}
+    </section>
+  );
+};

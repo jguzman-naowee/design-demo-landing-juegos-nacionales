@@ -8,11 +8,20 @@ import { cn } from "@/lib/utils";
  */
 export type BoxSelectorTone = "green" | "greenStrong" | "red" | "yellow";
 
+/**
+ * Color del borde y del icono de cada tono.
+ *
+ * Son dos entradas y no una porque el diseño no las tiene siempre iguales:
+ * `greenStrong` lleva el borde en verde intenso (#039C28) y el icono en el verde
+ * normal (#14A919). El componente aplicaba un único color a los dos, así que ese
+ * caso no se podía expresar y la tarjeta salía con el icono más oscuro de lo que
+ * debía.
+ */
 const TONES: Record<BoxSelectorTone, { border: string; icon: string }> = {
   green: { border: "border-accent-green", icon: "text-accent-green" },
   greenStrong: {
     border: "border-accent-green-strong",
-    icon: "text-accent-green-strong",
+    icon: "text-accent-green",
   },
   red: { border: "border-accent-red", icon: "text-accent-red" },
   yellow: { border: "border-accent-yellow", icon: "text-accent-yellow" },

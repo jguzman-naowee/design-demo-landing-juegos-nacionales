@@ -1,6 +1,7 @@
 import { BoxSelector } from "@/components/UX-UI/BoxSelector";
 import { ACCESSES } from "@/config/access";
 import { cn } from "@/lib/utils";
+import { getT } from "@/i18n/server";
 
 /**
  * Columna de accesos destacados que acompaña a las páginas interiores (listado y
@@ -24,9 +25,12 @@ interface AccessAsideProps {
   className?: string;
 }
 
-export const AccessAside = ({ activeHref, className }: AccessAsideProps) => (
+export const AccessAside = async ({ activeHref, className }: AccessAsideProps) => {
+  const t = await getT();
+
+  return (
   <aside
-    aria-label="Accesos destacados"
+    aria-label={t("access.aside")}
     className={cn(
       "mt-28 hidden h-fit w-54 shrink-0 rounded-control border border-dark-blue-100 bg-surface p-3 lg:block",
       className,
@@ -36,7 +40,7 @@ export const AccessAside = ({ activeHref, className }: AccessAsideProps) => (
       {ACCESSES.map((access) => (
         <li key={access.href}>
           <BoxSelector
-            label={access.shortLabel}
+            label={t(access.shortLabelKey)}
             href={access.href}
             icon={access.icon}
             tone={access.tone}
@@ -47,4 +51,5 @@ export const AccessAside = ({ activeHref, className }: AccessAsideProps) => (
       ))}
     </ul>
   </aside>
-);
+  );
+};

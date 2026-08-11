@@ -1,6 +1,9 @@
-import { Eye, File } from "lucide-react";
+import { Clock, Eye, File } from "lucide-react";
+import { isUnpublishedAsset } from "@/config/routes";
 import type { DocumentFile } from "@/content/types";
 import { formatDate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { getT } from "@/i18n/server";
 
 /**
  * Fila de un documento: icono, nombre con su fecha y el enlace para abrirlo.
@@ -11,26 +14,71 @@ import { formatDate } from "@/lib/format";
  *
  * Abre en pestaña nueva porque es un PDF: sustituir la página por el visor del
  * navegador obliga a volver atrás para seguir consultando la lista.
+ *
+ * Mientras el archivo no esté subido la fila no es pulsable: enlazar a un PDF que
+ * no está abría una pestaña nueva con un error, que es la peor forma de contarlo
+ * —la lista se queda atrás y el error aparece sin contexto—.
  */
-export const DocumentRow = ({ document }: { document: DocumentFile }) => (
-  <a
-    href={document.url}
-    target="_blank"
-    rel="noreferrer"
-    aria-label={`Ver ${document.title} (se abre en una pestaña nueva)`}
-    className="group flex items-center gap-4 rounded-control p-2 transition-colors hover:bg-surface-muted"
-  >
-    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-warning-50">
-      <File aria-hidden className="size-5 text-accent-orange" strokeWidth={1.5} />
-    </span>
+export const DocumentRow = async ({
+  document,
+}: {
+  document: DocumentFile;
+}) => {
+  const t = await getT();
+  const pending = isUnpublishedAsset(document.url);
 
-    <span className="flex-1 text-base leading-6 text-neutral-900">
-      {document.title} – {formatDate(document.publishedAt, document.locale)}
-    </span>
+  const frame = "group flex items-center gap-4 rounded-control p-2";
 
-    <span className="flex shrink-0 items-center gap-1.5 text-sm leading-[18px] text-neutral-900">
-      <Eye aria-hidden className="size-5 text-green-500" strokeWidth={1.5} />
-      Ver
-    </span>
-  </a>
-);
+  const body = (
+    <>
+      {/* Decorativo: el estado lo dice el texto de la derecha, no el icono. */}
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-full",
+          pending ? "bg-surface-muted" : "bg-warning-50",
+        )}
+      >
+        {pending ? (
+          <Clock className="size-5 text-neutral-600" strokeWidth={1.5} />
+        ) : (
+          <File className="size-5 text-accent-orange" strokeWidth={1.5} />
+        )}
+      </span>
+
+      <span
+        className={cn(
+          "flex-1 text-base leading-6",
+          pending ? "text-neutral-600" : "text-neutral-900",
+        )}
+      >
+        {document.title} – {formatDate(document.publishedAt, document.locale)}
+      </span>
+
+      {pending ? (
+        <span className="shrink-0 text-sm leading-[18px] text-neutral-600">
+          {t("comingSoon.label")}
+        </span>
+      ) : (
+        <span className="flex shrink-0 items-center gap-1.5 text-sm leading-[18px] text-neutral-900">
+          <Eye aria-hidden className="size-5 text-green-500" strokeWidth={1.5} />
+          {t("documents.view")}
+        </span>
+      )}
+    </>
+  );
+
+  if (pending) return <div className={frame}>{body}</div>;
+
+  return (
+    <a
+      href={document.url}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={t("documents.open", { title: document.title })}
+      className={cn(frame, "transition-colors hover:bg-surface-muted")}
+    >
+      {body}
+    </a>
+  );
+};

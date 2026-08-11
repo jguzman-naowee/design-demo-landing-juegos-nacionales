@@ -1,5 +1,7 @@
+"use client";
+
 import { cn } from "@/lib/utils";
-import { t } from "@/i18n/dictionary";
+import { useT } from "@/i18n/LocaleProvider";
 import type { ReactNode } from "react";
 
 interface EmptyStateProps {
@@ -18,7 +20,10 @@ interface EmptyStateProps {
  * reemplazar solo el cuerpo, y diferenciar "no hay data" de "no hay resultados
  * para estos filtros".
  */
-export const EmptyState = ({ message, action, className }: EmptyStateProps) => (
+export const EmptyState = ({ message, action, className }: EmptyStateProps) => {
+  const t = useT();
+
+  return (
   <div
     className={cn(
       "flex flex-col items-center justify-center gap-4 rounded-2xl",
@@ -29,4 +34,5 @@ export const EmptyState = ({ message, action, className }: EmptyStateProps) => (
     <p className="text-sm text-ink-muted">{message ?? t("state.empty")}</p>
     {action}
   </div>
-);
+  );
+};

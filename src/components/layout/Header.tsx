@@ -1,76 +1,60 @@
 "use client";
 
-import { Languages } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Container } from "@/components/UX-UI/Container";
+import { useCallback, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { LocaleSwitch } from "./LocaleSwitch";
+import { MobileNav } from "./MobileNav";
 import { NavMenu } from "./NavMenu";
+import { useT } from "@/i18n/LocaleProvider";
 
 /**
- * Umbrales del estado compacto, con histéresis: se entra pasando `SHRINK_AT` y
- * no se sale hasta bajar de `EXPAND_AT`.
+ * Márgenes laterales del header.
  *
- * La banda muerta es imprescindible: al encoger, la página pierde 60px de alto y
- * el navegador puede reajustar `scrollY`. Con un único umbral ese reajuste cruza
- * el límite en sentido contrario, el header se expande, la página vuelve a
- * crecer… y aparecen los saltos.
+ * El header es lo único del sitio que no pasa por `Container`: ocupa el ancho
+ * completo del viewport en vez de alinear con la columna de contenido de
+ * `--container-site`. Con el tope de 1240px, a partir de esa anchura los logos y
+ * el control de idioma se juntaban en el centro y dejaban los bordes vacíos; el
+ * idioma, además, tiene que quedar en la esquina.
  *
- * El umbral son los 64px de la barra GOV.CO: el header encoge justo cuando esa
- * barra ha terminado de salir de pantalla, así el gesto coincide con algo que el
- * usuario ve pasar en vez de disparar en un punto arbitrario.
+ * Por eso el padding crece por tramos en lugar de quedarse fijo: pegado al borde
+ * en móvil y con aire en escritorio, sin que el contenido llegue a tocar el
+ * canto de la pantalla.
  */
-const SHRINK_AT = 64;
-const EXPAND_AT = 16;
-
-/**
- * Curva y duración compartidas por el alto de la fila y la escala de los logos.
- * Tienen que ser las mismas: si difieren, los logos y su caja se desincronizan a
- * media transición y se nota como un resbalón.
- *
- * `cubic-bezier(0.32, 0.72, 0, 1)` arranca decidido y frena largo. En un header
- * fijo importa: el gesto tiene que leerse como respuesta al scroll, no como una
- * animación con vida propia.
- */
-const EASE = "ease-[cubic-bezier(0.32,0.72,0,1)]";
-const DURATION = "duration-500";
+const GUTTER = "px-5 md:px-8 lg:px-12";
 
 /**
  * Cabecera del sitio. Dos franjas, como en el diseño:
  *
  * 1. Barra GOV.CO (64px, `--color-dark-blue-500`): logo del Estado y control de
  *    idioma.
- * 2. Fila principal (132px, blanca, esquinas inferiores redondeadas): logos del
+ * 2. Fila principal (102px, blanca, esquinas inferiores redondeadas): logos del
  *    evento, menú y acción principal.
  *
- * Queda fija y la fila principal encoge a 72px al bajar. Es Client Component
- * solo por ese listener de scroll; los enlaces vienen de `navigation.ts`, así
- * que no arrastra contenido al bundle.
+ * Queda fija y de alto constante. Antes la fila encogía de 132px a 72px con el
+ * scroll; diseño pidió un único tamaño intermedio (2026-08-10), así que ya no
+ * hay ni listener ni estado de scroll. Ocupa el ancho completo del viewport (ver
+ * `GUTTER`), no la columna de `Container`. Sigue siendo Client Component por el
+ * menú móvil y el control de idioma.
  */
 export const Header = () => {
-  const [compact, setCompact] = useState(false);
+  const t = useT();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    // `passive` porque nunca se llama a preventDefault: deja el scroll fluido.
-    const onScroll = () =>
-      setCompact((current) =>
-        current ? window.scrollY > EXPAND_AT : window.scrollY > SHRINK_AT,
-      );
-    onScroll(); // El navegador puede restaurar el scroll antes de montar.
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  // Estable: `MobileNav` la usa como dependencia del efecto que cierra al
+  // navegar, y una función nueva en cada render lo dispararía en bucle.
+  const onMenuOpenChange = useCallback((open: boolean) => setMenuOpen(open), []);
 
   return (
-    <header data-compact={compact || undefined} className="sticky top-0 z-40">
+    <header className="sticky top-0 z-40">
       {/* ── Barra GOV.CO ─────────────────────────────────────────────────── */}
       <div className="h-header-gov bg-dark-blue-500">
-        <Container className="flex h-full items-center justify-between">
+        <div className={cn("flex h-full items-center justify-between", GUTTER)}>
           <Link
             href="https://www.gov.co"
-            aria-label="Portal del Estado colombiano GOV.CO"
+            aria-label={t("header.govCo")}
           >
             <Image
               src="/Media/Logos/gov-co.png"
@@ -82,47 +66,32 @@ export const Header = () => {
             />
           </Link>
 
-          {/*
-            El cambio de idioma queda sin acción hasta que exista el segmento
-            `[locale]` en `app/` (regla 5 de CLAUDE.md). Se deja el control
-            montado para no rehacer el layout entonces.
-          */}
-          <button
-            type="button"
-            aria-label="Cambiar idioma"
-            className="flex size-12 items-center justify-center rounded-control bg-glass-default text-white backdrop-blur-[8px] transition-colors duration-150 hover:bg-glass-default/60"
-          >
-            <Languages aria-hidden className="size-6" strokeWidth={1.3} />
-          </button>
-        </Container>
+          <LocaleSwitch />
+        </div>
       </div>
 
       {/* ── Fila principal ───────────────────────────────────────────────── */}
-      <div className="rounded-b-container bg-surface px-0 md:px-8">
-        <Container
+      {/*
+        El radio inferior se suelta con el menú móvil abierto: el panel cuelga a
+        ancho completo del canto de esta fila, y con las esquinas curvadas asomaban
+        entre las dos piezas dos muescas del fondo de la página.
+      */}
+      <div
+        className={cn(
+          "relative bg-chrome-surface",
+          !menuOpen && "rounded-b-container",
+        )}
+      >
+        <div
           className={cn(
-            "flex items-center justify-between gap-8 transition-[height] md:px-10",
-            DURATION,
-            EASE,
-            compact ? "h-header-compact" : "h-header-main",
+            "h-header-main flex items-center justify-between gap-8",
+            GUTTER,
           )}
         >
-          {/*
-            Los logos se reducen con `scale`, no con `height`: animar el alto de
-            una imagen con `w-auto` recalcula su ancho en cada fotograma, y con
-            él la posición de todo lo que va al lado. Con `scale` el hueco que
-            ocupan no cambia y la transición la resuelve el compositor.
-          */}
           <Link
             href="/"
-            aria-label={`${siteConfig.name} — ir al inicio`}
-            className={cn(
-              "flex shrink-0 origin-left items-center gap-2",
-              "transition-transform",
-              DURATION,
-              EASE,
-              compact && "scale-[0.53]",
-            )}
+            aria-label={t("header.home", { site: siteConfig.name })}
+            className="flex shrink-0 items-center gap-2"
           >
             <Image
               src="/Media/Logos/Juegos-deportivos-nacionales-paranacionales.png"
@@ -130,21 +99,22 @@ export const Header = () => {
               width={161}
               height={81}
               priority
-              className="h-[68px] w-auto"
+              className="h-[52px] w-auto"
             />
-            <span aria-hidden className="h-8 w-px shrink-0 bg-dark-blue-100" />
+            <span aria-hidden className="h-6 w-px shrink-0 bg-dark-blue-100" />
             <Image
               src="/Media/Logos/olimpico-colombia.png"
-              alt="Comité Olímpico Colombiano"
+              alt={t("footer.logo")}
               width={173}
               height={143}
               priority
-              className="h-[68px] w-auto"
+              className="h-[52px] w-auto"
             />
           </Link>
 
-          <NavMenu label="Navegación principal" />
-        </Container>
+          <NavMenu label={t("header.nav")} />
+          <MobileNav open={menuOpen} onOpenChange={onMenuOpenChange} />
+        </div>
       </div>
     </header>
   );

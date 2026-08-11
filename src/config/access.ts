@@ -1,13 +1,8 @@
-import {
-  BookOpen,
-  CalendarDays,
-  ClipboardList,
-  FileText,
-  Ruler,
-  Users,
-} from "lucide-react";
+// `BookOpen`, `ClipboardList` y `Users` vuelven con sus accesos.
+import { CalendarDays, FileText, Ruler } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import type { BoxSelectorTone } from "@/components/UX-UI/BoxSelector";
+import type { TranslationKey } from "@/i18n/dictionary";
 
 /**
  * Accesos destacados del sitio.
@@ -21,53 +16,57 @@ import type { BoxSelectorTone } from "@/components/UX-UI/BoxSelector";
  */
 
 export interface Access {
-  label: string;
+  /** Claves del diccionario, no el texto: los rótulos se traducen al pintarlos. */
+  labelKey: TranslationKey;
   /** Versión corta para espacios estrechos, como el lateral del listado. */
-  shortLabel: string;
+  shortLabelKey: TranslationKey;
   href: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   tone: BoxSelectorTone;
 }
 
 export const ACCESSES: Access[] = [
+  // Ocultos a pedido de diseño (2026-08-10): la rejilla queda en Reglamentos,
+  // Resoluciones y Cronograma. Sus páginas siguen existiendo y son navegables
+  // por URL; solo se quita el acceso destacado.
+  // {
+  //   labelKey: "access.history",
+  //   shortLabelKey: "access.history.short",
+  //   href: "/historia",
+  //   icon: BookOpen,
+  //   tone: "greenStrong",
+  // },
   {
-    label: "Historia de los juegos",
-    shortLabel: "La historia",
-    href: "/historia",
-    icon: BookOpen,
-    tone: "greenStrong",
-  },
-  {
-    label: "Reglas deportivas",
-    shortLabel: "Reglas",
+    labelKey: "access.rules",
+    shortLabelKey: "access.rules.short",
     href: "/reglamento",
     icon: Ruler,
     tone: "red",
   },
   {
-    label: "Boletines técnicos",
-    shortLabel: "Boletines",
+    labelKey: "access.bulletins",
+    shortLabelKey: "access.bulletins.short",
     href: "/boletines",
     icon: FileText,
     tone: "yellow",
   },
+  // {
+  //   labelKey: "access.forms",
+  //   shortLabelKey: "access.forms.short",
+  //   href: "/formularios",
+  //   icon: ClipboardList,
+  //   tone: "yellow",
+  // },
+  // {
+  //   labelKey: "access.conduct",
+  //   shortLabelKey: "access.conduct.short",
+  //   href: "/convivencia",
+  //   icon: Users,
+  //   tone: "green",
+  // },
   {
-    label: "Formularios de permisos",
-    shortLabel: "Formularios",
-    href: "/formularios",
-    icon: ClipboardList,
-    tone: "yellow",
-  },
-  {
-    label: "Manual de convivencia",
-    shortLabel: "Convivencia",
-    href: "/convivencia",
-    icon: Users,
-    tone: "green",
-  },
-  {
-    label: "Cronograma",
-    shortLabel: "Cronograma",
+    labelKey: "access.schedule",
+    shortLabelKey: "access.schedule.short",
     href: "/cronograma",
     icon: CalendarDays,
     tone: "red",

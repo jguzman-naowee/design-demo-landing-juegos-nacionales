@@ -3,6 +3,7 @@ import { TextLink } from "@/components/UX-UI/TextLink";
 import type { Post } from "@/content/types";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { getT } from "@/i18n/server";
 
 interface NewsFeatureProps {
   post: Post;
@@ -17,7 +18,11 @@ interface NewsFeatureProps {
  * La imagen solo redondea sus esquinas interiores: las exteriores mueren contra
  * el borde del viewport, así que redondearlas dejaría un diente blanco.
  */
-export const NewsFeature = ({ post, imageSide = "left" }: NewsFeatureProps) => {
+export const NewsFeature = async ({
+  post,
+  imageSide = "left",
+}: NewsFeatureProps) => {
+  const t = await getT();
   const dateline = [post.location, formatDate(post.publishedAt, post.locale)]
     .filter(Boolean)
     .join(", ");
@@ -70,7 +75,9 @@ export const NewsFeature = ({ post, imageSide = "left" }: NewsFeatureProps) => {
             </div>
           </div>
 
-          <TextLink href={`/noticias/${post.slug}`}>Leer más</TextLink>
+          <TextLink href={`/noticias/${post.slug}`}>
+            {t("action.readMore")}
+          </TextLink>
         </div>
       </div>
     </article>

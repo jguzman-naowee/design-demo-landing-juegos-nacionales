@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
+import type { TranslationKey } from "@/i18n/dictionary";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -16,40 +17,41 @@ import {
  */
 
 export interface FooterColumn {
-  title: string;
-  links: { label: string; href: string }[];
+  /** Claves del diccionario, no el texto: los rótulos se traducen al pintarlos. */
+  titleKey: TranslationKey;
+  links: { labelKey: TranslationKey; href: string }[];
 }
 
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
-    title: "Comité",
+    titleKey: "footer.col.committee",
     links: [
-      { label: "Información general", href: "/comite" },
-      { label: "Historia del COC", href: "/comite/historia" },
-      { label: "Presidente", href: "/comite/presidente" },
-      { label: "Federaciones", href: "/comite/federaciones" },
-      { label: "Ciclo Olímpico", href: "/comite/ciclo-olimpico" },
-      { label: "Noticias", href: "/noticias" },
+      { labelKey: "footer.committee.general", href: "/comite" },
+      { labelKey: "footer.committee.history", href: "/comite/historia" },
+      { labelKey: "footer.committee.president", href: "/comite/presidente" },
+      { labelKey: "footer.committee.federations", href: "/comite/federaciones" },
+      { labelKey: "footer.committee.cycle", href: "/comite/ciclo-olimpico" },
+      { labelKey: "nav.news", href: "/noticias" },
     ],
   },
   {
-    title: "Olimpismo",
+    titleKey: "footer.col.olympism",
     links: [
-      { label: "Educación en valores olímpicos", href: "/olimpismo/educacion" },
-      { label: "Academia Olímpica Colombiana", href: "/olimpismo/academia" },
+      { labelKey: "footer.olympism.education", href: "/olimpismo/educacion" },
+      { labelKey: "footer.olympism.academy", href: "/olimpismo/academia" },
       {
-        label: "Comité Pierre de Coubertín",
+        labelKey: "footer.olympism.coubertin",
         href: "/olimpismo/pierre-de-coubertin",
       },
     ],
   },
   {
-    title: "Programas",
+    titleKey: "footer.col.programmes",
     links: [
-      { label: "Atletas", href: "/programas/atletas" },
-      { label: "Equidad de género en el deporte", href: "/programas/equidad" },
-      { label: "Sostenibilidad y Legado", href: "/programas/sostenibilidad" },
-      { label: "Promoción de valores olímpicos", href: "/programas/valores" },
+      { labelKey: "footer.programmes.athletes", href: "/programas/atletas" },
+      { labelKey: "footer.programmes.equity", href: "/programas/equidad" },
+      { labelKey: "footer.programmes.sustainability", href: "/programas/sostenibilidad" },
+      { labelKey: "footer.programmes.values", href: "/programas/valores" },
     ],
   },
 ];

@@ -14,12 +14,12 @@ import type {
   FaqDto,
   LexicalDto,
   LinkDto,
+  MediaDocDto,
   MediaDto,
   NavigationDto,
   NavigationItemDto,
   DocumentDto,
   OrganizationDto,
-  PhotoDto,
   PostDto,
   Relation,
   SeoDto,
@@ -52,7 +52,7 @@ const nullish = <T>(value: T | null | undefined): T | undefined =>
   value ?? undefined;
 
 export const toMedia = (dto: MediaDto): Media => ({
-  id: dto.id,
+  id: String(dto.id),
   url: dto.url,
   alt: dto.alt,
   caption: nullish(dto.caption),
@@ -61,22 +61,25 @@ export const toMedia = (dto: MediaDto): Media => ({
 });
 
 /**
- * Una foto sin su `media` expandido no es renderizable: se descarta aquí en vez
- * de dejar que reviente aguas abajo. Mismo criterio que `toBanner`.
+ * Foto de galería a partir de un documento de `media`.
+ *
+ * En el CMS no existe una collection `photos`: la galería es el pool de medios
+ * filtrado por landing, y el álbum es la categoría del medio. El título sale de
+ * la caption si la hay, y si no del `alt` — que el CMS exige siempre, así que
+ * nunca queda vacío.
  */
-export const toPhoto = (
-  dto: PhotoDto,
+export const toPhotoFromMedia = (
+  dto: MediaDocDto,
   locale: Locale = DEFAULT_LOCALE,
 ): Photo | undefined => {
-  const media = mapExpanded(dto.media, toMedia);
-  if (!media) return undefined;
+  if (!dto.url) return undefined;
 
   return {
-    id: dto.id,
-    title: dto.title,
-    media,
-    publishedAt: dto.published_at,
-    album: mapExpanded(dto.album, toTaxonomy),
+    id: String(dto.id),
+    title: nullish(dto.caption) ?? dto.alt,
+    media: toMedia(dto),
+    publishedAt: dto.createdAt,
+    album: mapExpanded(dto.category, toTaxonomy),
     locale,
   };
 };
@@ -98,13 +101,14 @@ export const toDocument = (
     url,
     publishedAt: dto.published_at,
     group: mapExpanded(dto.group, toTaxonomy),
+    category: mapExpanded(dto.category, toTaxonomy),
     sizeInBytes: nullish(dto.filesize),
     locale,
   };
 };
 
 export const toAuthor = (dto: AuthorDto): Author => ({
-  id: dto.id,
+  id: String(dto.id),
   name: dto.name,
   role: nullish(dto.position),
   bio: nullish(dto.bio),
@@ -112,7 +116,7 @@ export const toAuthor = (dto: AuthorDto): Author => ({
 });
 
 export const toTaxonomy = (dto: TaxonomyDto): Taxonomy => ({
-  id: dto.id,
+  id: String(dto.id),
   name: dto.name,
   slug: dto.slug,
 });
@@ -136,24 +140,25 @@ export const toSeo = (dto: SeoDto): Seo => ({
   title: nullish(dto.title),
   description: nullish(dto.description),
   image: mapExpanded(dto.image, toMedia),
-  noIndex: nullish(dto.no_index),
+  noIndex: nullish(dto.noIndex),
 });
 
 export const toPost = (
   dto: PostDto,
   locale: Locale = DEFAULT_LOCALE,
 ): Post => ({
-  id: dto.id,
+  id: String(dto.id),
   slug: dto.slug,
   title: dto.title,
-  excerpt: dto.excerpt,
+  excerpt: nullish(dto.excerpt) ?? "",
   hero: mapExpanded(dto.hero, toMedia),
   content: toRichText(dto.content),
   author: mapExpanded(dto.author, toAuthor),
   category: mapExpanded(dto.category, toTaxonomy),
   tags: mapExpandedList(dto.tags, toTaxonomy),
-  publishedAt: dto.published_at,
-  location: nullish(dto.location),
+  // Una nota publicada siempre tiene `publishedAt` (lo pone un hook del CMS).
+  // El `createdAt` es la red de seguridad para borradores en preview.
+  publishedAt: nullish(dto.publishedAt) ?? dto.createdAt,
   status: dto._status ?? "published",
   locale,
   seo: dto.seo ? toSeo(dto.seo) : undefined,

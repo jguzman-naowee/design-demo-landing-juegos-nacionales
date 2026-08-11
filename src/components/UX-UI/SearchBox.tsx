@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/LocaleProvider";
 
 interface SearchBoxProps {
   /** Valor inicial, normalmente el que viene en la URL. */
@@ -34,6 +35,7 @@ export const SearchBox = ({
   onSearch,
   className,
 }: SearchBoxProps) => {
+  const t = useT();
   const [value, setValue] = useState(defaultValue);
 
   useEffect(() => {
@@ -74,7 +76,7 @@ export const SearchBox = ({
             setValue("");
             onSearch("");
           }}
-          aria-label="Limpiar búsqueda"
+          aria-label={t("action.clearSearch")}
           className="flex size-5 shrink-0 items-center justify-center rounded-full text-neutral-600 hover:text-neutral-900"
         >
           <X aria-hidden className="size-4" />

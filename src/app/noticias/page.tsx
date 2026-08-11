@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import type { PostSort } from "@/content/services/contentSource";
 import { NewsListView } from "@/modules/news/views/NewsListView";
+import { getT } from "@/i18n/server";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Noticias",
-  description: "Toda la actualidad de los Juegos Paranacionales.",
-};
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await getT())("page.news"),
+  description:
+    "Toda la actualidad de los Juegos Nacionales y Paranacionales 2027.",
+});
 
 /**
  * Parámetros de la URL, en castellano porque son visibles para quien comparte el

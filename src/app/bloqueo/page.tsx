@@ -1,47 +1,47 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Container } from "@/components/UX-UI/Container";
 
 export const metadata: Metadata = {
-  title: "Sitio temporalmente no disponible",
+  title: "Próximamente — XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales",
   robots: { index: false, follow: false },
 };
+
+/**
+ * Texto de la pieza gráfica, para quien no puede verla.
+ *
+ * Va en el `alt` y también visible para lectores de pantalla: toda la
+ * información de esta pantalla vive dentro de un PNG, así que sin esto la
+ * página está vacía para quien usa lector. En un evento paralímpico eso no es
+ * negociable.
+ */
+const MENSAJE =
+  "Próximamente. Conoce todo sobre los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales. Córdoba - Sucre 2027.";
 
 /**
  * Pantalla de bloqueo. `src/proxy.ts` reescribe aquí cualquier ruta cuando la
  * config remota marca este ambiente como bloqueado.
  *
- * Es texto y no una imagen a pantalla completa —como en `landing-web-suid`—
- * porque no hay arte de bloqueo para este evento todavía y un texto se lee con
- * lector de pantalla, escala en cualquier viewport y no depende de un asset
- * externo. Cuando exista la pieza, se sustituye el cuerpo por un `<picture>`.
+ * La pieza se muestra **entera**, sin recortar: es una imagen 16:9 con texto
+ * dentro, y recortarla para llenar la pantalla se comería justo las palabras.
+ * De ahí `object-contain` y el fondo de marca en las bandas que sobran, que en
+ * móvil son grandes porque la pantalla es vertical y la pieza horizontal.
  *
  * No usa el layout con header y footer: durante el bloqueo no debe haber
- * navegación a nada.
+ * navegación a ninguna parte.
  */
 export default function BloqueoPage() {
   return (
-    <main className="flex min-h-dvh items-center justify-center bg-footer-surface text-white">
-      <Container className="flex max-w-xl flex-col items-center gap-8 text-center">
-        <Image
-          src="/Media/Logos/Juegos-deportivos-nacionales-paranacionales.png"
-          alt="XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales"
-          width={161}
-          height={81}
-          priority
-          className="h-20 w-auto"
-        />
+    <main className="relative flex min-h-dvh items-center justify-center bg-footer-surface">
+      <h1 className="sr-only">{MENSAJE}</h1>
 
-        <div className="flex flex-col gap-4">
-          <h1 className="font-display text-display-xs">
-            Sitio temporalmente no disponible
-          </h1>
-          <p className="text-base leading-6 text-white/70">
-            Estamos trabajando en el sitio de los Juegos. Vuelve a intentarlo en
-            un rato.
-          </p>
-        </div>
-      </Container>
+      <Image
+        src="/images/pantalla-de-bloqueo.png"
+        alt={MENSAJE}
+        fill
+        priority
+        sizes="100vw"
+        className="object-contain"
+      />
     </main>
   );
 }

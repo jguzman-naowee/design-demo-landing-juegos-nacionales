@@ -1,5 +1,7 @@
-import { BookOpen, Info, Phone } from "lucide-react";
+// `BookOpen` vuelve cuando se reactive PQRS.
+import { Info, Phone } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
+import type { TranslationKey } from "@/i18n/dictionary";
 
 /**
  * Secciones de la página de soporte. Cada una es una URL propia
@@ -8,22 +10,25 @@ import type { ComponentType, SVGProps } from "react";
 export interface SupportSection {
   /** Valor en la URL. La sección por defecto no lleva parámetro. */
   slug: string;
-  label: string;
+  /** Clave del diccionario: el rótulo se traduce al pintarlo. */
+  labelKey: TranslationKey;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
 export const SUPPORT_SECTIONS: SupportSection[] = [
-  { slug: "tecnico", label: "Soporte Técnico", icon: Info },
-  { slug: "directorio", label: "Directorio", icon: Phone },
-  { slug: "pqrs", label: "PQRS", icon: BookOpen },
+  { slug: "tecnico", labelKey: "support.section.technical", icon: Info },
+  { slug: "directorio", labelKey: "nav.directory", icon: Phone },
+  // Oculto a pedido de diseño (2026-08-10). La sección y sus preguntas
+  // frecuentes siguen existiendo; solo se quita el acceso desde la pestaña.
+  // { slug: "pqrs", labelKey: "nav.pqrs", icon: BookOpen },
 ];
 
 export const DEFAULT_SUPPORT_SECTION = "tecnico";
 
 /** Pestañas dentro de Soporte Técnico. */
-export const SUPPORT_TABS = [
-  { slug: "generar", label: "Generar solicitud" },
-  { slug: "consultar", label: "Consultar solicitud" },
+export const SUPPORT_TABS: { slug: string; labelKey: TranslationKey }[] = [
+  { slug: "generar", labelKey: "support.tab.create" },
+  { slug: "consultar", labelKey: "support.tab.check" },
 ];
 
 export const DEFAULT_SUPPORT_TAB = "generar";
@@ -35,10 +40,10 @@ export const DEFAULT_SUPPORT_TAB = "generar";
  * venir de la fuente de contenido. Se deja como constante para que el reemplazo
  * sea de una línea.
  */
-export const REQUEST_TYPES = [
-  { value: "acceso", label: "Problemas de acceso a la plataforma" },
-  { value: "inscripcion", label: "Inscripciones y registro" },
-  { value: "acreditacion", label: "Acreditaciones" },
-  { value: "resultados", label: "Resultados y marcadores" },
-  { value: "otro", label: "Otro" },
+export const REQUEST_TYPES: { value: string; labelKey: TranslationKey }[] = [
+  { value: "acceso", labelKey: "support.type.access" },
+  { value: "inscripcion", labelKey: "support.type.registration" },
+  { value: "acreditacion", labelKey: "support.type.accreditation" },
+  { value: "resultados", labelKey: "support.type.results" },
+  { value: "otro", labelKey: "support.type.other" },
 ];

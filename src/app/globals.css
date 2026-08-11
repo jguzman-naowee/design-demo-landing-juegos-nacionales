@@ -22,11 +22,12 @@
   /* El header son dos franjas: la barra GOV.CO arriba y la fila principal
      debajo. `--spacing-header` es la suma, y es lo que consume
      `scroll-padding-top` para que un ancla no quede tapada. */
+  /* La fila principal ya no encoge con el scroll (decisión de diseño,
+     2026-08-10): queda en un alto único intermedio entre los 132px que medía
+     desplegada y los 72px de la versión compacta. */
   --spacing-header-gov: 4rem; /* 64px */
-  --spacing-header-main: 8.25rem; /* 132px */
-  --spacing-header: 12.25rem; /* 196px = 64 + 132 */
-  /* Alto al que se encoge la fila principal con el scroll. */
-  --spacing-header-compact: 4.5rem; /* 72px */
+  --spacing-header-main: 6.375rem; /* 102px */
+  --spacing-header: 10.375rem; /* 166px = 64 + 102 */
 
   /* ── Tipografía ──────────────────────────────────────────────────────── */
   /* Se usa la escala estándar de Tailwind (text-xs…text-7xl). Único token
@@ -77,6 +78,7 @@
   --color-neutral-900: #282834; /* títulos y etiquetas */
   --color-neutral-600: #646587; /* texto secundario */
   --color-neutral-400: #9c9ebf; /* metadatos: fechas, procedencia */
+  --color-neutral-300: #b5b9d4; /* borde de miniatura en tablas */
   --color-blue-900: #181e47; /* bajadas de página */
 
   /* Superficies y bordes de listado: tarjeta de noticia y campos de filtro. */
@@ -92,6 +94,8 @@
   --color-accent-yellow: #f5b800;
   /* Iconografía de archivos adjuntos. */
   --color-accent-orange: #f05705;
+  /* Dato destacado dentro de una fila de tabla (el deporte en el directorio). */
+  --color-accent-orange-strong: #d74009;
   /* Superficie translúcida del control de idioma (glass/default). */
   --color-glass-default: rgba(40, 40, 52, 0.3);
 
@@ -130,6 +134,60 @@
   --color-medal-silver: #c8ccd2;
   --color-medal-bronze: #b06a32;
 
+  /* ── Accesibilidad ───────────────────────────────────────────────────── */
+  /* Fondo de la barra de accesibilidad. Es su propio azul, más claro que
+     `dark-blue-500`: la barra tiene que despegarse de cualquier sección sobre la
+     que caiga, incluido el header. */
+  --color-accessibility-surface: #4f6de8;
+
+  /* Iconos de la barra. Token propio y no `dark-blue-100` —aunque hoy valgan lo
+     mismo— porque son cosas distintas: aquel es el gris de los filetes sobre blanco
+     y con alto contraste se oscurece, y estos van sobre el azul de la barra, donde
+     oscurecerse los dejaría ilegibles. */
+  --color-accessibility-icon: #d0d4e6;
+
+  /* Medidas de la barra, en píxeles y no en `rem` a propósito.
+     La barra escala el tamaño de la raíz del documento, y `rem` se mide contra esa
+     raíz: con las medidas en `rem` la propia barra crecía con lo que estaba
+     agrandando, y sus botones se iban de la pantalla justo cuando más falta hacen.
+     En píxeles se queda quieta y sirve de referencia fija. */
+  --spacing-a11y-bar: 56px;
+  --spacing-a11y-action: 40px;
+  --spacing-a11y-icon: 20px;
+  --spacing-a11y-gap: 8px;
+  --spacing-a11y-offset: 20px;
+
+  /* Anillo de progreso del tamaño de letra: el aro y su hueco central. La
+     diferencia entre los dos es el grosor del trazo. */
+  --spacing-a11y-ring: 24px;
+  --spacing-a11y-ring-hole: 15px;
+
+  /* Muesca que queda cuando la barra se recoge. Estrecha para no estorbar, pero no
+     tanto que no se pueda pulsar en táctil. */
+  --spacing-a11y-notch: 18px;
+  --spacing-a11y-notch-height: 64px;
+
+  /* Desplazamiento con el que la barra sale de pantalla: su ancho más lo que la
+     separa del borde. Es un token y no un `calc()` dentro de una clase porque
+     Tailwind no genera utilidades con `calc()` anidado y la clase se quedaba sin
+     existir, en silencio. */
+  --spacing-a11y-hidden: 76px;
+
+  /* ── Chrome del sitio ────────────────────────────────────────────────── */
+  /* Fondo del header y de sus desplegables.
+     No es `surface`: el header blanco sobre una página blanca no tenía canto, y el
+     submenú parecía una tarjeta suelta en medio de la nada. Con un blanco apenas
+     roto se separan sin necesidad de sombra, que es lo que llamaba la atención sin
+     resolverlo.
+
+     Apenas: la diferencia tiene que leerse como un canto, no como un color. */
+  --color-chrome-surface: #f7f8fb;
+
+  /* Realce del ratón sobre el chrome. Token propio porque `surface-alt` (#f7f7f8) es
+     prácticamente el mismo gris que el fondo del chrome, así que allí el hover
+     desaparecía. */
+  --color-chrome-hover: #e9ebf3;
+
   /* ── Formas ──────────────────────────────────────────────────────────── */
   /* Proporción de las imágenes de tarjeta. */
   --aspect-card: 19 / 10;
@@ -138,9 +196,9 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Un ancla queda bajo la barra sticky sin este offset. El header ya no es
-       fijo, así que la referencia es el alto de la barra compacta. */
-    scroll-padding-top: var(--spacing-header-compact);
+    /* Un ancla queda bajo el header sin este offset. El header es fijo y de alto
+       constante, así que la referencia es su alto completo. */
+    scroll-padding-top: var(--spacing-header);
 
     /* Sin rebote elástico al pasarse del final de la página, que es lo que hace
        un trackpad por inercia. Efecto colateral asumido: en móvil desactiva el
@@ -162,6 +220,71 @@
     outline: 2px solid var(--color-brand-primary);
     outline-offset: 2px;
     border-radius: 2px;
+  }
+
+  /* ── Tamaño de letra ──────────────────────────────────────────────────
+     La barra de accesibilidad escribe `--text-scale` en el elemento raíz y de ahí
+     sale el tamaño base del documento. Se escala la raíz y no una lista de
+     selectores porque en Tailwind los tamaños y los espaciados van en `rem`: al
+     mover la raíz, el texto crece con su interlineado y sus márgenes en vez de
+     apretarse contra ellos.
+
+     El valor por defecto vive aquí y no en el script, así que sin JavaScript la
+     página se sirve exactamente igual que antes. */
+  html {
+    font-size: calc(100% * var(--text-scale, 1));
+  }
+
+  /* ── Modo de alto contraste ───────────────────────────────────────────
+     Redefine los tokens en vez de escribir reglas por componente: todo lo que
+     pinta con ellos se entera solo, y no hay que mantener dos hojas de estilo en
+     paralelo que se desincronizan.
+
+     Los grises intermedios son el problema real de contraste del sitio
+     —`neutral-600` sobre blanco se queda en 4.7:1—, así que suben a negro o casi.
+     Los fondos tenues pasan a blanco, que es donde el texto contrasta más. */
+  :root[data-contrast="high"] {
+    --color-neutral-600: #16181d;
+    --color-neutral-400: #3f4146;
+    --color-neutral-300: #3f4146;
+    --color-ink-muted: #16181d;
+    --color-ink-soft: #16181d;
+
+    --color-surface-alt: #ffffff;
+    --color-surface-muted: #ffffff;
+
+    --color-border: #16181d;
+    --color-border-soft: #16181d;
+    --color-divider: #16181d;
+    --color-border-field: #16181d;
+
+    /* El filete más usado del sitio: el borde del lateral de accesos, la línea de
+       las pestañas, los separadores de las tablas y el marco de las imágenes. En
+       claro es un azul casi blanco, y era lo que hacía que el contraste pareciera no
+       llegar a media interfaz. */
+    --color-dark-blue-100: #16181d;
+
+    /* El texto sobre azul del header y del pie necesita el azul más oscuro. */
+    --color-dark-blue-500: #181e47;
+    --color-brand-primary: #143aa6;
+
+    /* La propia barra sube de contraste: sus iconos se quedaban en 2.8:1 contra el
+       azul, por debajo del 3:1 que pide un elemento de interfaz. Con el azul oscuro
+       y los iconos en blanco pasan de 7:1. */
+    --color-accessibility-surface: #143aa6;
+    --color-accessibility-icon: #ffffff;
+
+    /* El chrome se separa por un blanco apenas roto, y "apenas" es justo lo que aquí
+       no sirve: el gris baja lo suficiente para que el canto del header no dependa de
+       distinguir dos blancos. */
+    --color-chrome-surface: #e4e7f0;
+    --color-chrome-hover: #ccd1e3;
+  }
+
+  /* Con alto contraste los enlaces del contenido se subrayan siempre: el color por
+     sí solo no puede ser lo único que los distinga del texto (WCAG 1.4.1). */
+  :root[data-contrast="high"] main a:not([class*="rounded"]) {
+    text-decoration: underline;
   }
 
   /* ── Visor de imágenes ─────────────────────────────────────────────────

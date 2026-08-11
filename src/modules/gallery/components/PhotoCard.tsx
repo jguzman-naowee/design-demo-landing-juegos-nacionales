@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import type { Photo } from "@/content/types";
 import { formatDate } from "@/lib/format";
+import { useT } from "@/i18n/LocaleProvider";
 
 interface PhotoCardProps {
   photo: Photo;
@@ -29,6 +32,7 @@ const FALLBACK_RATIO = "3 / 4";
  * veces lo necesario.
  */
 export const PhotoCard = ({ photo, onOpen, priority }: PhotoCardProps) => {
+  const t = useT();
   const { media } = photo;
   const ratio =
     media.width && media.height
@@ -55,7 +59,7 @@ export const PhotoCard = ({ photo, onOpen, priority }: PhotoCardProps) => {
         <button
           type="button"
           onClick={onOpen}
-          aria-label={`Ampliar: ${photo.title}`}
+          aria-label={t("gallery.enlarge", { title: photo.title })}
           style={{ aspectRatio: ratio }}
           className={`group ${frame} cursor-pointer hover:border-accent-green`}
         >

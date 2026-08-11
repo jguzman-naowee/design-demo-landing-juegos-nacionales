@@ -4,12 +4,13 @@ import { PagePicker } from "@/shared/components/PagePicker";
 import { useUrlFilters } from "@/shared/hooks/useUrlFilters";
 
 /**
- * Paginador del listado de documentos.
+ * Paginador del directorio.
  *
- * Único trozo de cliente de la página: solo traduce el número de página a la URL,
- * que es donde vive el estado. El listado lo sigue renderizando el servidor.
+ * Va separado de la barra de filtros porque en el diseño vive en la franja
+ * superior de la tarjeta, encima del contenido. Comparte con los filtros el
+ * mismo mecanismo: la página es un parámetro de la URL.
  */
-export const DocumentsPager = ({
+export const AthletesPager = ({
   page,
   totalPages,
 }: {
@@ -18,11 +19,13 @@ export const DocumentsPager = ({
 }) => {
   const { set } = useUrlFilters();
 
+  // Con una sola página el paginador sobra: "1 de 1" no informa de nada.
+  if (totalPages <= 1) return null;
+
   return (
     <PagePicker
       page={page}
       totalPages={totalPages}
-      // La página 1 no lleva parámetro: la URL limpia es la canónica.
       onChange={(target) => set({ page: target === 1 ? "" : target })}
     />
   );

@@ -4,7 +4,7 @@ import { Container } from "@/components/UX-UI/Container";
 import { Panel } from "@/components/UX-UI/Panel";
 import { SegmentedControl } from "@/components/UX-UI/SegmentedControl";
 import { Tabs } from "@/components/UX-UI/Tabs";
-import { TextLink } from "@/components/UX-UI/TextLink";
+// `TextLink` vuelve con la remisión a videotutoriales.
 import { content } from "@/content/services";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { FaqList } from "../components/FaqList";
@@ -16,6 +16,7 @@ import {
   SUPPORT_SECTIONS,
   SUPPORT_TABS,
 } from "../constants";
+import { getT } from "@/i18n/server";
 
 export interface SupportViewProps {
   section: string;
@@ -41,6 +42,7 @@ const tabHref = (section: string, slug: string) => {
  * muestra lo decide la URL. Lo único con estado es el formulario.
  */
 export const SupportView = async ({ section, tab }: SupportViewProps) => {
+  const t = await getT();
   // Solo se piden las preguntas si la sección las va a usar.
   const faqs = section === "pqrs" ? await content.listFaqs() : [];
 
@@ -52,7 +54,7 @@ export const SupportView = async ({ section, tab }: SupportViewProps) => {
       <Banner
         src="/images/banner-soporte-tecnico.png"
         alt=""
-        label="Bienvenida al formulario de soporte"
+        label={t("support.welcome")}
         rounded
         priority
         className={INTERIOR_BANNER}
@@ -61,9 +63,9 @@ export const SupportView = async ({ section, tab }: SupportViewProps) => {
       <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
         <div className="flex min-w-0 flex-1 flex-col gap-8">
           <SegmentedControl
-            label="Secciones de soporte"
+            label={t("support.sections")}
             items={SUPPORT_SECTIONS.map((item) => ({
-              label: item.label,
+              label: t(item.labelKey),
               href: sectionHref(item.slug),
               active: item.slug === section,
               icon: item.icon,
@@ -73,9 +75,9 @@ export const SupportView = async ({ section, tab }: SupportViewProps) => {
           {section === DEFAULT_SUPPORT_SECTION ? (
             <>
               <Tabs
-                label="Trámites de soporte técnico"
+                label={t("support.procedures")}
                 items={SUPPORT_TABS.map((item) => ({
-                  label: item.label,
+                  label: t(item.labelKey),
                   href: tabHref(section, item.slug),
                   active: item.slug === tab,
                 }))}
@@ -84,34 +86,25 @@ export const SupportView = async ({ section, tab }: SupportViewProps) => {
               {tab === DEFAULT_SUPPORT_TAB ? (
                 <>
                   <div className="flex flex-col gap-4 text-justify text-base leading-6 tracking-[0.5px] text-neutral-900">
+                    <p>{t("support.intro")}</p>
+                    {/* Oculto a pedido de diseño (2026-08-10): la remisión a los
+                        videotutoriales sale de esta pantalla.
                     <p>
-                      Si encuentra algún inconveniente al acceder a la
-                      plataforma o requiere asistencia técnica, por favor, no
-                      dude en contactarnos a través del formulario
-                      proporcionado. Nuestro equipo de soporte estará disponible
-                      para atender sus solicitudes de lunes a sábado, en el
-                      horario de 8:00 a.m. a 5:00 p.m.
-                    </p>
-                    <p>
-                      Recuerda que en nuestros videotutoriales podrás encontrar
-                      videos de apoyo para ayudarte en el proceso.{" "}
+                      {t("support.tutorials")}{" "}
                       <TextLink href="/tutoriales" withArrow={false}>
-                        Verlos aquí
+                        {t("support.tutorialsLink")}
                       </TextLink>
                     </p>
-                    <p>
-                      Por favor, asegúrese de completar todos los campos
-                      obligatorios (*) en el formulario para que podamos
-                      brindarle una asistencia oportuna y eficiente.
-                    </p>
+                    */}
+                    <p>{t("support.requiredNote")}</p>
                   </div>
 
-                  <Panel title="Datos personales del usuario">
+                  <Panel title={t("support.personalData")}>
                     <SupportRequestForm />
                   </Panel>
                 </>
               ) : (
-                <EmptyState message="La consulta de solicitudes estará disponible próximamente." />
+                <EmptyState message={t("support.requestsEmpty")} />
               )}
             </>
           ) : section === "directorio" ? (
@@ -120,11 +113,10 @@ export const SupportView = async ({ section, tab }: SupportViewProps) => {
             <div className="flex flex-col gap-8">
               <div className="flex flex-col">
                 <h2 className="font-display text-display-sm text-neutral-900">
-                  Preguntas frecuentes
+                  {t("support.faqTitle")}
                 </h2>
                 <p className="text-title-lg text-blue-900">
-                  Aquí encontrarás respuestas a las dudas más comunes sobre la
-                  inscripción, participación y desarrollo de los Juegos.
+                  {t("support.faqBody")}
                 </p>
               </div>
 

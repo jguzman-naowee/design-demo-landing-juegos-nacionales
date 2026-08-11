@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/LocaleProvider";
 
 interface LightboxProps {
   /** Índice abierto, o `null` con el visor cerrado. */
@@ -50,6 +51,7 @@ export const Lightbox = ({
   children,
   label,
 }: LightboxProps) => {
+  const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const open = index !== null;
@@ -93,22 +95,41 @@ export const Lightbox = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={t("action.close")}
             className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full bg-surface text-neutral-900 transition-colors hover:bg-surface-muted"
           >
             <X aria-hidden className="size-5" />
           </button>
 
-          <div className="pointer-events-none flex w-full flex-1 items-center justify-center gap-4">
-            {count > 1 && <LightboxArrow direction="prev" onClick={onPrev} />}
+          {/*
+            Las flechas van posicionadas contra esta fila, no dentro de su flujo.
+            En flujo se apoyaban en el borde de la foto, así que cada diapositiva
+            las movía a un sitio distinto según lo ancha que fuera: para pasar
+            fotos hay que perseguir el botón. Ancladas a los lados del visor se
+            quedan quietas, que es lo que se espera de un control de navegación.
+          */}
+          <div className="pointer-events-none relative flex w-full flex-1 items-center justify-center">
+            {count > 1 && (
+              <LightboxArrow
+                direction="prev"
+                onClick={onPrev}
+                className="absolute top-1/2 left-0 -translate-y-1/2 md:left-2"
+              />
+            )}
 
             {/* `pointer-events` se apaga en la fila y se reactiva aquí: así el
                 hueco a los lados de la foto sigue cerrando el visor. */}
-            <div className="pointer-events-auto flex max-h-full min-w-0 items-center justify-center">
+            <div className="pointer-events-auto flex h-full max-h-full min-w-0 items-center justify-center">
               {children}
             </div>
 
-            {count > 1 && <LightboxArrow direction="next" onClick={onNext} />}
+            {count > 1 && (
+              <LightboxArrow
+                direction="next"
+                onClick={onNext}
+                className="absolute top-1/2 right-0 -translate-y-1/2 md:right-2"
+              />
+            )}
           </div>
 
           {/* Indicador de posición, no control: la navegación son las flechas y
@@ -136,9 +157,11 @@ export const Lightbox = ({
 interface LightboxArrowProps {
   direction: "prev" | "next";
   onClick: () => void;
+  /** Anclaje contra la fila del visor. */
+  className?: string;
 }
 
-const LightboxArrow = ({ direction, onClick }: LightboxArrowProps) => {
+const LightboxArrow = ({ direction, onClick, className }: LightboxArrowProps) => {
   const Icon = direction === "prev" ? ChevronLeft : ChevronRight;
 
   return (
@@ -146,7 +169,10 @@ const LightboxArrow = ({ direction, onClick }: LightboxArrowProps) => {
       type="button"
       onClick={onClick}
       aria-label={direction === "prev" ? "Foto anterior" : "Foto siguiente"}
-      className="pointer-events-auto flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-neutral-900 transition-colors hover:bg-surface-muted"
+      className={cn(
+        "pointer-events-auto z-10 flex size-12 shrink-0 items-center justify-center rounded-full bg-surface text-neutral-900 transition-colors hover:bg-surface-muted",
+        className,
+      )}
     >
       <Icon aria-hidden className="size-6" />
     </button>

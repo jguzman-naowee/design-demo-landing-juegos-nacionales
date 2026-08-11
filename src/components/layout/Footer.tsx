@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/UX-UI/Container";
 import { FooterRidge } from "./FooterRidge";
 import { FOOTER_COLUMNS, SOCIAL_LINKS } from "./footerNavigation";
+import { getT } from "@/i18n/server";
 
 /**
  * Pie del sitio: logo del Comité Olímpico Colombiano, columnas de enlaces
@@ -10,7 +11,10 @@ import { FOOTER_COLUMNS, SOCIAL_LINKS } from "./footerNavigation";
  *
  * Server Component. Los enlaces salen de `footerNavigation.ts`.
  */
-export const Footer = () => (
+export const Footer = async () => {
+  const t = await getT();
+
+  return (
   // Una sola caja con fondo, y el remate como capa absoluta encima. Mientras
   // fueron hermanos en el flujo, entre los dos quedaba una hairline de la página
   // en cuanto las alturas no caían en píxel entero. Así no hay borde que casar.
@@ -43,7 +47,7 @@ export const Footer = () => (
         <div className="group relative h-auto w-30 shrink-0 self-start after:absolute after:-inset-5 after:content-['']">
           <Image
             src="/Media/Logos/colombia-olimpico-footer.svg"
-            alt="Comité Olímpico Colombiano"
+            alt={t("footer.logo")}
             width={123}
             height={99}
             className="h-auto w-full transition-opacity duration-300 group-hover:opacity-0"
@@ -60,8 +64,8 @@ export const Footer = () => (
 
         <div className="flex flex-wrap gap-x-12 gap-y-10">
           {FOOTER_COLUMNS.map((column) => (
-            <div key={column.title} className="flex flex-col gap-2">
-              <h2 className="text-xl leading-6 font-bold">{column.title}</h2>
+            <div key={column.titleKey} className="flex flex-col gap-2">
+              <h2 className="text-xl leading-6 font-bold">{t(column.titleKey)}</h2>
               <ul className="flex flex-col">
                 {column.links.map((link) => (
                   <li key={link.href}>
@@ -69,7 +73,7 @@ export const Footer = () => (
                       href={link.href}
                       className="text-sm leading-6 hover:underline"
                     >
-                      {link.label}
+                      {t(link.labelKey)}
                     </Link>
                   </li>
                 ))}
@@ -78,7 +82,9 @@ export const Footer = () => (
           ))}
 
           <div className="flex flex-col gap-2">
-            <h2 className="text-xl leading-6 font-bold">Redes</h2>
+            <h2 className="text-xl leading-6 font-bold">
+              {t("footer.col.social")}
+            </h2>
             <ul className="flex max-w-32 flex-wrap gap-4">
               {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
                 <li key={name}>
@@ -106,4 +112,5 @@ export const Footer = () => (
       </Container>
     </div>
   </footer>
-);
+  );
+};

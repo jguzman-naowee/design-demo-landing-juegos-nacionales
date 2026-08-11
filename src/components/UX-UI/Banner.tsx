@@ -35,6 +35,14 @@ interface BannerProps {
   priority?: boolean;
   /** Punto de anclaje del recorte, p. ej. `object-top`. */
   objectPosition?: string;
+  /**
+   * Calidad del reencodeado. Solo los valores declarados en
+   * `images.qualities` de `next.config.ts`; cualquier otro devuelve 400.
+   *
+   * El 75 por defecto vale para foto; se sube a 90 en el arte con texto o
+   * líneas finas, donde el WebP a ancho completo se nota suave.
+   */
+  quality?: 75 | 90;
 }
 
 /**
@@ -54,6 +62,7 @@ export const Banner = ({
   rounded = false,
   priority = false,
   objectPosition = "object-center",
+  quality = 75,
 }: BannerProps) => (
   <section
     aria-label={label}
@@ -68,6 +77,7 @@ export const Banner = ({
       alt={alt}
       fill
       priority={priority}
+      quality={quality}
       sizes="100vw"
       className={cn("object-cover", objectPosition)}
     />

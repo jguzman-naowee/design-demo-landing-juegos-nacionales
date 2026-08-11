@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useT } from "@/i18n/LocaleProvider";
 
 interface CarouselProps {
   /** Una entrada por diapositiva. El ancho lo fija cada diapositiva. */
@@ -21,6 +22,21 @@ const dotSize = (distance: number) => {
 };
 
 /**
+ * Estado medido del carril.
+ *
+ * `positions` NO es el número de diapositivas: es cuántas posiciones de scroll
+ * distintas se pueden alcanzar. En una pantalla ancha caben varias diapositivas a
+ * la vez, así que el carril se queda sin recorrido antes de llegar a la última.
+ * Pintar un punto por diapositiva prometía posiciones a las que no se puede ir —el
+ * indicador anunciaba más contenido del que hay— y dejaba puntos que no se
+ * encendían nunca.
+ */
+interface Metrics {
+  active: number;
+  positions: number;
+}
+
+/**
  * Carrusel horizontal con scroll nativo.
  *
  * El desplazamiento es `overflow-x` con `scroll-snap`, no un `transform`
@@ -29,39 +45,81 @@ const dotSize = (distance: number) => {
  * JS no llega a cargar. Los botones y los puntos son ayudas encima de ese
  * scroll, no la mecánica.
  *
- * El índice activo se lee del scroll (`scrollLeft` contra el ancho de una
- * diapositiva) solo para pintar los puntos.
+ * Las medidas se leen del propio carril, no de `slides.length`: el ancho de una
+ * diapositiva y el hueco entre dos los decide quien la pinta, y el recorrido
+ * disponible depende del ancho de la ventana.
  */
 export const Carousel = ({ slides, label, className }: CarouselProps) => {
+  const t = useT();
   const track = useRef<HTMLUListElement>(null);
-  const [active, setActive] = useState(0);
+  // Se parte de una posición por diapositiva y la medición lo corrige al montar.
+  // No se parte de 1: en el servidor no hay anchos que medir, y arrancar sin
+  // posiciones dejaba la primera pintura sin flechas ni indicador —que entraban al
+  // hidratar, moviendo la página— y sin ningún control si el JS no llega.
+  const [{ active, positions }, setMetrics] = useState<Metrics>({
+    active: 0,
+    positions: slides.length,
+  });
 
   useEffect(() => {
     const node = track.current;
     if (!node) return;
 
-    const onScroll = () => {
-      const slide = node.firstElementChild as HTMLElement | null;
-      if (!slide) return;
-      // `offsetWidth` de una diapositiva + el hueco entre dos.
-      const step = slide.offsetWidth + gapOf(node);
-      setActive(Math.round(node.scrollLeft / step));
+    const measure = () => {
+      const step = stepOf(node);
+      if (!step) return;
+
+      // Recorrido que queda por delante, y las posiciones que hacen falta para
+      // cubrirlo. Se redondea hacia arriba: el último tramo casi nunca mide un paso
+      // entero —lo normal es que sobre un trozo de diapositiva— y con `floor` ese
+      // resto no contaba como posición. Con seis fotos y una asomando, el carrusel
+      // se declaraba sin recorrido y escondía sus propios controles.
+      const travel = node.scrollWidth - node.clientWidth;
+      const reachable = travel <= 1 ? 1 : Math.ceil(travel / step) + 1;
+
+      // Al final del recorrido no se compara por paso: la última posición es el
+      // tope del carril, que no cae en un múltiplo del paso.
+      const atEnd = node.scrollLeft >= travel - 1;
+
+      setMetrics({
+        active: atEnd
+          ? reachable - 1
+          : Math.min(Math.round(node.scrollLeft / step), reachable - 1),
+        positions: reachable,
+      });
     };
 
-    onScroll();
-    node.addEventListener("scroll", onScroll, { passive: true });
-    return () => node.removeEventListener("scroll", onScroll);
+    measure();
+    node.addEventListener("scroll", measure, { passive: true });
+
+    // El recorrido depende del ancho visible: al redimensionar cambia cuántas
+    // diapositivas caben y, con ello, cuántas posiciones hay.
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+
+    return () => {
+      node.removeEventListener("scroll", measure);
+      observer.disconnect();
+    };
   }, []);
 
   const scrollBySlide = (direction: -1 | 1) => {
     const node = track.current;
-    const slide = node?.firstElementChild as HTMLElement | null;
-    if (!node || !slide) return;
-    node.scrollBy({
-      left: direction * (slide.offsetWidth + gapOf(node)),
-      behavior: "smooth",
-    });
+    const step = node && stepOf(node);
+    if (!node || !step) return;
+    node.scrollBy({ left: direction * step, behavior: "smooth" });
   };
+
+  const scrollToPosition = (index: number) => {
+    const node = track.current;
+    const step = node && stepOf(node);
+    if (!node || !step) return;
+    node.scrollTo({ left: index * step, behavior: "smooth" });
+  };
+
+  /* Sin recorrido no hay nada que controlar: las flechas y el indicador se van en
+     vez de quedarse como adornos inertes. */
+  const scrollable = positions > 1;
 
   return (
     <div
@@ -80,46 +138,69 @@ export const Carousel = ({ slides, label, className }: CarouselProps) => {
               // El orden es la identidad: son posiciones de un carrusel, no
               // registros con id propio.
               key={index}
-              className="shrink-0 snap-start"
-              aria-label={`${index + 1} de ${slides.length}`}
+              // La última ancla por su borde derecho, no por el izquierdo. Con
+              // `snap-mandatory` el carril tiene que descansar sobre un anclaje, y
+              // los de `snap-start` caen en múltiplos del paso: el tope del carril
+              // —donde asoma el resto de la última diapositiva— no era ninguno, así
+              // que el navegador devolvía el scroll al anclaje anterior y ese trozo
+              // no había forma de verlo.
+              className="shrink-0 snap-start last:snap-end"
+              aria-label={t("carousel.slide", { index: index + 1, total: slides.length })}
             >
               {slide}
             </li>
           ))}
         </ul>
 
-        <CarouselControl
-          direction="prev"
-          onClick={() => scrollBySlide(-1)}
-          className="left-2"
-        />
-        <CarouselControl
-          direction="next"
-          onClick={() => scrollBySlide(1)}
-          className="right-2"
-        />
+        {scrollable && (
+          <>
+            <CarouselControl
+              direction="prev"
+              onClick={() => scrollBySlide(-1)}
+              disabled={active === 0}
+              className="left-2"
+            />
+            <CarouselControl
+              direction="next"
+              onClick={() => scrollBySlide(1)}
+              disabled={active >= positions - 1}
+              className="right-2"
+            />
+          </>
+        )}
       </div>
 
-      {/*
-        Indicador de posición, no control: no es interactivo, así que va oculto
-        para lectores de pantalla — la posición ya la anuncia cada diapositiva.
-      */}
-      <div
-        aria-hidden
-        className="flex items-center gap-2 rounded-full border border-white/30 bg-white/40 px-2 py-1.5 backdrop-blur-[8px]"
-      >
-        {slides.map((_, index) => (
-          <span
-            key={index}
-            className={cn(
-              "rounded-full transition-all duration-200",
-              dotSize(Math.abs(index - active)),
-            )}
-          />
-        ))}
-      </div>
+      {/* Un control por posición alcanzable, no por diapositiva. */}
+      {scrollable && (
+        <div className="flex items-center gap-2 rounded-full border border-white/30 bg-white/40 px-2 py-1.5 backdrop-blur-[8px]">
+          {Array.from({ length: positions }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              onClick={() => scrollToPosition(index)}
+              aria-label={t("carousel.goTo", { index: index + 1, total: positions })}
+              aria-current={index === active || undefined}
+              // El área pulsable es el hueco entero —el punto llega a medir 4px— y
+              // se consigue con relleno, no agrandando el punto: `before` estira el
+              // objetivo sin tocar lo que se ve.
+              className={cn(
+                "relative cursor-pointer rounded-full transition-all duration-200",
+                "before:absolute before:-inset-2 before:content-['']",
+                dotSize(Math.abs(index - active)),
+              )}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
+};
+
+/** Paso del carril: ancho de una diapositiva más el hueco hasta la siguiente. */
+const stepOf = (track: HTMLElement) => {
+  const slide = track.firstElementChild as HTMLElement | null;
+  if (!slide) return 0;
+  return slide.offsetWidth + gapOf(track);
 };
 
 /** Hueco real entre diapositivas, leído del estilo aplicado. */
@@ -129,25 +210,33 @@ const gapOf = (track: HTMLElement) =>
 interface CarouselControlProps {
   direction: "prev" | "next";
   onClick: () => void;
+  /** En el extremo del recorrido. Sigue visible: si desaparece, la otra flecha
+   *  cambia de sitio y el par deja de ser un punto de referencia estable. */
+  disabled?: boolean;
   className?: string;
 }
 
 const CarouselControl = ({
   direction,
   onClick,
+  disabled,
   className,
 }: CarouselControlProps) => {
+  const t = useT();
   const Icon = direction === "prev" ? ChevronLeft : ChevronRight;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={direction === "prev" ? "Anterior" : "Siguiente"}
+      disabled={disabled}
+      aria-label={t(direction === "prev" ? "carousel.previous" : "carousel.next")}
       className={cn(
         "absolute top-1/2 flex size-8 -translate-y-1/2 items-center justify-center",
         "rounded-lg bg-surface text-neutral-900 shadow-[0_1px_4px_rgba(40,40,52,0.2)]",
-        "transition-colors duration-150 hover:bg-surface-alt",
+        "transition-[background-color,opacity] duration-150",
+        "not-disabled:cursor-pointer not-disabled:hover:bg-surface-alt",
+        "disabled:opacity-40",
         className,
       )}
     >

@@ -4,6 +4,7 @@ import { SearchBox } from "@/components/UX-UI/SearchBox";
 import { SelectField, type SelectOption } from "@/components/UX-UI/SelectField";
 import { PagePicker } from "@/shared/components/PagePicker";
 import { useUrlFilters } from "@/shared/hooks/useUrlFilters";
+import { useT } from "@/i18n/LocaleProvider";
 
 interface NewsFiltersProps {
   page: number;
@@ -29,6 +30,7 @@ export const NewsFilters = ({
   categories,
   authors,
 }: NewsFiltersProps) => {
+  const t = useT();
   const { get, set } = useUrlFilters();
 
   const filter = (key: string, value: string) => set({ [key]: value, page: 1 });
@@ -37,28 +39,28 @@ export const NewsFilters = ({
     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
       <div className="flex flex-wrap items-center gap-2">
         <SearchBox
-          label="Buscar noticias"
-          placeholder="Buscar..."
+          label={t("news.search")}
+          placeholder={t("search.placeholder")}
           defaultValue={get("q")}
           onSearch={(value) => filter("q", value)}
           className="w-full sm:w-72"
         />
 
         <SelectField
-          label="Ordenar por fecha"
-          placeholder="Fecha"
+          label={t("news.sortByDate")}
+          placeholder={t("news.date")}
           value={get("orden")}
           onChange={(value) => filter("orden", value)}
           options={[
-            { value: "recientes", label: "Más recientes" },
-            { value: "antiguas", label: "Más antiguas" },
+            { value: "recientes", label: t("news.newest") },
+            { value: "antiguas", label: t("news.oldest") },
           ]}
           className="w-28"
         />
 
         <SelectField
-          label="Filtrar por autor"
-          placeholder="Autor"
+          label={t("news.filterByAuthor")}
+          placeholder={t("news.author")}
           value={get("autor")}
           onChange={(value) => filter("autor", value)}
           options={authors}
@@ -66,8 +68,8 @@ export const NewsFilters = ({
         />
 
         <SelectField
-          label="Filtrar por categoría"
-          placeholder="Categoría"
+          label={t("news.filterByCategory")}
+          placeholder={t("news.category")}
           value={get("categoria")}
           onChange={(value) => filter("categoria", value)}
           options={categories}

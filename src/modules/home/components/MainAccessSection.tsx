@@ -1,6 +1,7 @@
 import { BoxSelector } from "@/components/UX-UI/BoxSelector";
 import { Container } from "@/components/UX-UI/Container";
 import { ACCESSES } from "@/config/access";
+import { getT } from "@/i18n/server";
 
 /**
  * Accesos principales. Rejilla de tarjetas-enlace centrada bajo el banner.
@@ -13,7 +14,10 @@ import { ACCESSES } from "@/config/access";
  * La rejilla es de tres columnas en escritorio (dos filas de tres, como el
  * diseño), dos en tablet y una en móvil.
  */
-export const MainAccessSection = () => (
+export const MainAccessSection = async () => {
+  const t = await getT();
+
+  return (
   <section aria-labelledby="accesos-principales" className="bg-surface py-10">
     <Container className="flex flex-col items-center gap-10">
       <div className="flex max-w-282 flex-col items-center gap-4 text-center">
@@ -21,10 +25,10 @@ export const MainAccessSection = () => (
           id="accesos-principales"
           className="font-display text-display-xs text-neutral-900"
         >
-          Accesos principales
+          {t("home.access.title")}
         </h2>
         <p className="text-base leading-6 text-neutral-600">
-          Encuentra aquí la información y herramientas clave de los Juegos.
+          {t("home.access.body")}
         </p>
       </div>
 
@@ -32,7 +36,7 @@ export const MainAccessSection = () => (
         {ACCESSES.map((access) => (
           <li key={access.href} className="lg:w-69.75">
             <BoxSelector
-              label={access.label}
+              label={t(access.labelKey)}
               href={access.href}
               icon={access.icon}
               tone={access.tone}
@@ -43,4 +47,5 @@ export const MainAccessSection = () => (
       </ul>
     </Container>
   </section>
-);
+  );
+};

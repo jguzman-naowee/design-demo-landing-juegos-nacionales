@@ -9,6 +9,7 @@ import { TextArea } from "@/components/UX-UI/form/TextArea";
 import { TextInput } from "@/components/UX-UI/form/TextInput";
 import { submitSupportRequest } from "../actions";
 import { REQUEST_TYPES } from "../constants";
+import { useT } from "@/i18n/LocaleProvider";
 
 /**
  * Formulario de solicitud de soporte.
@@ -22,6 +23,7 @@ import { REQUEST_TYPES } from "../constants";
  * independientes y con radios marcar una desmarcaría la otra.
  */
 export const SupportRequestForm = () => {
+  const t = useT();
   const [result, setResult] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -37,8 +39,8 @@ export const SupportRequestForm = () => {
         lastName: String(data.get("lastName") ?? ""),
         email: String(data.get("email") ?? ""),
         phone: String(data.get("phone") ?? ""),
-        institution: String(data.get("institution") ?? ""),
-        daneCode: String(data.get("daneCode") ?? ""),
+        // institution: String(data.get("institution") ?? ""),
+        // daneCode: String(data.get("daneCode") ?? ""),
         message: String(data.get("message") ?? ""),
       });
 
@@ -54,13 +56,16 @@ export const SupportRequestForm = () => {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-6 pt-6">
       <div className="flex flex-col gap-6">
-        <Field label="Tipo de solicitud" htmlFor="requestType" required>
+        <Field label={t("form.requestType")} htmlFor="requestType" required>
           <Select
             id="requestType"
             name="requestType"
             required
-            placeholder="Selecciona un tipo de solicitud"
-            options={REQUEST_TYPES}
+            placeholder={t("form.requestTypePlaceholder")}
+            options={REQUEST_TYPES.map(({ value, labelKey }) => ({
+            value,
+            label: t(labelKey),
+          }))}
           />
         </Field>
 
@@ -68,7 +73,7 @@ export const SupportRequestForm = () => {
             quedan por debajo del ancho mínimo cómodo para escribir. */}
         <div className="flex flex-col gap-4 md:flex-row">
           <Field
-            label="Nombres"
+            label={t("form.firstName")}
             htmlFor="firstName"
             required
             className="flex-1"
@@ -78,24 +83,24 @@ export const SupportRequestForm = () => {
               name="firstName"
               required
               autoComplete="given-name"
-              placeholder="Escribe tus nombres"
+              placeholder={t("form.firstNamePlaceholder")}
             />
           </Field>
 
-          <Field label="Apellidos" htmlFor="lastName" required className="flex-1">
+          <Field label={t("form.lastName")} htmlFor="lastName" required className="flex-1">
             <TextInput
               id="lastName"
               name="lastName"
               required
               autoComplete="family-name"
-              placeholder="Escribe tus apellidos"
+              placeholder={t("form.lastNamePlaceholder")}
             />
           </Field>
         </div>
 
         <div className="flex flex-col gap-4 md:flex-row">
           <Field
-            label="Correo electrónico"
+            label={t("form.email")}
             htmlFor="email"
             required
             className="flex-1"
@@ -111,7 +116,7 @@ export const SupportRequestForm = () => {
           </Field>
 
           <Field
-            label="Teléfono de contacto"
+            label={t("form.phone")}
             htmlFor="phone"
             required
             className="flex-1"
@@ -130,32 +135,36 @@ export const SupportRequestForm = () => {
           </Field>
         </div>
 
-        <Field label="Nombre de la institución" htmlFor="institution" required>
+        {/* Ocultos a pedido de diseño (2026-08-10): institución y código DANE
+            salen del formulario. El backend los sigue aceptando, así que
+            reactivarlos es descomentar esto y las dos líneas del `onSubmit`.
+        <Field label={t("form.institution")} htmlFor="institution" required>
           <TextInput
             id="institution"
             name="institution"
             required
-            placeholder="Escriba el nombre de la institución"
+            placeholder={t("form.institutionPlaceholder")}
           />
         </Field>
 
-        <Field label="Código DANE de la institución" htmlFor="daneCode" required>
+        <Field label={t("form.daneCode")} htmlFor="daneCode" required>
           <TextInput
             id="daneCode"
             name="daneCode"
             required
             inputMode="numeric"
-            placeholder="Escriba el código DANE"
+            placeholder={t("form.daneCodePlaceholder")}
           />
         </Field>
+        */}
 
-        <Field label="¿Cómo podemos ayudarte?" htmlFor="message" required>
+        <Field label={t("form.help")} htmlFor="message" required>
           <TextArea
             id="message"
             name="message"
             required
             rows={4}
-            placeholder="Cuéntanos qué ocurrió con el mayor detalle posible"
+            placeholder={t("form.helpPlaceholder")}
           />
         </Field>
       </div>
@@ -164,12 +173,12 @@ export const SupportRequestForm = () => {
         <Checkbox
           name="terms"
           required
-          label="Acepto los términos y condiciones"
+          label={t("form.terms")}
         />
         <Checkbox
           name="privacy"
           required
-          label="Acepto la política de privacidad"
+          label={t("form.privacy")}
         />
       </div>
 
@@ -183,7 +192,7 @@ export const SupportRequestForm = () => {
           disabled={isPending}
           className="h-12 w-full text-sm"
         >
-          {isPending ? "Enviando…" : "Enviar"}
+          {isPending ? t("form.submitting") : t("form.submit")}
         </Button>
 
         {/* `role="status"` y no `alert`: el resultado se anuncia sin interrumpir

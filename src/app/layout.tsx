@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { ViewTransitions } from "next-view-transitions";
 import { Mulish } from "next/font/google";
+import Script from "next/script";
+import {
+  A11Y_STORAGE_KEY,
+  AccessibilityBar,
+} from "@/components/layout/AccessibilityBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { siteConfig } from "@/config/site";
-import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { LocaleProvider } from "@/i18n/LocaleProvider";
+import { getLocale } from "@/i18n/server";
 import "./globals.css";
 
 /**
@@ -33,15 +39,49 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Leer la cookie del idioma hace dinámicas todas las páginas: `cookies()` saca al
+  // documento del prerenderizado. Es el precio de cambiar de idioma sin cambiar de
+  // URL — la alternativa es el segmento `[locale]`, que conserva el estático a costa
+  // de mover todas las rutas.
+  const locale = await getLocale();
+
   return (
     // `ViewTransitions` envuelve el router para que las navegaciones pasen por
     // `document.startViewTransition`. Sin este proveedor, el `Link` de
     // next-view-transitions se comporta como el normal y no hay animación.
     <ViewTransitions>
-      <html lang={DEFAULT_LOCALE} className={mulish.variable}>
+      <html lang={locale} className={mulish.variable}>
+        {/*
+          El `<head>` se declara a mano solo por esto. Un script suelto entre
+          `<html>` y `<body>` es marcado inválido, y el navegador lo reubica al
+          hidratar: hay que decirle a qué parte del documento pertenece.
+        */}
+        <head>
+          {/*
+            Preferencias de accesibilidad aplicadas ANTES de la primera pintura.
+            `beforeInteractive` es lo que lo consigue: quien necesita alto contraste
+            o texto más grande no puede recibir un parpadeo de la versión normal en
+            cada carga, y con un efecto de React llegaría después de pintar.
+
+            Va como script y no resuelto en el servidor porque la preferencia está en
+            `localStorage`, que solo existe en el navegador: el servidor no puede
+            saber qué le toca a esta persona. Con cookie sí podría, pero leerla
+            volvería dinámicas todas las páginas, incluida la portada estática.
+
+            Falla en silencio a propósito. Si el almacenamiento está bloqueado o el
+            JSON quedó corrupto, la página se sirve con sus valores normales y la
+            barra sigue funcionando para el resto de la visita.
+          */}
+          <Script id="a11y-preferences" strategy="beforeInteractive">
+            {`(()=>{try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(
+              A11Y_STORAGE_KEY,
+            )})||"{}");var r=document.documentElement;if(typeof p.scale==="number"&&p.scale>0&&p.scale<=2)r.style.setProperty("--text-scale",String(p.scale));if(p.contrast===true)r.dataset.contrast="high"}catch(e){}})()`}
+          </Script>
+        </head>
+
         {/*
         suppressHydrationWarning solo aquí, en <body>: las extensiones del
         navegador (ColorZilla, gestores de contraseñas, Grammarly) inyectan
@@ -65,11 +105,14 @@ export default function RootLayout({
           >
             Saltar al contenido
           </a>
-          <Header />
-          <main id="contenido" className="flex-1">
-            {children}
-          </main>
-          <Footer />
+          <LocaleProvider locale={locale}>
+            <Header />
+            <main id="contenido" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+            <AccessibilityBar />
+          </LocaleProvider>
         </body>
       </html>
     </ViewTransitions>

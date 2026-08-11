@@ -121,6 +121,7 @@ export const FooterRidge = ({ className }: { className?: string }) => {
         className,
       )}
     >
+      {/* Las cuatro capas, de la más clara a la superficie del footer. */}
       {LAYERS.map((layer, index) => (
         <div
           key={layer.color}
@@ -131,11 +132,7 @@ export const FooterRidge = ({ className }: { className?: string }) => {
             willChange: "clip-path",
           }}
           className={cn(
-            // 8px de holgura por debajo, ya sobre el negro del footer: saca el
-            // canto inferior del recorte fuera de la vista.
             "absolute inset-x-0 top-0 -bottom-2",
-            // Curva de salida marcada: entra rápido y asienta despacio, que es
-            // lo que hace legible una cascada de cuatro tiempos.
             "transition-[clip-path] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)]",
           )}
         />

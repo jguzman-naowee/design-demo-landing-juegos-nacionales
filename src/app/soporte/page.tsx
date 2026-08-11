@@ -6,12 +6,13 @@ import {
   SUPPORT_TABS,
 } from "@/modules/support/constants";
 import { SupportView } from "@/modules/support/views/SupportView";
+import { getT } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Soporte técnico",
+export const generateMetadata = async (): Promise<Metadata> => ({
+  title: (await getT())("page.support"),
   description:
     "Formulario de soporte de los Juegos Deportivos Nacionales y Paranacionales 2027.",
-};
+});
 
 /** Un valor desconocido en la URL cae a la sección o pestaña por defecto. */
 const pick = (value: string | undefined, allowed: string[], fallback: string) =>

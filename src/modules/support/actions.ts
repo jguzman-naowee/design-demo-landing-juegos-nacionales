@@ -20,8 +20,13 @@ export interface SupportRequestInput {
   lastName: string;
   email: string;
   phone: string;
-  institution: string;
-  daneCode: string;
+  /**
+   * Opcionales desde que diseño quitó los campos del formulario (2026-08-10).
+   * El contrato con el backend no cambió: si vuelven a la pantalla, se envían
+   * de nuevo sin tocar esta capa.
+   */
+  institution?: string;
+  daneCode?: string;
   message: string;
 }
 
