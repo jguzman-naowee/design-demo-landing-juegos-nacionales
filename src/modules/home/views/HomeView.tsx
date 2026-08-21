@@ -63,7 +63,7 @@ export const HomeView = async () => {
         pantallazo y competiría con el LCP de la portada.
       */}
       <Banner
-        src="/images/banner-naki-v2.png"
+        src="/images/banner-naki-full.png"
         alt=""
         label={t("home.mascot")}
         className="h-60 sm:h-80 lg:h-116.5"

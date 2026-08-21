@@ -1,22 +1,63 @@
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import { cn } from "@/lib/utils";
+
+/**
+ * Ancho a partir del cual se sirve el arte ancho. Coincide con `md`, que es donde
+ * el diseño cambia de una composición casi cuadrada a la panorámica.
+ */
+const WIDE_ART_FROM = "(min-width: 768px)";
 
 /**
  * Preset de los banners de páginas interiores (soporte, boletines, formularios…).
  *
- * El diseño mide **447px desde el borde inferior del header hasta el final de la
- * foto**, así que el alto de la caja es 447 más el solape que se esconde bajo el
- * header en cada breakpoint (8, 24, 40 y 56px). Si se declarara 447 a secas, la
- * parte tapada se comería ese trozo y la foto se vería más baja.
+ * De `sm` en adelante el diseño mide **447px desde el borde inferior del header
+ * hasta el final de la foto**, así que el alto de la caja es 447 más el solape que
+ * se esconde bajo el header en cada breakpoint (24, 40 y 56px). Si se declarara
+ * 447 a secas, la parte tapada se comería ese trozo y la foto se vería más baja.
  *
- * Vive aquí y no en cada vista para que las dos medidas no se desincronicen: el
- * margen negativo y el alto tienen que cambiar juntos.
+ * En móvil **no fija el alto**: lo pone cada página con la proporción de su propio
+ * arte, y de ahí el `sm:aspect-auto` que devuelve el mando a los `h-*` en cuanto
+ * hay sitio. Un alto fijo en móvil obliga a `object-cover` a escalar por el lado
+ * que no cuadra, y eso recortaba los lados hasta comerse la primera letra del
+ * rótulo. Con la proporción del arte no hay nada que recortar a ningún ancho.
+ *
+ * Usarlo así: `cn(INTERIOR_BANNER, MOBILE_ART_RATIO.soporte)`.
+ *
+ * Vive aquí y no en cada vista para que las medidas no se desincronicen: el margen
+ * negativo y el alto tienen que cambiar juntos.
  */
 export const INTERIOR_BANNER =
-  "-mt-2 h-[455px] sm:-mt-6 sm:h-[471px] lg:-mt-10 lg:h-[487px] xl:-mt-14 xl:h-[503px]";
+  "-mt-8 sm:aspect-auto sm:h-[471px] lg:-mt-10 lg:h-[487px] xl:-mt-14 xl:h-[503px]";
+
+/**
+ * Proporción del arte que se sirve en móvil, por página.
+ *
+ * Tiene que ser la del archivo: es lo que hace que el recorte sea cero. Al cambiar
+ * una pieza hay que actualizar su entrada, igual que en la portada.
+ */
+export const MOBILE_ART_RATIO = {
+  /** `banner-soporte-tecnico-responsive.png` */
+  support: "aspect-[1290/905]",
+  /** `banner-reglamento-responsive.png` */
+  regulations: "aspect-[1033/993]",
+  /** Sin arte propio para móvil: se recorta el panorámico y se asume. */
+  wideFallback: "aspect-[16/10]",
+} as const;
 
 interface BannerProps {
   src: string;
+  /**
+   * Arte alternativo para pantallas estrechas, con sus medidas reales.
+   *
+   * No es la misma imagen reescalada: el arte panorámico recortado a un móvil
+   * pierde la mascota o el rótulo, así que diseño entrega una composición aparte,
+   * casi cuadrada. Con esto la elección la hace el navegador y solo descarga la
+   * que va a pintar.
+   *
+   * Las medidas son obligatorias porque son distintas en cada pieza: con un valor
+   * fijo, Next genera la variante con una proporción que no es la del archivo.
+   */
+  mobileArt?: { src: string; width: number; height: number };
   /**
    * Texto alternativo. Cadena vacía SOLO si la imagen es decorativa: si el arte
    * lleva texto quemado, hay que describirlo o sacar el copy a HTML real.
@@ -56,6 +97,7 @@ interface BannerProps {
  */
 export const Banner = ({
   src,
+  mobileArt,
   alt,
   label,
   className,
@@ -72,14 +114,98 @@ export const Banner = ({
       className,
     )}
   >
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      priority={priority}
-      quality={quality}
-      sizes="100vw"
-      className={cn("object-cover", objectPosition)}
-    />
+    {mobileArt ? (
+      <ArtDirectedImage
+        src={src}
+        mobileArt={mobileArt}
+        alt={alt}
+        priority={priority}
+        quality={quality}
+        objectPosition={objectPosition}
+      />
+    ) : (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        priority={priority}
+        quality={quality}
+        sizes="100vw"
+        className={cn("object-cover", objectPosition)}
+      />
+    )}
   </section>
 );
+
+interface ArtDirectedImageProps {
+  src: string;
+  mobileArt: { src: string; width: number; height: number };
+  alt: string;
+  priority: boolean;
+  quality: 75 | 90;
+  objectPosition: string;
+}
+
+/**
+ * Dos artes distintos, uno por tramo de ancho.
+ *
+ * Es un `<picture>` con `getImageProps`, no dos `<Image>` con `hidden`: con dos
+ * elementos en el DOM el navegador puede descargar los dos aunque uno esté
+ * oculto, y aquí eso son megas de más en el móvil, que es justo donde menos
+ * sobran. Con `<source media>` la elección la hace el navegador antes de pedir
+ * nada, y sigue pasando por el optimizador de Next —de ahí `getImageProps`, que
+ * devuelve el `srcSet` ya generado en vez de la URL cruda.
+ *
+ * `width` y `height` son nominales: la imagen se posiciona con `absolute` y se
+ * estira con `object-cover`, como haría `fill`. Lo que importa de esos números es
+ * la proporción con la que Next genera cada variante.
+ */
+const ArtDirectedImage = ({
+  src,
+  mobileArt,
+  alt,
+  priority,
+  quality,
+  objectPosition,
+}: ArtDirectedImageProps) => {
+  const common = { alt, sizes: "100vw", quality, priority };
+
+  // Las medidas del arte ancho son nominales: los tres banners panorámicos
+  // comparten proporción (3.167), y con `object-cover` lo único que cuenta de
+  // estos números es esa relación.
+  const {
+    props: { srcSet: wide },
+  } = getImageProps({ ...common, src, width: 3648, height: 1152 });
+
+  const {
+    props: { srcSet: narrow, ...rest },
+  } = getImageProps({ ...common, ...mobileArt });
+
+  return (
+    <picture>
+      <source media={WIDE_ART_FROM} srcSet={wide} />
+      {/*
+        `alt` va explícito aunque `rest` ya lo traiga: si no, la regla de
+        accesibilidad del lint no puede verlo y no hay quien garantice que
+        ninguna imagen se quede sin texto alternativo.
+
+        La prioridad de carga también se declara a mano. `getImageProps` no la
+        traduce —`priority` quedó deprecado en Next 16 y su relevo, `preload`,
+        inserta un `<link>` que solo pone el componente `<Image>`—, así que el
+        banner de portada de una página interior, que es su LCP, se quedaba sin
+        marcar y el navegador lo trataba como una imagen cualquiera.
+      */}
+      <img
+        {...rest}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
+        srcSet={narrow}
+        className={cn(
+          "absolute inset-0 h-full w-full object-cover",
+          objectPosition,
+        )}
+      />
+    </picture>
+  );
+};

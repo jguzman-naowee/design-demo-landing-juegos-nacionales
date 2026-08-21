@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MOBILE_ART_RATIO } from "@/components/UX-UI/Banner";
 import { DocumentsView } from "@/modules/documents/views/DocumentsView";
 import { getT } from "@/i18n/server";
 
@@ -51,6 +52,12 @@ export default async function RegulationsPage({
       href="/reglamento"
       banner={{
         src: "/images/banner-reglamento.png",
+        mobileArt: {
+          src: "/images/banner-reglamento-responsive.png",
+          width: 1033,
+          height: 993,
+        },
+        mobileRatio: MOBILE_ART_RATIO.regulations,
         label: t("documents.regulations.title"),
       }}
       page={toPage(page)}

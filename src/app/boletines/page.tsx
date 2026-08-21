@@ -4,11 +4,14 @@ import { getT } from "@/i18n/server";
 
 export const revalidate = 300;
 
-export const generateMetadata = async (): Promise<Metadata> => ({
-  title: (await getT())("page.bulletins"),
-  description:
-    "Boletines técnicos de los deportes de los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
-});
+export const generateMetadata = async (): Promise<Metadata> => {
+  const t = await getT();
+
+  return {
+    title: t("page.bulletins"),
+    description: t("documents.bulletins.body"),
+  };
+};
 
 /** Un valor de página inválido cae a la 1 en vez de reventar. */
 const toPage = (value?: string) => {
@@ -31,10 +34,9 @@ export default async function BulletinsPage({
       description={t("documents.bulletins.body")}
       breadcrumbLabel={t("documents.bulletins.crumb")}
       href="/boletines"
-      banner={{
-        src: "/images/banner-boletines-tecnicos.png",
-        label: t("documents.bulletins.title"),
-      }}
+      // Sin portada a pedido de diseño (2026-08-11): el listado arranca bajo el
+      // header. La ruta sigue siendo `/boletines` aunque la sección se llame
+      // Resoluciones; cambiarla pide un redirect y no toca hoy.
       page={toPage(page)}
     />
   );

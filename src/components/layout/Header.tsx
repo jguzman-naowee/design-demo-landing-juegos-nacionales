@@ -42,10 +42,25 @@ const GUTTER = "px-5 md:px-8 lg:px-12";
 export const Header = () => {
   const t = useT();
   const [menuOpen, setMenuOpen] = useState(false);
+  /**
+   * Si el panel del menú está plegado del todo, animación incluida.
+   *
+   * Es lo que decide el radio inferior de la fila, y no `menuOpen`: al cerrar, el
+   * menú deja de estar abierto de inmediato pero el panel sigue plegándose, y con
+   * el canto ya redondeado sus esquinas cuadradas asomaban por detrás. `MobileNav`
+   * avisa cuando su transición termina de verdad.
+   */
+  const [menuFolded, setMenuFolded] = useState(true);
 
   // Estable: `MobileNav` la usa como dependencia del efecto que cierra al
   // navegar, y una función nueva en cada render lo dispararía en bucle.
-  const onMenuOpenChange = useCallback((open: boolean) => setMenuOpen(open), []);
+  const onMenuOpenChange = useCallback((open: boolean) => {
+    setMenuOpen(open);
+    // Al abrir, el canto se allana ya: el panel aparece pegado a él.
+    if (open) setMenuFolded(false);
+  }, []);
+
+  const onMenuFolded = useCallback(() => setMenuFolded(true), []);
 
   return (
     <header className="sticky top-0 z-40">
@@ -72,14 +87,18 @@ export const Header = () => {
 
       {/* ── Fila principal ───────────────────────────────────────────────── */}
       {/*
-        El radio inferior se suelta con el menú móvil abierto: el panel cuelga a
-        ancho completo del canto de esta fila, y con las esquinas curvadas asomaban
-        entre las dos piezas dos muescas del fondo de la página.
+        El radio inferior se suelta mientras el panel del menú móvil está a la
+        vista: cuelga a ancho completo del canto de esta fila, y con las esquinas
+        curvadas asomaban entre las dos piezas dos muescas del fondo de la página.
+
+        La condición es `menuFolded` y no `!menuOpen`: el radio no vuelve hasta que
+        el panel ha acabado de plegarse, o reaparece durante la animación de cierre
+        y deja ver las esquinas cuadradas del panel por detrás.
       */}
       <div
         className={cn(
           "relative bg-chrome-surface",
-          !menuOpen && "rounded-b-container",
+          menuFolded && "rounded-b-container",
         )}
       >
         <div
@@ -113,7 +132,11 @@ export const Header = () => {
           </Link>
 
           <NavMenu label={t("header.nav")} />
-          <MobileNav open={menuOpen} onOpenChange={onMenuOpenChange} />
+          <MobileNav
+            open={menuOpen}
+            onOpenChange={onMenuOpenChange}
+            onFolded={onMenuFolded}
+          />
         </div>
       </div>
     </header>

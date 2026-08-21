@@ -2,9 +2,10 @@
 
 import { ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/UX-UI/Button";
 import { cn } from "@/lib/utils";
+import { lockBodyScroll } from "@/lib/scrollLock";
 import { MAIN_ACTION, NAV_ITEMS, type NavItem } from "./navigation";
 import { useT } from "@/i18n/LocaleProvider";
 
@@ -29,6 +30,17 @@ const revealFrom = (open: boolean, radius = 0) =>
 interface MobileNavProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /**
+   * Avisa de que el panel ha acabado de plegarse.
+   *
+   * El header no puede recuperar su radio inferior con solo saber que el menú se
+   * ha cerrado: el panel tarda en plegarse y, con el canto ya redondeado, sus
+   * esquinas cuadradas asoman por detrás durante la transición. Se espera al final
+   * real de la animación y no a un retardo fijo, porque
+   * `prefers-reduced-motion` acorta la transición y un retardo dejaría las muescas
+   * a la vista justo a quien pidió menos movimiento.
+   */
+  onFolded: () => void;
 }
 
 /**
@@ -48,10 +60,16 @@ interface MobileNavProps {
  * inferior mientras el panel está abierto: si no, entre header y panel asoman dos
  * muescas del fondo de la página.
  */
-export const MobileNav = ({ open, onOpenChange }: MobileNavProps) => {
+export const MobileNav = ({
+  open,
+  onOpenChange,
+  onFolded,
+}: MobileNavProps) => {
   const t = useT();
   const panelId = useId();
   const [section, setSection] = useState<string | null>(null);
+  // Envuelve al botón y al panel: lo que quede fuera de este nodo es "fuera".
+  const root = useRef<HTMLDivElement>(null);
 
   // Cerrar es siempre lo mismo: plegar el panel y olvidar qué apartado estaba
   // desplegado, para que la próxima apertura no arranque a medio abrir.
@@ -66,27 +84,49 @@ export const MobileNav = ({ open, onOpenChange }: MobileNavProps) => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") close();
     };
+
+    /**
+     * Tocar fuera cierra el menú.
+     *
+     * `pointerdown` y no `click`: cubre táctil y ratón con un solo listener, y
+     * responde al apoyar el dedo en vez de esperar a que se levante, que es lo que
+     * hace que el gesto se sienta inmediato.
+     *
+     * El nodo de referencia es la raíz del componente, así que incluye al propio
+     * botón: pulsarlo no entra por aquí y su `onClick` sigue alternando el menú.
+     * Sin esa exclusión, cerrar con el botón cerraría dos veces —una por este
+     * listener y otra por el clic— y con el panel ya cerrado volvería a abrirse.
+     */
+    const onPointerDown = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) close();
+    };
+
     // Navegar cierra el menú, y los enlaces del panel ya lo hacen en su `onClick`.
     // Queda atrás/adelante del navegador, que no pasa por ningún enlace: con el App
     // Router el panel no se desmonta al cambiar de ruta y se quedaría abierto sobre
     // la página nueva.
     document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("popstate", close);
 
     // El panel cuelga de un header `sticky`: si la página sigue moviéndose detrás,
     // el menú viaja con ella y el gesto se lee como que la página se ha escapado.
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
+    // El bloqueo es el mismo que usa el visor de imágenes, con un contador
+    // compartido: tocar una miniatura de la galería cierra este menú y abre el
+    // visor casi a la vez, y por separado el cierre de aquí soltaba el fondo que
+    // el visor seguía necesitando.
+    const unlockScroll = lockBodyScroll();
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("popstate", close);
-      document.body.style.overflow = overflow;
+      unlockScroll();
     };
   }, [open, close]);
 
   return (
-    <div className="lg:hidden">
+    <div ref={root} className="lg:hidden">
       <button
         type="button"
         aria-expanded={open}
@@ -126,6 +166,18 @@ export const MobileNav = ({ open, onOpenChange }: MobileNavProps) => {
         id={panelId}
         inert={!open}
         style={{ clipPath: revealFrom(open, PANEL_RADIUS) }}
+        // `target === currentTarget` porque los acordeones de dentro animan el
+        // mismo `clip-path` y su evento burbujea hasta aquí: sin el filtro, cerrar
+        // un apartado avisaría de que el panel entero ya se plegó.
+        onTransitionEnd={(event) => {
+          if (
+            !open &&
+            event.propertyName === "clip-path" &&
+            event.target === event.currentTarget
+          ) {
+            onFolded();
+          }
+        }}
         className={cn(
           "absolute top-full left-0 z-50 w-full bg-chrome-surface",
           "rounded-b-container transition-[clip-path] duration-300 ease-out",

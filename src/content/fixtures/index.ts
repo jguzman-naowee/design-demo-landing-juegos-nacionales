@@ -211,7 +211,9 @@ export const fixturePosts: Post[] = [
 ];
 
 const DOCUMENT_GROUPS = {
-  boletines: { id: "group-1", name: "Boletines técnicos", slug: "boletines" },
+  // El nombre visible es "Resoluciones"; la clave y el slug siguen siendo
+  // `boletines` porque son la ruta y el filtro con los que ya se consulta.
+  boletines: { id: "group-1", name: "Resoluciones", slug: "boletines" },
   formularios: { id: "group-2", name: "Formularios", slug: "formularios" },
   reglamentos: { id: "group-3", name: "Reglamentos", slug: "reglamentos" },
 } as const;
@@ -264,43 +266,49 @@ export const fixtureRegulations: DocumentFile[] = FIXTURE_REGULATIONS.map(
   }),
 );
 
-/** Cuántos boletines de demostración se generan. */
-const FIXTURE_BULLETINS = 22;
+/**
+ * Base de los documentos legales en CloudFront.
+ *
+ * Estos sí existen: son los dos PDF que reglamentan los Juegos. El resto de los
+ * enlaces del sitio sigue apuntando a `/documentos/`, que no está publicado, y por
+ * eso `isUnpublishedAsset` los desactiva; una URL absoluta como estas no pasa por
+ * ese filtro y el enlace queda activo.
+ */
+const LEGAL_BASE =
+  "https://d362y93fgkfrg5.cloudfront.net/legal/xxiii-juegos-deportivos-nacionales";
 
 /**
- * Boletines de demostración.
+ * Resoluciones que reglamentan los Juegos.
  *
- * Son 22 —más de una página— para poder evaluar el paginador: con ocho, que es el
- * tamaño de página, nunca aparecía.
+ * Sustituyen a los 22 boletines de demostración que había aquí. Aquellos servían
+ * para evaluar el paginador —con ocho por página, nunca aparecía con menos—, pero
+ * eran títulos inventados sobre archivos inexistentes. Con dos documentos reales el
+ * paginador deja de salir; para volver a probarlo hay que añadir documentos de
+ * verdad, no clonar estos.
  *
- * Las fechas se derivan del índice y no de `Date.now()`, así el contenido de
- * demostración es el mismo en cada build.
- *
- * `url` apunta a un archivo que no existe todavía: hasta que el CMS sirva los
- * PDF, pulsar "Ver" da 404. Es preferible a inventar un enlace que parezca válido.
+ * Las fechas son las de cada resolución, no la de publicación en el sitio: el
+ * listado ordena por fecha descendente y lo que interesa comparar es cuál es la
+ * más reciente.
  */
-const fixtureBulletins: DocumentFile[] = Array.from(
-  { length: FIXTURE_BULLETINS },
-  (_, index) => {
-    const number = String(index + 1).padStart(3, "0");
-    // Uno cada dos semanas a partir de junio de 2025, del más reciente al más
-    // antiguo: el listado ordena por fecha descendente.
-    const day = 6 + index * 14;
-    const month = 6 + Math.floor(day / 30);
-    const dayOfMonth = (day % 30) + 1;
-
-    return {
-      id: `document-${index + 1}`,
-      title: `Boletín Técnico N.º ${number}`,
-      url: `/documentos/boletin-tecnico-${number}.pdf`,
-      publishedAt: `${2025 + Math.floor((month - 1) / 12)}-${String(
-        ((month - 1) % 12) + 1,
-      ).padStart(2, "0")}-${String(dayOfMonth).padStart(2, "0")}T12:00:00.000Z`,
-      group: { ...DOCUMENT_GROUPS.boletines },
-      locale: DEFAULT_LOCALE,
-    };
+const fixtureBulletins: DocumentFile[] = [
+  {
+    id: "document-1",
+    title: "Resolución 000381 del 9 de junio de 2025",
+    url: `${LEGAL_BASE}/resolucion-000381-del-9-junio-2025.pdf`,
+    publishedAt: "2025-06-09T12:00:00.000Z",
+    group: { ...DOCUMENT_GROUPS.boletines },
+    locale: DEFAULT_LOCALE,
   },
-);
+  {
+    id: "document-2",
+    title:
+      "Resolución 001258 del 24 de diciembre de 2024 — Carta Fundamental",
+    url: `${LEGAL_BASE}/resolucion-001258-del-24-diciembre-de-2024-carta-fundamental.pdf`,
+    publishedAt: "2024-12-24T12:00:00.000Z",
+    group: { ...DOCUMENT_GROUPS.boletines },
+    locale: DEFAULT_LOCALE,
+  },
+];
 
 /** Todo lo descargable en una sola colección, como lo servirá el CMS. */
 export const fixtureDocuments: DocumentFile[] = [

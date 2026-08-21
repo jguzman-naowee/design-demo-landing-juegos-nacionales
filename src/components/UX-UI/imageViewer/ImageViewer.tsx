@@ -86,12 +86,12 @@ export const ImageViewer = ({
           // animación de entrada vuelve a correr. Mismo criterio que la galería.
           <figure
             key={openIndex}
-            className="lightbox-slide flex h-full max-h-full flex-col items-center justify-center gap-4"
+            className="lightbox-slide flex max-h-full min-h-0 flex-col items-center justify-center gap-4"
           >
             {/* Caja de alto fijo y mínimo de la imagen: mismo criterio que la
                 galería, para que el pie y las flechas no se muevan al pasar de
                 imagen y las de baja resolución no se vean diminutas. */}
-            <div className="flex h-[58vh] w-full items-center justify-center md:h-[66vh]">
+            <div className="flex h-[52vh] items-center justify-center md:h-[62vh]">
               <Image
                 src={current.url}
                 alt={current.alt}

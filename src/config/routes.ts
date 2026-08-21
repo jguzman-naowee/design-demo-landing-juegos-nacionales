@@ -20,6 +20,7 @@ import type { TranslationKey } from "@/i18n/dictionary";
 const LIVE_ROUTES = new Set([
   "/",
   "/boletines",
+  "/cronograma",
   "/deportistas",
   "/galeria",
   "/noticias",

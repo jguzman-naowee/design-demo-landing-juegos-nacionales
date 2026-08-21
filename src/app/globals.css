@@ -49,6 +49,13 @@
   --text-display-sm--line-height: 3.25rem; /* 52px */
   --text-display-sm--font-weight: 500;
 
+  /* Antetítulo del cronograma (heading/xhuge del diseño). Pesa 700 como
+     `display-xs` pero es más pequeño: acompaña al título en vez de encabezar, y
+     la escala de Tailwind no tiene 28px con esta interlínea. */
+  --text-heading-xhuge: 1.75rem; /* 28px */
+  --text-heading-xhuge--line-height: 2.125rem; /* 34px */
+  --text-heading-xhuge--font-weight: 700;
+
   /* Bajada de página (title/large). */
   --text-title-lg: 1.375rem; /* 22px */
   --text-title-lg--line-height: 1.75rem; /* 28px */
@@ -295,6 +302,10 @@
      de `overlay` hasta que la transición acaba. Sin lo segundo, al cerrar el
      diálogo desaparece de golpe y no se ve la salida. */
   dialog.lightbox {
+    /* Anclado al viewport y no al documento: si el fondo llega a desplazarse, el
+       visor no se va con él. El navegador posiciona los diálogos en `absolute`. */
+    position: fixed;
+    inset: 0;
     opacity: 0;
     transition:
       opacity 200ms ease-out,

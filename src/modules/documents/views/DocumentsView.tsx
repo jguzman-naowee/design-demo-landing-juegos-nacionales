@@ -1,9 +1,14 @@
 import { AccessAside } from "@/components/layout/AccessAside";
-import { Banner, INTERIOR_BANNER } from "@/components/UX-UI/Banner";
+import {
+  Banner,
+  INTERIOR_BANNER,
+  MOBILE_ART_RATIO,
+} from "@/components/UX-UI/Banner";
 import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
 import { Tabs } from "@/components/UX-UI/Tabs";
 import { content } from "@/content/services";
+import { cn } from "@/lib/utils";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { DocumentRow } from "../components/DocumentRow";
 import { DocumentsFilters } from "../components/DocumentsFilters";
@@ -25,7 +30,19 @@ export interface DocumentsViewProps {
   breadcrumbLabel: string;
   /** Ruta propia, para marcar el acceso activo en el lateral. */
   href: string;
-  banner: { src: string; label: string };
+  /**
+   * Portada de la página. Opcional: sin ella el listado arranca directamente bajo
+   * el header, que es como diseño quiere las páginas puramente documentales.
+   *
+   * `mobileArt` solo donde diseño haya entregado una pieza aparte para móvil, y
+   * `mobileRatio` con su proporción: sin ella la caja recorta el arte.
+   */
+  banner?: {
+    src: string;
+    mobileArt?: { src: string; width: number; height: number };
+    mobileRatio?: string;
+    label: string;
+  };
   page: number;
   /** Pestañas de clasificación. Sin ellas no se renderiza la fila. */
   categories?: DocumentCategory[];
@@ -77,16 +94,30 @@ export const DocumentsView = async ({
 
   return (
     <>
-      <Banner
-        src={banner.src}
-        alt=""
-        label={banner.label}
-        rounded
-        priority
-        className={INTERIOR_BANNER}
-      />
+      {banner && (
+        <Banner
+          src={banner.src}
+          mobileArt={banner.mobileArt}
+          alt=""
+          label={banner.label}
+          rounded
+          priority
+          className={cn(
+            INTERIOR_BANNER,
+            banner.mobileRatio ?? MOBILE_ART_RATIO.wideFallback,
+          )}
+        />
+      )}
 
-      <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
+      {/* Sin portada hace falta aire propio arriba: el `pt` de siempre se calculó
+          contando con que encima hubiera una imagen, y el título quedaba pegado al
+          canto del header. */}
+      <Container
+        className={cn(
+          "flex gap-6 pb-24 md:pb-32",
+          banner ? "pt-14 md:pt-22" : "pt-10 md:pt-14",
+        )}
+      >
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <Breadcrumb
             items={[{ label: t("breadcrumb.home"), href: "/" }, { label: breadcrumbLabel }]}

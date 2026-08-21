@@ -1,11 +1,16 @@
 import { AccessAside } from "@/components/layout/AccessAside";
-import { Banner, INTERIOR_BANNER } from "@/components/UX-UI/Banner";
+import {
+  Banner,
+  INTERIOR_BANNER,
+  MOBILE_ART_RATIO,
+} from "@/components/UX-UI/Banner";
 import { Container } from "@/components/UX-UI/Container";
 import { Panel } from "@/components/UX-UI/Panel";
 import { SegmentedControl } from "@/components/UX-UI/SegmentedControl";
 import { Tabs } from "@/components/UX-UI/Tabs";
 // `TextLink` vuelve con la remisión a videotutoriales.
 import { content } from "@/content/services";
+import { cn } from "@/lib/utils";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { FaqList } from "../components/FaqList";
 import { SupportDirectory } from "../components/SupportDirectory";
@@ -52,12 +57,17 @@ export const SupportView = async ({ section, tab }: SupportViewProps) => {
         su borde redondeado se recorte sobre la imagen, y de `md` en adelante el
         alto sale de la proporción del arte (1824×576) en vez de un número fijo. */}
       <Banner
-        src="/images/banner-soporte-tecnico.png"
+        src="/images/banner-soporte-tecnico-full.png"
+        mobileArt={{
+          src: "/images/banner-soporte-tecnico-responsive.png",
+          width: 1290,
+          height: 905,
+        }}
         alt=""
         label={t("support.welcome")}
         rounded
         priority
-        className={INTERIOR_BANNER}
+        className={cn(INTERIOR_BANNER, MOBILE_ART_RATIO.support)}
       />
 
       <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">

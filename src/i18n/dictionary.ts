@@ -229,12 +229,26 @@ const dictionaries = {
     "page.news": "Noticias",
     "page.athletes": "Deportistas",
     "page.gallery": "Galería de fotos",
-    "page.bulletins": "Boletines técnicos",
+    "page.bulletins": "Resoluciones",
     "page.regulations": "Reglamentos por deporte",
     "page.support": "Soporte técnico",
     "page.comingSoon": "Próximamente",
     "page.comingSoonSection": "{section} — Próximamente",
     "page.tutorials": "Videotutoriales",
+    "page.schedule": "Programa deportivo",
+
+    // ── Cronograma ──────────────────────────────────────────────────────────
+    "schedule.title": "Programa deportivo",
+    // La numeración es la del diseño. El resto del sitio dice XXIII y VII, así
+    // que si esto se queda hay que cuadrar los dos.
+    "schedule.subtitle":
+      "XVIII Juegos Deportivos Nacionales y XV Juegos Paranacionales",
+    "schedule.host": "Córdoba - Sucre 2027",
+    "schedule.legend": "Cierre de inscripciones",
+    // El calendario es una imagen, así que el `alt` carga con todo lo que dice:
+    // sin él, quien no ve la imagen se queda sin las fechas.
+    "schedule.calendarAlt":
+      "Calendario de cierre de inscripciones. Intención de participación: 30 de agosto de 2025. Inscripción numérica: 30 de marzo de 2027. Lista larga, Nacionales: 30 de mayo de 2027. Lista larga, Paranacionales: 30 de junio de 2027. Inscripción nominal, Nacionales: 30 de septiembre de 2027. Inscripción nominal, Paranacionales: 30 de octubre de 2027.",
 
     // ── Formulario: nombre y envío ──────────────────────────────────────────
     "form.firstName": "Nombres",
@@ -269,10 +283,14 @@ const dictionaries = {
     "documents.regulations.body":
       "Conoce los reglamentos para cada deporte en los Juegos Deportivos Nacionales y Paranacionales.",
     "documents.regulations.crumb": "Reglamentos",
-    "documents.bulletins.title": "Boletines técnicos",
+    // La sección pasó a llamarse Resoluciones (diseño, 2026-08-11) porque es lo
+    // que lista: las resoluciones que reglamentan los Juegos, no boletines. Las
+    // claves y la ruta `/boletines` se quedan como están; renombrarlas es un
+    // cambio aparte y la ruta pediría además un redirect.
+    "documents.bulletins.title": "Resoluciones",
     "documents.bulletins.body":
-      "Boletines técnicos de los deportes de los Juegos Deportivos Nacionales y Paranacionales.",
-    "documents.bulletins.crumb": "Boletines",
+      "Resoluciones que reglamentan los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
+    "documents.bulletins.crumb": "Resoluciones",
 
     // ── Varios del chrome ──────────────────────────────────────────────────
     "home.title": "Juegos Nacionales y Paranacionales",
@@ -483,12 +501,22 @@ const dictionaries = {
     "page.news": "News",
     "page.athletes": "Athletes",
     "page.gallery": "Photo gallery",
-    "page.bulletins": "Technical bulletins",
+    "page.bulletins": "Resolutions",
     "page.regulations": "Regulations by sport",
     "page.support": "Technical support",
     "page.comingSoon": "Coming soon",
     "page.comingSoonSection": "{section} — Coming soon",
     "page.tutorials": "Video tutorials",
+    "page.schedule": "Sports programme",
+
+    // ── Schedule ────────────────────────────────────────────────────────────
+    "schedule.title": "Sports programme",
+    "schedule.subtitle":
+      "XVIII National Games and XV Para National Games",
+    "schedule.host": "Córdoba - Sucre 2027",
+    "schedule.legend": "Registration deadline",
+    "schedule.calendarAlt":
+      "Registration deadline calendar. Intention to participate: 30 August 2025. Numeric registration: 30 March 2027. Long list, National Games: 30 May 2027. Long list, Para National Games: 30 June 2027. Nominal registration, National Games: 30 September 2027. Nominal registration, Para National Games: 30 October 2027.",
 
     // ── Form: name and submit ──────────────────────────────────────────────
     "form.firstName": "First names",
@@ -523,10 +551,10 @@ const dictionaries = {
     "documents.regulations.body":
       "See the regulations for every sport at the National and Paranational Games.",
     "documents.regulations.crumb": "Regulations",
-    "documents.bulletins.title": "Technical bulletins",
+    "documents.bulletins.title": "Resolutions",
     "documents.bulletins.body":
-      "Technical bulletins for the sports of the National and Paranational Games.",
-    "documents.bulletins.crumb": "Bulletins",
+      "Resolutions governing the XXIII National Games and VII Para National Games 2027.",
+    "documents.bulletins.crumb": "Resolutions",
 
     // ── Assorted chrome ────────────────────────────────────────────────────
     "home.title": "National and Paranational Games",

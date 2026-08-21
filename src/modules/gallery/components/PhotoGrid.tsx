@@ -133,7 +133,7 @@ export const PhotoGrid = ({
           // entrada vuelve a correr, así el cambio se ve.
           <figure
             key={current.id}
-            className="lightbox-slide flex h-full max-h-full flex-col items-center justify-center gap-4"
+            className="lightbox-slide flex max-h-full min-h-0 flex-col items-center justify-center gap-4"
           >
             {/*
               La caja de la foto mide siempre lo mismo, aunque la foto no la
@@ -141,7 +141,7 @@ export const PhotoGrid = ({
               él la posición del pie y de las flechas: pasar fotos movía los
               controles bajo el cursor.
             */}
-            <div className="flex h-[58vh] w-full items-center justify-center md:h-[66vh]">
+            <div className="flex h-[52vh] items-center justify-center md:h-[62vh]">
               {/*
                 Sin fondo bajo la imagen: con `object-contain` el hueco entre la
                 foto y la caja se veía como esquinas blancas. El radio va en la
