@@ -215,7 +215,12 @@ const DOCUMENT_GROUPS = {
   // `boletines` porque son la ruta y el filtro con los que ya se consulta.
   boletines: { id: "group-1", name: "Resoluciones", slug: "boletines" },
   formularios: { id: "group-2", name: "Formularios", slug: "formularios" },
-  reglamentos: { id: "group-3", name: "Reglamentos", slug: "reglamentos" },
+  instructivos: {
+    id: "group-3",
+    name: "Instructivos de competencia",
+    slug: "instructivos",
+  },
+  salud: { id: "group-4", name: "Manuales de salud", slug: "salud" },
 } as const;
 
 /** Clasificación de los reglamentos: son las pestañas de `/reglamento`. */
@@ -230,41 +235,94 @@ const SPORT_KINDS = {
   otro: { id: "kind-4", name: "Otro", slug: "otro" },
 } as const;
 
-/** Reglamentos de demostración: deporte y a qué pestaña pertenece. */
-const FIXTURE_REGULATIONS: [string, keyof typeof SPORT_KINDS][] = [
-  ["Ajedrez", "individuales"],
-  ["Atletismo", "individuales"],
-  ["Para-Atletismo", "para"],
-  ["Baloncesto", "conjunto"],
-  ["Baloncesto 3×3", "conjunto"],
-  ["Boxeo", "individuales"],
-  ["Ciclismo", "individuales"],
-  ["Fútbol", "conjunto"],
-  ["Fútbol sala", "conjunto"],
-  ["Goalball", "para"],
-  ["Judo", "individuales"],
-  ["Levantamiento de pesas", "individuales"],
-  ["Natación", "individuales"],
-  ["Para-Natación", "para"],
-  ["Patinaje", "individuales"],
-  ["Tenis de mesa", "individuales"],
-  ["Voleibol", "conjunto"],
-  ["Voleibol sentado", "para"],
-  ["Ceremonias y protocolo", "otro"],
-  ["Clasificación funcional", "otro"],
+/**
+ * Instructivos de competencia entregados por el negocio (31-ago-2026), uno por
+ * deporte convocado. Sustituyen a los 20 reglamentos de demostración que había
+ * aquí, que eran títulos inventados sobre archivos inexistentes.
+ *
+ * Cada fila es `[archivo, nombre visible, clasificación]`: el primero es el PDF
+ * real en `public/instructivos/`; el segundo, lo que se lee en la lista, con sus
+ * tildes; el tercero, la pestaña en la que cae.
+ *
+ * De la entrega venían 57 archivos. Cinco deportes traían dos versiones y se
+ * conservó la `-v2` (ajedrez, atletismo, baloncesto 3x3, boxeo y ciclismo MTB), y
+ * tres traían sufijo `-vf`, que era solo nomenclatura. Quedan 52 deportes.
+ *
+ * Todos son de Juegos Nacionales: la entrega no trae para-deportes, así que la
+ * pestaña «Para deportes» queda vacía hasta que lleguen los de Paranacionales.
+ */
+const FIXTURE_INSTRUCTIVES: [string, string, keyof typeof SPORT_KINDS][] = [
+  ["actividades-subacuaticas", "Actividades subacuáticas", "individuales"],
+  ["ajedrez", "Ajedrez", "individuales"],
+  ["atletismo", "Atletismo", "individuales"],
+  ["badminton", "Bádminton", "individuales"],
+  ["baloncesto-3x3", "Baloncesto 3x3", "conjunto"],
+  ["baloncesto-5x5", "Baloncesto 5x5", "conjunto"],
+  ["balonmano", "Balonmano", "conjunto"],
+  ["beisbol", "Béisbol", "conjunto"],
+  ["bowling", "Bowling", "individuales"],
+  ["boxeo", "Boxeo", "individuales"],
+  ["canotaje-slalom-y-kayak-cross", "Canotaje slalom y kayak cross", "individuales"],
+  ["canotaje-velocidad", "Canotaje velocidad", "individuales"],
+  ["ciclismo-BMX", "Ciclismo BMX", "individuales"],
+  ["ciclismo-BMX-freestyle", "Ciclismo BMX freestyle", "individuales"],
+  ["ciclismo-MTB", "Ciclismo MTB", "individuales"],
+  ["ciclismo-pista", "Ciclismo de pista", "individuales"],
+  ["ciclismo-ruta", "Ciclismo de ruta", "individuales"],
+  ["ecuestre", "Ecuestre", "individuales"],
+  ["esgrima", "Esgrima", "individuales"],
+  ["esqui-nautico", "Esquí náutico", "individuales"],
+  ["futbol", "Fútbol", "conjunto"],
+  ["futbol-sala", "Fútbol sala", "conjunto"],
+  ["futbol-salon", "Fútbol de salón", "conjunto"],
+  ["gimnasia", "Gimnasia", "individuales"],
+  ["golf", "Golf", "individuales"],
+  ["hapkido", "Hapkido", "individuales"],
+  ["judo", "Judo", "individuales"],
+  ["karate-do", "Karate-do", "individuales"],
+  ["levantamiento-pesas", "Levantamiento de pesas", "individuales"],
+  ["natacion-aguas-abiertas", "Natación en aguas abiertas", "individuales"],
+  ["natacion-artistica", "Natación artística", "conjunto"],
+  ["natacion-carreras", "Natación carreras", "individuales"],
+  ["natacion-clavados", "Natación clavados", "individuales"],
+  ["patinaje-artistico", "Patinaje artístico", "individuales"],
+  ["patinaje-skateboarding", "Patinaje skateboarding", "individuales"],
+  ["patinaje-velocidad", "Patinaje de velocidad", "individuales"],
+  ["polo-acuatico", "Polo acuático", "conjunto"],
+  ["porrismo", "Porrismo", "conjunto"],
+  ["rugby", "Rugby", "conjunto"],
+  ["sofbol", "Sóftbol", "conjunto"],
+  ["squash", "Squash", "individuales"],
+  ["surf", "Surf", "individuales"],
+  ["taekwondo", "Taekwondo", "individuales"],
+  ["tejo", "Tejo", "conjunto"],
+  ["tenis", "Tenis", "individuales"],
+  ["tenis-mesa", "Tenis de mesa", "individuales"],
+  ["tiro-con-arco", "Tiro con arco", "individuales"],
+  ["tiro-deportivo", "Tiro deportivo", "individuales"],
+  ["triatlon", "Triatlón", "individuales"],
+  ["vela", "Vela", "individuales"],
+  ["voleibol-coliseo", "Voleibol de coliseo", "conjunto"],
+  ["voleibol-playa", "Voleibol de playa", "conjunto"],
 ];
 
-export const fixtureRegulations: DocumentFile[] = FIXTURE_REGULATIONS.map(
-  ([sport, kind], index) => ({
-    id: `regulation-${index + 1}`,
-    title: `Reglamento de ${sport} 2026`,
-    url: `/documentos/reglamento-${index + 1}.pdf`,
-    publishedAt: "2026-01-15T12:00:00.000Z",
-    group: { ...DOCUMENT_GROUPS.reglamentos },
+/**
+ * Los PDF se sirven desde `public/instructivos/` y NO desde `/documentos/`, que
+ * es la carpeta que `isUnpublishedAsset` da por pendiente. Estos existen, así que
+ * el enlace tiene que abrir.
+ */
+export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
+  ([file, sport, kind], index) => ({
+    id: `instructive-${index + 1}`,
+    title: `Instructivo de competencia de ${sport} 2027`,
+    url: `/instructivos/${file}.pdf`,
+    publishedAt: "2026-08-11T12:00:00.000Z",
+    group: { ...DOCUMENT_GROUPS.instructivos },
     category: { ...SPORT_KINDS[kind] },
     locale: DEFAULT_LOCALE,
   }),
 );
+
 
 /**
  * Base de los documentos legales en CloudFront.
@@ -310,10 +368,49 @@ const fixtureBulletins: DocumentFile[] = [
   },
 ];
 
+/**
+ * Manuales de salud, el listado de `/manuales-salud`.
+ *
+ * DE DEMOSTRACIÓN: los títulos son plausibles para unos Juegos, pero los archivos
+ * no existen. Van a `/documentos/`, así que `isUnpublishedAsset` los marca como
+ * pendientes y ningún enlace abre una pestaña rota. Se sustituyen por los
+ * manuales reales en cuanto el negocio los entregue — no se clonan estos para
+ * fabricar más.
+ *
+ * Son diez para que el paginador aparezca: con ocho por página, nueve o menos no
+ * lo sacan.
+ *
+ * Las fechas van descendentes en el mismo orden del array, que es el orden en que
+ * se listan.
+ */
+const fixtureHealthManuals: DocumentFile[] = [
+  "Manual de atención médica y servicios de salud",
+  "Protocolo de control al dopaje",
+  "Manual de bioseguridad en escenarios deportivos",
+  "Guía de primeros auxilios en competencia",
+  "Protocolo de atención de lesiones y traslados",
+  "Manual de nutrición e hidratación del deportista",
+  "Guía de salud mental y acompañamiento psicológico",
+  "Protocolo de clasificación funcional para-deportiva",
+  "Manual de prevención de lesiones",
+  "Guía de atención en salud para delegaciones",
+].map((title, index) => ({
+  id: `health-${index + 1}`,
+  title: `${title} 2027`,
+  url: `/documentos/salud-${index + 1}.pdf`,
+  // Una semana menos por cada uno, para que el orden por fecha sea el del array.
+  publishedAt: new Date(
+    Date.UTC(2026, 5, 30, 12) - index * 7 * 24 * 60 * 60 * 1000,
+  ).toISOString(),
+  group: { ...DOCUMENT_GROUPS.salud },
+  locale: DEFAULT_LOCALE,
+}));
+
 /** Todo lo descargable en una sola colección, como lo servirá el CMS. */
 export const fixtureDocuments: DocumentFile[] = [
   ...fixtureBulletins,
-  ...fixtureRegulations,
+  ...fixtureInstructives,
+  ...fixtureHealthManuals,
 ];
 
 /**

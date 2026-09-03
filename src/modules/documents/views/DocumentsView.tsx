@@ -42,6 +42,12 @@ export interface DocumentsViewProps {
     mobileArt?: { src: string; width: number; height: number };
     mobileRatio?: string;
     label: string;
+    /**
+     * Texto alternativo del arte. Se omite solo cuando la pieza es decorativa;
+     * si lleva rótulo quemado hay que describirlo, o quien no ve la imagen se
+     * queda sin ese texto (no está en ningún otro sitio de la página).
+     */
+    alt?: string;
   };
   page: number;
   /** Pestañas de clasificación. Sin ellas no se renderiza la fila. */
@@ -98,7 +104,7 @@ export const DocumentsView = async ({
         <Banner
           src={banner.src}
           mobileArt={banner.mobileArt}
-          alt=""
+          alt={banner.alt ?? ""}
           label={banner.label}
           rounded
           priority
