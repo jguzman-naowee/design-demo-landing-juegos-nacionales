@@ -1,5 +1,8 @@
 import Image from "next/image";
+import { Suspense } from "react";
 import { Container } from "@/components/UX-UI/Container";
+import { ScheduleFilters } from "../components/ScheduleFilters";
+import { SCHEDULE_CATEGORIES, SCHEDULE_SPORTS } from "../data";
 import { getT } from "@/i18n/server";
 
 /**
@@ -42,6 +45,25 @@ export const ScheduleView = async () => {
           {t("schedule.subtitle")}
         </p>
       </Container>
+
+      {/* Filtros. Van en su propia banda, del mismo gris que la del calendario,
+          así que las dos se leen como una sola región: primero con qué acotar,
+          debajo lo acotado.
+
+          `Suspense` es requisito de Next, no adorno: `ScheduleFilters` lee la URL
+          con `useSearchParams`, y sin frontera el prerender estático de esta
+          página (`revalidate = 300`) falla. Con ella la página sigue siendo
+          estática y solo la barra espera al cliente. */}
+      <div className="bg-surface-muted pt-10 md:pt-12">
+        <Container>
+          <Suspense fallback={<div className="h-11" />}>
+            <ScheduleFilters
+              sports={SCHEDULE_SPORTS}
+              categories={SCHEDULE_CATEGORIES}
+            />
+          </Suspense>
+        </Container>
+      </div>
 
       <section
         aria-labelledby="schedule-host"

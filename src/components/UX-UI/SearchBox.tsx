@@ -13,8 +13,19 @@ interface SearchBoxProps {
   label: string;
   /** Se llama con el texto ya reposado (ver `DEBOUNCE_MS`). */
   onSearch: (value: string) => void;
+  /**
+   * `sm` (por defecto) es el control compacto de las barras de filtro densas,
+   * como la de Noticias. `md` es el control de 44px —el mínimo recomendado para
+   * tocar con el dedo— y en forma de píldora, para barras con más aire.
+   */
+  size?: "sm" | "md";
   className?: string;
 }
+
+const SIZES = {
+  sm: { box: "h-8 gap-2 px-1.5", input: "text-xs leading-4" },
+  md: { box: "h-11 gap-2.5 px-4", input: "text-sm leading-5" },
+} as const;
 
 /**
  * Espera antes de avisar del cambio. Cada aviso navega y vuelve a pedir datos al
@@ -33,6 +44,7 @@ export const SearchBox = ({
   placeholder = "Buscar…",
   label,
   onSearch,
+  size = "sm",
   className,
 }: SearchBoxProps) => {
   const t = useT();
@@ -53,7 +65,8 @@ export const SearchBox = ({
         onSearch(value);
       }}
       className={cn(
-        "flex h-8 items-center gap-2 rounded-full border border-border-field bg-surface px-1.5 py-1",
+        "flex items-center rounded-full border border-border-field bg-surface py-1",
+        SIZES[size].box,
         "focus-within:border-neutral-900",
         className,
       )}
@@ -66,7 +79,10 @@ export const SearchBox = ({
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}
-        className="min-w-0 flex-1 bg-transparent text-xs leading-4 text-neutral-900 outline-none placeholder:text-neutral-600"
+        className={cn(
+          "min-w-0 flex-1 bg-transparent text-neutral-900 outline-none placeholder:text-neutral-600",
+          SIZES[size].input,
+        )}
       />
 
       {value && (

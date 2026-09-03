@@ -16,8 +16,21 @@ interface SelectFieldProps {
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
+  /** Mismo criterio que `SearchBox`: `sm` compacto, `md` de 44px y en píldora. */
+  size?: "sm" | "md";
   className?: string;
 }
+
+const SIZES = {
+  sm: {
+    box: "h-8 rounded-lg py-1 pr-7 pl-1.5 text-xs leading-4",
+    chevron: "right-1.5 size-4",
+  },
+  md: {
+    box: "h-11 rounded-full py-2 pr-11 pl-4 text-sm leading-5",
+    chevron: "right-4 size-5",
+  },
+} as const;
 
 /**
  * Desplegable de filtro.
@@ -33,6 +46,7 @@ export const SelectField = ({
   value,
   options,
   onChange,
+  size = "sm",
   className,
 }: SelectFieldProps) => (
   <div className={cn("relative", className)}>
@@ -41,8 +55,9 @@ export const SelectField = ({
       value={value}
       onChange={(event) => onChange(event.target.value)}
       className={cn(
-        "h-8 w-full appearance-none rounded-lg border border-border-field bg-surface",
-        "py-1 pr-7 pl-1.5 text-xs leading-4 outline-none",
+        "w-full appearance-none border border-border-field bg-surface outline-none",
+        "focus-visible:border-neutral-900",
+        SIZES[size].box,
         // Sin valor el control muestra el placeholder, así que se pinta como
         // texto secundario para que se lea como "sin filtrar".
         value ? "text-neutral-900" : "text-neutral-600",
@@ -58,7 +73,10 @@ export const SelectField = ({
 
     <ChevronDown
       aria-hidden
-      className="pointer-events-none absolute top-1/2 right-1.5 size-4 -translate-y-1/2 text-neutral-900"
+      className={cn(
+        "pointer-events-none absolute top-1/2 -translate-y-1/2 text-neutral-900",
+        SIZES[size].chevron,
+      )}
     />
   </div>
 );
