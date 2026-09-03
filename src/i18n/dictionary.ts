@@ -182,6 +182,11 @@ const dictionaries = {
     "form.privacy": "Acepto la política de privacidad",
 
     // ── Navegación (datos de `navigation.ts` y `footerNavigation.ts`) ───────
+    "nav.games": "Los Juegos",
+    "nav.gamesHistory": "Historia de los juegos",
+    "nav.healthManuals": "Manuales de salud",
+    "nav.sportsManuals": "Manuales e instructivos de competencia",
+    "nav.resolutionsBulletins": "Resoluciones y boletines técnicos",
     "nav.athletes": "Deportistas",
     "nav.support": "Soporte técnico",
     "nav.directory": "Directorio",
@@ -189,7 +194,7 @@ const dictionaries = {
     // La clave sigue siendo `nav.login` porque el destino no cambió: es la
     // plataforma donde se entra. Diseño pidió el rótulo en clave de
     // preinscripción (2026-08-10).
-    "nav.login": "Preinscríbete aquí",
+    "nav.login": "Ingresa aquí",
 
     "footer.col.committee": "Comité",
     "footer.col.olympism": "Olimpismo",
@@ -227,10 +232,12 @@ const dictionaries = {
 
     // ── Títulos de página (pestaña del navegador) ──────────────────────────
     "page.news": "Noticias",
+    "page.history": "Historia de los juegos",
     "page.athletes": "Deportistas",
     "page.gallery": "Galería de fotos",
     "page.bulletins": "Resoluciones",
-    "page.regulations": "Reglamentos por deporte",
+    "page.sportsManuals": "Manuales e instructivos de competencia",
+    "page.healthManuals": "Manuales de salud",
     "page.support": "Soporte técnico",
     "page.comingSoon": "Próximamente",
     "page.comingSoonSection": "{section} — Próximamente",
@@ -249,6 +256,14 @@ const dictionaries = {
     // sin él, quien no ve la imagen se queda sin las fechas.
     "schedule.calendarAlt":
       "Calendario de cierre de inscripciones. Intención de participación: 30 de agosto de 2025. Inscripción numérica: 30 de marzo de 2027. Lista larga, Nacionales: 30 de mayo de 2027. Lista larga, Paranacionales: 30 de junio de 2027. Inscripción nominal, Nacionales: 30 de septiembre de 2027. Inscripción nominal, Paranacionales: 30 de octubre de 2027.",
+    "schedule.filters": "Filtros del programa deportivo",
+    "schedule.searchSport": "Buscar por nombre del deporte",
+    "schedule.filterBySport": "Filtrar por deporte",
+    "schedule.sport": "Seleccionar deporte",
+    "schedule.filterByCategory": "Filtrar por categoría",
+    "schedule.category": "Seleccionar categoría",
+    "schedule.filterByDate": "Filtrar por fecha",
+    "schedule.date": "Selecciona una fecha",
 
     // ── Formulario: nombre y envío ──────────────────────────────────────────
     "form.firstName": "Nombres",
@@ -279,10 +294,6 @@ const dictionaries = {
     "documents.search": "Buscar documentos",
 
     // ── Documentos: encabezados de página ──────────────────────────────────
-    "documents.regulations.title": "Reglamentos por deporte",
-    "documents.regulations.body":
-      "Conoce los reglamentos para cada deporte en los Juegos Deportivos Nacionales y Paranacionales.",
-    "documents.regulations.crumb": "Reglamentos",
     // La sección pasó a llamarse Resoluciones (diseño, 2026-08-11) porque es lo
     // que lista: las resoluciones que reglamentan los Juegos, no boletines. Las
     // claves y la ruta `/boletines` se quedan como están; renombrarlas es un
@@ -291,6 +302,14 @@ const dictionaries = {
     "documents.bulletins.body":
       "Resoluciones que reglamentan los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
     "documents.bulletins.crumb": "Resoluciones",
+    "documents.sportsManuals.title": "Manuales e instructivos de competencia",
+    "documents.sportsManuals.body":
+      "Instructivos de competencia para cada deporte en los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
+    "documents.sportsManuals.crumb": "Manuales e instructivos de competencia",
+    "documents.healthManuals.title": "Manuales de salud",
+    "documents.healthManuals.body":
+      "Documentos y protocolos de salud para los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
+    "documents.healthManuals.crumb": "Manuales de salud",
 
     // ── Varios del chrome ──────────────────────────────────────────────────
     "home.title": "Juegos Nacionales y Paranacionales",
@@ -460,11 +479,16 @@ const dictionaries = {
     "form.privacy": "I accept the privacy policy",
 
     // ── Navigation (data from `navigation.ts` and `footerNavigation.ts`) ────
+    "nav.games": "The Games",
+    "nav.gamesHistory": "History of the games",
+    "nav.healthManuals": "Health manuals",
+    "nav.sportsManuals": "Competition manuals and guidelines",
+    "nav.resolutionsBulletins": "Resolutions and technical bulletins",
     "nav.athletes": "Athletes",
     "nav.support": "Technical support",
     "nav.directory": "Directory",
     "nav.pqrs": "Requests and complaints",
-    "nav.login": "Pre-register here",
+    "nav.login": "Log in here",
 
     "footer.col.committee": "Committee",
     "footer.col.olympism": "Olympism",
@@ -499,10 +523,12 @@ const dictionaries = {
 
     // ── Page titles (browser tab) ──────────────────────────────────────────
     "page.news": "News",
+    "page.history": "History of the games",
     "page.athletes": "Athletes",
     "page.gallery": "Photo gallery",
     "page.bulletins": "Resolutions",
-    "page.regulations": "Regulations by sport",
+    "page.sportsManuals": "Competition manuals and guidelines",
+    "page.healthManuals": "Health manuals",
     "page.support": "Technical support",
     "page.comingSoon": "Coming soon",
     "page.comingSoonSection": "{section} — Coming soon",
@@ -517,6 +543,14 @@ const dictionaries = {
     "schedule.legend": "Registration deadline",
     "schedule.calendarAlt":
       "Registration deadline calendar. Intention to participate: 30 August 2025. Numeric registration: 30 March 2027. Long list, National Games: 30 May 2027. Long list, Para National Games: 30 June 2027. Nominal registration, National Games: 30 September 2027. Nominal registration, Para National Games: 30 October 2027.",
+    "schedule.filters": "Sports programme filters",
+    "schedule.searchSport": "Search by sport name",
+    "schedule.filterBySport": "Filter by sport",
+    "schedule.sport": "Select sport",
+    "schedule.filterByCategory": "Filter by category",
+    "schedule.category": "Select category",
+    "schedule.filterByDate": "Filter by date",
+    "schedule.date": "Pick a date",
 
     // ── Form: name and submit ──────────────────────────────────────────────
     "form.firstName": "First names",
@@ -547,14 +581,18 @@ const dictionaries = {
     "documents.search": "Search documents",
 
     // ── Documents: page headings ───────────────────────────────────────────
-    "documents.regulations.title": "Regulations by sport",
-    "documents.regulations.body":
-      "See the regulations for every sport at the National and Paranational Games.",
-    "documents.regulations.crumb": "Regulations",
     "documents.bulletins.title": "Resolutions",
     "documents.bulletins.body":
       "Resolutions governing the XXIII National Games and VII Para National Games 2027.",
     "documents.bulletins.crumb": "Resolutions",
+    "documents.sportsManuals.title": "Competition manuals and guidelines",
+    "documents.sportsManuals.body":
+      "Competition guidelines for each sport of the XXIII National Games and VII Para National Games 2027.",
+    "documents.sportsManuals.crumb": "Competition manuals and guidelines",
+    "documents.healthManuals.title": "Health manuals",
+    "documents.healthManuals.body":
+      "Health documents and protocols for the XXIII National Games and VII Para National Games 2027.",
+    "documents.healthManuals.crumb": "Health manuals",
 
     // ── Assorted chrome ────────────────────────────────────────────────────
     "home.title": "National and Paranational Games",
