@@ -23,6 +23,21 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
+  {
+    labelKey: "nav.games",
+    // El disparador es un `<button>` (ver `NavDropdown`): este `href` no navega,
+    // solo actúa de identificador estable del apartado. A diferencia de Soporte,
+    // «Los Juegos» no tiene página propia — sus categorías SON el menú, así que no
+    // se repite un enlace al apartado como primera entrada.
+    href: "/los-juegos",
+    children: [
+      { labelKey: "nav.calendar", href: "/cronograma" },
+      { labelKey: "nav.gamesHistory", href: "/historia" },
+      { labelKey: "nav.healthManuals", href: "/manuales-salud" },
+      { labelKey: "nav.sportsManuals", href: "/deportes" },
+      { labelKey: "nav.resolutionsBulletins", href: "/boletines" },
+    ],
+  },
   { labelKey: "nav.news", href: "/noticias" },
   { labelKey: "nav.athletes", href: "/deportistas" },
   {

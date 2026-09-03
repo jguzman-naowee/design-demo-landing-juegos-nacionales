@@ -110,7 +110,7 @@ export const Header = () => {
           <Link
             href="/"
             aria-label={t("header.home", { site: siteConfig.name })}
-            className="flex shrink-0 items-center gap-2"
+            className="flex shrink-0 items-center gap-4"
           >
             <Image
               src="/Media/Logos/Juegos-deportivos-nacionales-paranacionales.png"
@@ -126,6 +126,15 @@ export const Header = () => {
               alt={t("footer.logo")}
               width={173}
               height={143}
+              priority
+              className="h-[52px] w-auto"
+            />
+            <span aria-hidden className="h-6 w-px shrink-0 bg-dark-blue-100" />
+            <Image
+              src="/Media/Logos/deporte-ministerio.svg"
+              alt="Ministerio del Deporte de Colombia"
+              width={1009}
+              height={838}
               priority
               className="h-[52px] w-auto"
             />
