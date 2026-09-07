@@ -30,20 +30,13 @@ const toPage = (value?: string) => {
 /** Cadenas vacías fuera: `?deporte=` no es un filtro. */
 const clean = (value?: string) => value?.trim() || undefined;
 
-export default async function DeportistasPage({
-  searchParams,
-}: {
-  searchParams: Promise<AthletesSearchParams>;
-}) {
-  const { page, q, sexo, departamento, deporte } = await searchParams;
+/**
+ * RAMA DE COPIA CONGELADA. En `main` esta página lee los filtros de la URL y la
+ * vista recorta en el servidor. Pages no ejecuta nada, así que aquí se renderiza
+ * la primera página sin filtrar: los controles se ven y escriben en la URL, pero
+ * no reordenan la lista. Es la degradación conocida de esta variante.
+ */
+export default async function DeportistasPage() {
 
-  return (
-    <AthletesListView
-      page={toPage(page)}
-      search={clean(q)}
-      gender={clean(sexo)}
-      department={clean(departamento)}
-      sport={clean(deporte)}
-    />
-  );
+  return <AthletesListView page={1} />;
 }

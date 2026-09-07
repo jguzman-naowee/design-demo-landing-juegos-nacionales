@@ -14,16 +14,6 @@ const SPORT_KINDS = [
   { slug: "conjunto", labelKey: "documents.sport.team" },
 ] as const;
 
-/** Un valor de página inválido cae a la 1 en vez de reventar. */
-const toPage = (value?: string) => {
-  const parsed = Number(value ?? 1);
-  return Number.isFinite(parsed) && parsed > 0 ? Math.trunc(parsed) : 1;
-};
-
-/** Un tipo desconocido se ignora: equivale a "sin filtrar". */
-const toCategory = (value?: string) =>
-  SPORT_KINDS.some((kind) => kind.slug === value) ? value : undefined;
-
 interface SportsManualsViewProps {
   /**
    * Ruta desde la que se está viendo. La vista se sirve en dos direcciones y los
@@ -32,9 +22,6 @@ interface SportsManualsViewProps {
    * en el lateral.
    */
   href: string;
-  page?: string;
-  tipo?: string;
-  q?: string;
 }
 
 /**
@@ -52,12 +39,7 @@ interface SportsManualsViewProps {
  * aquí — la clasificación sigue existiendo en los fixtures y su rótulo en el
  * diccionario. Pestañas y búsqueda acotan en el servidor.
  */
-export const SportsManualsView = async ({
-  href,
-  page,
-  tipo,
-  q,
-}: SportsManualsViewProps) => {
+export const SportsManualsView = async ({ href }: SportsManualsViewProps) => {
   const t = await getT();
 
   return (
@@ -77,14 +59,11 @@ export const SportsManualsView = async ({
         // aparece en ningún otro sitio de la página: sin `alt` se perdería.
         alt: "Instructivos de competencia",
       }}
-      page={toPage(page)}
       categories={SPORT_KINDS.map(({ slug, labelKey }) => ({
         slug,
         label: t(labelKey),
       }))}
-      category={toCategory(tipo)}
       searchable
-      search={q?.trim() || undefined}
     />
   );
 };

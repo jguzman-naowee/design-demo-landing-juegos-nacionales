@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AccessAside } from "@/components/layout/AccessAside";
 import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
@@ -71,18 +72,21 @@ export const NewsListView = async ({
           </p>
         </div>
 
-        <NewsFilters
-          page={result.page}
-          totalPages={result.totalPages}
-          categories={categories.map((category) => ({
-            value: category.slug,
-            label: category.name,
-          }))}
-          authors={authors.map((author) => ({
-            value: author.id,
-            label: author.name,
-          }))}
-        />
+        {/* `Suspense` es requisito de Next para `useSearchParams` en la copia congelada. */}
+        <Suspense fallback={<div className="h-11" />}>
+          <NewsFilters
+            page={result.page}
+            totalPages={result.totalPages}
+            categories={categories.map((category) => ({
+              value: category.slug,
+              label: category.name,
+            }))}
+            authors={authors.map((author) => ({
+              value: author.id,
+              label: author.name,
+            }))}
+          />
+        </Suspense>
 
         {/* El encabezado y los filtros se conservan con el listado vacío: sin
             ellos no habría forma de deshacer el filtro que lo dejó así. */}

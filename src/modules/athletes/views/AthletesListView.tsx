@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AccessAside } from "@/components/layout/AccessAside";
 import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
@@ -71,15 +72,21 @@ export const AthletesListView = async ({
             conserve su propio fondo y su borde inferior. */}
         <div className="flex flex-col">
           <div className="flex min-h-15 items-center justify-end rounded-t-container border border-border-soft px-5 py-4">
-            <AthletesPager page={result.page} totalPages={result.totalPages} />
+            {/* `Suspense` es requisito de Next para `useSearchParams` en la copia congelada. */}
+            <Suspense fallback={<div className="h-11" />}>
+              <AthletesPager page={result.page} totalPages={result.totalPages} />
+            </Suspense>
           </div>
 
           <div className="flex flex-col gap-6 rounded-b-container border border-t-0 border-border-soft px-5 pt-6 pb-5">
-            <AthletesFilters
-              genders={toOptions(genders)}
-              departments={toOptions(departments)}
-              sports={toOptions(sports)}
-            />
+            {/* `Suspense` es requisito de Next para `useSearchParams` en la copia congelada. */}
+            <Suspense fallback={<div className="h-11" />}>
+              <AthletesFilters
+                genders={toOptions(genders)}
+                departments={toOptions(departments)}
+                sports={toOptions(sports)}
+              />
+            </Suspense>
 
             <AthletesTable athletes={result.items} />
           </div>

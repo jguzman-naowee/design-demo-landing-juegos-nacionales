@@ -1,9 +1,12 @@
+"use client";
+
 import { Clock, Eye, File } from "lucide-react";
 import { isUnpublishedAsset } from "@/config/routes";
 import type { DocumentFile } from "@/content/types";
 import { formatDate } from "@/lib/format";
+import { publicPath } from "@/lib/publicPath";
 import { cn } from "@/lib/utils";
-import { getT } from "@/i18n/server";
+import { useT } from "@/i18n/LocaleProvider";
 
 /**
  * Fila de un documento: icono, nombre con su fecha y el enlace para abrirlo.
@@ -18,13 +21,13 @@ import { getT } from "@/i18n/server";
  * Mientras el archivo no esté subido la fila no es pulsable: enlazar a un PDF que
  * no está abría una pestaña nueva con un error, que es la peor forma de contarlo
  * —la lista se queda atrás y el error aparece sin contexto—.
+ *
+ * RAMA DE COPIA CONGELADA. En `main` es un Server Component que traduce con
+ * `getT`. Aquí cuelga de `DocumentsBrowser`, que filtra en el navegador, así que
+ * pasa a cliente y traduce con `useT`. Lo que pinta es idéntico.
  */
-export const DocumentRow = async ({
-  document,
-}: {
-  document: DocumentFile;
-}) => {
-  const t = await getT();
+export const DocumentRow = ({ document }: { document: DocumentFile }) => {
+  const t = useT();
   const pending = isUnpublishedAsset(document.url);
 
   const frame = "group flex items-center gap-4 rounded-control p-2";
@@ -72,7 +75,7 @@ export const DocumentRow = async ({
 
   return (
     <a
-      href={document.url}
+      href={publicPath(document.url)}
       target="_blank"
       rel="noreferrer"
       aria-label={t("documents.open", { title: document.title })}

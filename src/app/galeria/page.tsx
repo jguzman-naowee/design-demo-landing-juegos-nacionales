@@ -10,12 +10,13 @@ export const generateMetadata = async (): Promise<Metadata> => ({
     "Imágenes de las competencias de los Juegos Deportivos Nacionales y Paranacionales 2027.",
 });
 
-export default async function GalleryPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ album?: string }>;
-}) {
-  const { album } = await searchParams;
+/**
+ * RAMA DE COPIA CONGELADA. En `main` esta página lee los filtros de la URL y la
+ * vista recorta en el servidor. Pages no ejecuta nada, así que aquí se renderiza
+ * la primera página sin filtrar: los controles se ven y escriben en la URL, pero
+ * no reordenan la lista. Es la degradación conocida de esta variante.
+ */
+export default async function GalleryPage() {
 
-  return <GalleryView albumSlug={album?.trim() || undefined} />;
+  return <GalleryView />;
 }

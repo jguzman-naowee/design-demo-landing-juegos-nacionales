@@ -16,13 +16,12 @@ export const generateMetadata = async (): Promise<Metadata> => {
 /**
  * Entrada por el menú principal. Comparte vista con `/reglamento`, al que se
  * llega desde el lateral de accesos.
+  *
+ * RAMA DE COPIA CONGELADA. En `main` esta página lee los filtros de la URL y se
+ * los pasa a la vista, que recorta en el servidor. Aquí no puede: Pages sirve
+ * archivos, no ejecuta nada. Los filtros los lee `DocumentsBrowser` en el
+ * navegador, así que la página ya no recibe `searchParams`.
  */
-export default async function SportsManualsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; tipo?: string; q?: string }>;
-}) {
-  const { page, tipo, q } = await searchParams;
-
-  return <SportsManualsView href="/deportes" page={page} tipo={tipo} q={q} />;
+export default async function SportsManualsPage() {
+  return <SportsManualsView href="/deportes" />;
 }

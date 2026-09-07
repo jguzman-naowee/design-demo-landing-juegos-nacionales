@@ -13,12 +13,6 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-/** Un valor de página inválido cae a la 1 en vez de reventar. */
-const toPage = (value?: string) => {
-  const parsed = Number(value ?? 1);
-  return Number.isFinite(parsed) && parsed > 0 ? Math.trunc(parsed) : 1;
-};
-
 /**
  * Manuales de salud.
  *
@@ -34,13 +28,14 @@ const toPage = (value?: string) => {
  * El grupo `salud` aún no tiene documentos, así que la página se ve con su
  * `EmptyState` — encabezado y buscador se conservan, que es la regla.
  */
-export default async function HealthManualsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; q?: string }>;
-}) {
+/**
+ * RAMA DE COPIA CONGELADA. En `main` esta página lee los filtros de la URL y se
+ * los pasa a la vista, que recorta en el servidor. Aquí no puede: Pages sirve
+ * archivos, no ejecuta nada. Los filtros los lee `DocumentsBrowser` en el
+ * navegador, así que la página ya no recibe `searchParams`.
+ */
+export default async function HealthManualsPage() {
   const t = await getT();
-  const { page, q } = await searchParams;
 
   return (
     <DocumentsView
@@ -49,9 +44,7 @@ export default async function HealthManualsPage({
       description={t("documents.healthManuals.body")}
       breadcrumbLabel={t("documents.healthManuals.crumb")}
       href="/manuales-salud"
-      page={toPage(page)}
       searchable
-      search={q?.trim() || undefined}
     />
   );
 }

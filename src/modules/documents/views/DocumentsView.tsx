@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AccessAside } from "@/components/layout/AccessAside";
 import {
   Banner,
@@ -6,12 +7,9 @@ import {
 } from "@/components/UX-UI/Banner";
 import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
-import { Tabs } from "@/components/UX-UI/Tabs";
 import { content } from "@/content/services";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "@/shared/components/EmptyState";
-import { DocumentRow } from "../components/DocumentRow";
-import { DocumentsFilters } from "../components/DocumentsFilters";
+import { DocumentsBrowser } from "../components/DocumentsBrowser";
 import { getT } from "@/i18n/server";
 
 const PAGE_SIZE = 8;
@@ -49,14 +47,10 @@ export interface DocumentsViewProps {
      */
     alt?: string;
   };
-  page: number;
   /** Pestañas de clasificación. Sin ellas no se renderiza la fila. */
   categories?: DocumentCategory[];
-  /** Categoría activa. Sin valor, "Todos". */
-  category?: string;
   /** Muestra el buscador. */
   searchable?: boolean;
-  search?: string;
 }
 
 /**
@@ -74,29 +68,13 @@ export const DocumentsView = async ({
   breadcrumbLabel,
   href,
   banner,
-  page,
   categories,
-  category,
   searchable,
-  search,
 }: DocumentsViewProps) => {
   const t = await getT();
-  const result = await content.listDocuments({
-    page,
-    limit: PAGE_SIZE,
-    group,
-    category,
-    search,
-  });
-
-  /** Enlace de una pestaña, conservando la búsqueda y volviendo a la página 1. */
-  const categoryHref = (slug?: string) => {
-    const params = new URLSearchParams();
-    if (slug) params.set("tipo", slug);
-    if (search) params.set("q", search);
-    const query = params.toString();
-    return query ? `${href}?${query}` : href;
-  };
+  // Se pide el grupo entero, sin recortar: filtrar y paginar es tarea del
+  // navegador en esta variante (ver `DocumentsBrowser`).
+  const result = await content.listDocuments({ page: 1, limit: 1000, group });
 
   return (
     <>
@@ -136,51 +114,19 @@ export const DocumentsView = async ({
             <p className="text-title-lg text-blue-900">{description}</p>
           </div>
 
-          {categories && categories.length > 0 && (
-            <Tabs
-              label={t("documents.types")}
-              className="mt-8"
-              items={[
-                { label: t("documents.all"), href: categoryHref(), active: !category },
-                ...categories.map((item) => ({
-                  label: item.label,
-                  href: categoryHref(item.slug),
-                  active: item.slug === category,
-                })),
-              ]}
-            />
-          )}
-
-          <div className="pt-6">
-            <DocumentsFilters
-              page={result.page}
-              totalPages={result.totalPages}
+          {/* `Suspense` es requisito de Next: `DocumentsBrowser` lee la URL con
+              `useSearchParams` y sin frontera el prerenderizado falla. */}
+          <Suspense fallback={<div className="mt-8 h-64" />}>
+            <DocumentsBrowser
+              documents={result.items}
+              categories={categories}
+              categoriesLabel={t("documents.types")}
+              allLabel={t("documents.all")}
+              href={href}
+              pageSize={PAGE_SIZE}
               searchable={searchable}
             />
-          </div>
-
-          {/* Encabezado, pestañas y filtros se conservan con la lista vacía: son
-              la única forma de deshacer el filtro que la dejó así. */}
-          {result.items.length === 0 ? (
-            <EmptyState
-              className="mt-8"
-              message={
-                search || category
-                  ? "No hay documentos para los filtros seleccionados."
-                  : "Aún no hay documentos publicados."
-              }
-            />
-          ) : (
-            // Separadores entre filas y no bordes por fila: son elementos de una
-            // misma lista, no tarjetas independientes.
-            <ul className="mt-4 divide-y divide-dark-blue-100">
-              {result.items.map((document) => (
-                <li key={document.id} className="py-2">
-                  <DocumentRow document={document} />
-                </li>
-              ))}
-            </ul>
-          )}
+          </Suspense>
         </div>
 
         <AccessAside activeHref={href} />
