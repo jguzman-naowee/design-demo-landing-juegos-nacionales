@@ -317,11 +317,14 @@ export const HISTORIA_INTRO = {
 } as const;
 
 /**
- * Cierre: la edición 2027, su identidad y la mascota.
+ * Cierre: la edición 2027 y su identidad.
  *
  * Sobre la identidad se dice solo lo publicado oficialmente (movimiento,
  * encuentro, participación + colores y energía del Caribe). No se atribuye
  * significado a cada elemento del logotipo, que la fuente oficial no detalla.
+ *
+ * La mascota se fue a `modules/mascota/data.ts`, que es su propia sección desde
+ * HU-CO-10. Aquí queda el enlace, no una copia del texto.
  */
 export const EDICION_2027 = {
   title: "Córdoba – Sucre 2027",
@@ -334,20 +337,12 @@ export const EDICION_2027 = {
       "La identidad utiliza un símbolo compuesto por figuras abstractas en movimiento, acompañado por los colores verde, rojo, amarillo y azul. Visualmente transmite movimiento, encuentro y participación, y conecta la identidad deportiva con la energía del Caribe.",
     ],
   },
-  mascot: {
-    title: "Naki, mascota oficial",
-    name: "Naki",
-    tagline: "La garza que representa al Caribe",
-    paragraphs: [
-      "La mascota oficial es Naki, una garza Agamí, especie asociada a los humedales y manglares de Córdoba y Sucre.",
-      "Fue seleccionada entre 72 propuestas provenientes de 20 ciudades del país. Su creador es el diseñador monteriano Alfredo Rafael Cejín Oquendo.",
-      "Naki nace de un territorio que se mueve entre ríos, ciénagas, manglares y mar: una especie que representa la riqueza natural de Córdoba y Sucre, convertida en símbolo de unos Juegos que buscan unir deporte, territorio y futuro.",
-    ],
-    values: ["Biodiversidad", "Sostenibilidad", "Unión", "Resiliencia"],
-    facts: [
-      { value: "72", label: "propuestas recibidas" },
-      { value: "20", label: "ciudades del país" },
-    ],
+  /** Puente a la sección propia de la mascota. */
+  mascotLink: {
+    label: "Conoce a la mascota",
+    href: "/mascota",
+    sentence:
+      "Naki, una garza Agamí del Caribe colombiano, es la mascota oficial de estos Juegos.",
   },
   closing: "Hoy, Colombia ya está en camino a Córdoba y Sucre.",
 } as const;

@@ -36,7 +36,7 @@ export default async function BulletinsPage({
       href="/boletines"
       // Sin portada a pedido de diseño (2026-08-11): el listado arranca bajo el
       // header. La ruta sigue siendo `/boletines` aunque la sección se llame
-      // Resoluciones; cambiarla pide un redirect y no toca hoy.
+      // Documentación; cambiarla pide un redirect y no toca hoy.
       page={toPage(page)}
     />
   );

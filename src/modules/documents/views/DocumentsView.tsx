@@ -11,6 +11,7 @@ import { content } from "@/content/services";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { DocumentRow } from "../components/DocumentRow";
+import { sportIcon } from "../sportIcons";
 import { DocumentsFilters } from "../components/DocumentsFilters";
 import { getT } from "@/i18n/server";
 
@@ -176,7 +177,12 @@ export const DocumentsView = async ({
             <ul className="mt-4 divide-y divide-dark-blue-100">
               {result.items.map((document) => (
                 <li key={document.id} className="py-2">
-                  <DocumentRow document={document} />
+                  {/* El catálogo de iconos se resuelve aquí y no dentro de la
+                      fila: es el call site quien sabe qué se está listando. */}
+                  <DocumentRow
+                    document={document}
+                    icon={sportIcon(document.sportSlug)}
+                  />
                 </li>
               ))}
             </ul>

@@ -1,4 +1,5 @@
-import { Clock, Eye, File } from "lucide-react";
+import { Clock, Eye } from "lucide-react";
+import type { ComponentType, SVGProps } from "react";
 import { isUnpublishedAsset } from "@/config/routes";
 import type { DocumentFile } from "@/content/types";
 import { formatDate } from "@/lib/format";
@@ -7,6 +8,11 @@ import { getT } from "@/i18n/server";
 
 /**
  * Fila de un documento: icono, nombre con su fecha y el enlace para abrirlo.
+ *
+ * El icono llega como componente desde el call site, igual que en `BoxSelector`
+ * y por el mismo motivo: así el catálogo de iconos no entra aquí. En la lista de
+ * instructivos es el del deporte de cada fila (HU-CO-07); en boletines y
+ * formularios, el archivo genérico.
  *
  * El enlace envuelve toda la fila y su nombre accesible incluye el título, no solo
  * "Ver": una lista de veinte enlaces llamados "Ver" es inservible con lector de
@@ -21,8 +27,11 @@ import { getT } from "@/i18n/server";
  */
 export const DocumentRow = async ({
   document,
+  icon: Icon,
 }: {
   document: DocumentFile;
+  /** Componente de icono (lucide-react o cualquier SVG que acepte className). */
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
 }) => {
   const t = await getT();
   const pending = isUnpublishedAsset(document.url);
@@ -31,7 +40,9 @@ export const DocumentRow = async ({
 
   const body = (
     <>
-      {/* Decorativo: el estado lo dice el texto de la derecha, no el icono. */}
+      {/* Decorativo: el estado lo dice el texto de la derecha, no el icono, y
+          el deporte lo dice el título de la fila. Un documento pendiente lleva
+          el reloj y no su deporte: ahí lo que importa es que todavía no está. */}
       <span
         aria-hidden
         className={cn(
@@ -42,7 +53,7 @@ export const DocumentRow = async ({
         {pending ? (
           <Clock className="size-5 text-neutral-600" strokeWidth={1.5} />
         ) : (
-          <File className="size-5 text-accent-orange" strokeWidth={1.5} />
+          <Icon className="size-5 text-accent-orange" strokeWidth={1.5} />
         )}
       </span>
 
