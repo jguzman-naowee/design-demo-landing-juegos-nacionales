@@ -24,8 +24,8 @@ const dictionaries = {
     "nav.home": "Inicio",
     "nav.news": "Noticias",
     "nav.calendar": "Calendario",
-    "nav.results": "Resultados",
-    "nav.medals": "Medallería",
+    "nav.results": "Resultados deportivos",
+    "nav.medals": "Medallero",
     "nav.about": "Acerca de",
 
     "action.readMore": "Leer más",
@@ -125,17 +125,6 @@ const dictionaries = {
     "news.filterByCategory": "Filtrar por categoría",
     "news.category": "Categoría",
 
-    // ── Deportistas ─────────────────────────────────────────────────────────
-    "athletes.title": "Lista de Deportistas",
-    "athletes.searchByName": "Buscar por nombre",
-    "athletes.filterBySex": "Filtrar por sexo",
-    "athletes.filterByRegion": "Filtrar por departamento",
-    "athletes.filterBySport": "Filtrar por deporte",
-    "athletes.empty": "No hay deportistas que coincidan con la búsqueda.",
-    "athletes.name": "Nombre",
-    "athletes.sex": "Sexo",
-    "athletes.region": "Departamento",
-    "athletes.sport": "Deporte",
 
     // ── Documentos ──────────────────────────────────────────────────────────
     "documents.types": "Tipos de documento",
@@ -184,11 +173,18 @@ const dictionaries = {
     // ── Navegación (datos de `navigation.ts` y `footerNavigation.ts`) ───────
     "nav.games": "Los Juegos",
     "nav.gamesHistory": "Historia de los juegos",
-    "nav.healthManuals": "Manuales de salud",
-    "nav.sportsManuals": "Manuales e instructivos de competencia",
-    "nav.resolutionsBulletins": "Resoluciones y boletines técnicos",
-    "nav.athletes": "Deportistas",
-    "nav.support": "Soporte técnico",
+    "nav.venues": "Sedes y escenarios",
+    "nav.delegations": "Delegaciones",
+    "nav.mascot": "Conoce a la mascota",
+    // Rótulo nuevo de `/boletines`. La clave `nav.resolutionsBulletins` se
+    // retira: el visual del header no conserva aquel nombre.
+    "nav.documentation": "Documentación",
+    "nav.sports": "Deportes",
+    "nav.sportsAndManuals": "Deportes y manuales",
+    // Rótulo del apartado que agrupa Directorio y Soporte técnico (HU-CO-02).
+    // `nav.support` sigue existiendo: ahora nombra solo a la sección de dentro.
+    "nav.contact": "Contacto",
+    "nav.support": "Soporte técnico con plataforma",
     "nav.directory": "Directorio",
     "nav.pqrs": "PQRS",
     // La clave sigue siendo `nav.login` porque el destino no cambió: es la
@@ -221,31 +217,33 @@ const dictionaries = {
     // `/boletines`, que es donde viven esos documentos.
     "access.rules": "Reglamentos",
     "access.rules.short": "Reglamentos",
-    "access.bulletins": "Resoluciones",
-    "access.bulletins.short": "Resoluciones",
+    "access.bulletins": "Documentación",
+    "access.bulletins.short": "Documentación",
     "access.forms": "Formularios de permisos",
     "access.forms.short": "Formularios",
     "access.conduct": "Manual de convivencia",
     "access.conduct.short": "Convivencia",
-    "access.schedule": "Cronograma",
-    "access.schedule.short": "Cronograma",
+    "access.schedule": "Calendario",
+    "access.schedule.short": "Calendario",
+    "access.sportsManuals": "Deportes y manuales",
+    // La versión corta cabe en los 216px del lateral; la larga no.
+    "access.sportsManuals.short": "Deportes",
 
     // ── Títulos de página (pestaña del navegador) ──────────────────────────
     "page.news": "Noticias",
     "page.history": "Historia de los juegos",
-    "page.athletes": "Deportistas",
+    "page.mascot": "Conoce a la mascota",
     "page.gallery": "Galería de fotos",
-    "page.bulletins": "Resoluciones",
-    "page.sportsManuals": "Manuales e instructivos de competencia",
-    "page.healthManuals": "Manuales de salud",
+    "page.bulletins": "Documentación",
+    "page.sportsManuals": "Deportes y manuales",
     "page.support": "Soporte técnico",
     "page.comingSoon": "Próximamente",
     "page.comingSoonSection": "{section} — Próximamente",
     "page.tutorials": "Videotutoriales",
-    "page.schedule": "Programa deportivo",
+    "page.schedule": "Calendario",
 
     // ── Cronograma ──────────────────────────────────────────────────────────
-    "schedule.title": "Programa deportivo",
+    "schedule.title": "Calendario",
     // La numeración es la del diseño. El resto del sitio dice XXIII y VII, así
     // que si esto se queda hay que cuadrar los dos.
     "schedule.subtitle":
@@ -290,7 +288,6 @@ const dictionaries = {
     "news.search": "Buscar noticias",
     "news.date": "Fecha",
     "news.author": "Autor",
-    "athletes.search": "Buscar deportistas",
     "documents.search": "Buscar documentos",
 
     // ── Documentos: encabezados de página ──────────────────────────────────
@@ -298,18 +295,14 @@ const dictionaries = {
     // que lista: las resoluciones que reglamentan los Juegos, no boletines. Las
     // claves y la ruta `/boletines` se quedan como están; renombrarlas es un
     // cambio aparte y la ruta pediría además un redirect.
-    "documents.bulletins.title": "Resoluciones",
+    "documents.bulletins.title": "Documentación",
     "documents.bulletins.body":
       "Resoluciones que reglamentan los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
-    "documents.bulletins.crumb": "Resoluciones",
-    "documents.sportsManuals.title": "Manuales e instructivos de competencia",
+    "documents.bulletins.crumb": "Documentación",
+    "documents.sportsManuals.title": "Deportes y manuales",
     "documents.sportsManuals.body":
       "Instructivos de competencia para cada deporte en los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
-    "documents.sportsManuals.crumb": "Manuales e instructivos de competencia",
-    "documents.healthManuals.title": "Manuales de salud",
-    "documents.healthManuals.body":
-      "Documentos y protocolos de salud para los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
-    "documents.healthManuals.crumb": "Manuales de salud",
+    "documents.sportsManuals.crumb": "Deportes y manuales",
 
     // ── Varios del chrome ──────────────────────────────────────────────────
     "home.title": "Juegos Nacionales y Paranacionales",
@@ -327,7 +320,7 @@ const dictionaries = {
     "nav.home": "Home",
     "nav.news": "News",
     "nav.calendar": "Schedule",
-    "nav.results": "Results",
+    "nav.results": "Sports results",
     "nav.medals": "Medals",
     "nav.about": "About",
 
@@ -423,17 +416,6 @@ const dictionaries = {
     "news.filterByCategory": "Filter by category",
     "news.category": "Category",
 
-    // ── Athletes ────────────────────────────────────────────────────────────
-    "athletes.title": "Athlete list",
-    "athletes.searchByName": "Search by name",
-    "athletes.filterBySex": "Filter by sex",
-    "athletes.filterByRegion": "Filter by department",
-    "athletes.filterBySport": "Filter by sport",
-    "athletes.empty": "No athletes match this search.",
-    "athletes.name": "Name",
-    "athletes.sex": "Sex",
-    "athletes.region": "Department",
-    "athletes.sport": "Sport",
 
     // ── Documents ───────────────────────────────────────────────────────────
     "documents.types": "Document types",
@@ -481,11 +463,14 @@ const dictionaries = {
     // ── Navigation (data from `navigation.ts` and `footerNavigation.ts`) ────
     "nav.games": "The Games",
     "nav.gamesHistory": "History of the games",
-    "nav.healthManuals": "Health manuals",
-    "nav.sportsManuals": "Competition manuals and guidelines",
-    "nav.resolutionsBulletins": "Resolutions and technical bulletins",
-    "nav.athletes": "Athletes",
-    "nav.support": "Technical support",
+    "nav.venues": "Venues and facilities",
+    "nav.delegations": "Delegations",
+    "nav.mascot": "Meet the mascot",
+    "nav.documentation": "Documentation",
+    "nav.sports": "Sports",
+    "nav.sportsAndManuals": "Sports and manuals",
+    "nav.contact": "Contact",
+    "nav.support": "Platform technical support",
     "nav.directory": "Directory",
     "nav.pqrs": "Requests and complaints",
     "nav.login": "Log in here",
@@ -512,31 +497,32 @@ const dictionaries = {
     "access.history.short": "History",
     "access.rules": "Regulations",
     "access.rules.short": "Regulations",
-    "access.bulletins": "Resolutions",
-    "access.bulletins.short": "Resolutions",
+    "access.bulletins": "Documentation",
+    "access.bulletins.short": "Documentation",
     "access.forms": "Permission forms",
     "access.forms.short": "Forms",
     "access.conduct": "Code of conduct",
     "access.conduct.short": "Conduct",
     "access.schedule": "Schedule",
     "access.schedule.short": "Schedule",
+    "access.sportsManuals": "Sports and manuals",
+    "access.sportsManuals.short": "Sports",
 
     // ── Page titles (browser tab) ──────────────────────────────────────────
     "page.news": "News",
     "page.history": "History of the games",
-    "page.athletes": "Athletes",
+    "page.mascot": "Meet the mascot",
     "page.gallery": "Photo gallery",
-    "page.bulletins": "Resolutions",
-    "page.sportsManuals": "Competition manuals and guidelines",
-    "page.healthManuals": "Health manuals",
+    "page.bulletins": "Documentation",
+    "page.sportsManuals": "Sports and manuals",
     "page.support": "Technical support",
     "page.comingSoon": "Coming soon",
     "page.comingSoonSection": "{section} — Coming soon",
     "page.tutorials": "Video tutorials",
-    "page.schedule": "Sports programme",
+    "page.schedule": "Schedule",
 
     // ── Schedule ────────────────────────────────────────────────────────────
-    "schedule.title": "Sports programme",
+    "schedule.title": "Schedule",
     "schedule.subtitle":
       "XVIII National Games and XV Para National Games",
     "schedule.host": "Córdoba - Sucre 2027",
@@ -577,22 +563,17 @@ const dictionaries = {
     "news.search": "Search news",
     "news.date": "Date",
     "news.author": "Author",
-    "athletes.search": "Search athletes",
     "documents.search": "Search documents",
 
     // ── Documents: page headings ───────────────────────────────────────────
-    "documents.bulletins.title": "Resolutions",
+    "documents.bulletins.title": "Documentation",
     "documents.bulletins.body":
       "Resolutions governing the XXIII National Games and VII Para National Games 2027.",
-    "documents.bulletins.crumb": "Resolutions",
-    "documents.sportsManuals.title": "Competition manuals and guidelines",
+    "documents.bulletins.crumb": "Documentation",
+    "documents.sportsManuals.title": "Sports and manuals",
     "documents.sportsManuals.body":
       "Competition guidelines for each sport of the XXIII National Games and VII Para National Games 2027.",
-    "documents.sportsManuals.crumb": "Competition manuals and guidelines",
-    "documents.healthManuals.title": "Health manuals",
-    "documents.healthManuals.body":
-      "Health documents and protocols for the XXIII National Games and VII Para National Games 2027.",
-    "documents.healthManuals.crumb": "Health manuals",
+    "documents.sportsManuals.crumb": "Sports and manuals",
 
     // ── Assorted chrome ────────────────────────────────────────────────────
     "home.title": "National and Paranational Games",

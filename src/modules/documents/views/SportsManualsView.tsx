@@ -50,14 +50,17 @@ export const SportsManualsView = async ({ href }: SportsManualsViewProps) => {
       breadcrumbLabel={t("documents.sportsManuals.crumb")}
       href={href}
       banner={{
-        src: "/images/banner-instructivos-competencia.png",
+        src: "/images/banner-deportes-y-manuales.png",
         // Sin arte propio para móvil: se recorta el panorámico. El rótulo va
         // centrado, así que sobrevive al recorte.
         mobileRatio: MOBILE_ART_RATIO.wideFallback,
         label: t("documents.sportsManuals.title"),
-        // El arte lleva «Instructivos de competencia» quemado, y ese texto no
-        // aparece en ningún otro sitio de la página: sin `alt` se perdería.
-        alt: "Instructivos de competencia",
+        // El arte lleva «Deportes y manuales» quemado, que es el nombre de la
+        // sección y ya está en HTML real —migas y `h1`—, así que la imagen es
+        // decorativa: con `alt` se anunciaría dos veces lo mismo. El arte
+        // anterior decía «Instructivos de competencia», un texto que no estaba
+        // en ningún otro sitio, y por eso sí lo llevaba descrito.
+        alt: "",
       }}
       categories={SPORT_KINDS.map(({ slug, labelKey }) => ({
         slug,

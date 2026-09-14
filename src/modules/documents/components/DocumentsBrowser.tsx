@@ -5,6 +5,7 @@ import { Tabs } from "@/components/UX-UI/Tabs";
 import type { DocumentFile } from "@/content/types";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { DocumentRow } from "./DocumentRow";
+import { sportIcon } from "../sportIcons";
 import { DocumentsFilters } from "./DocumentsFilters";
 
 interface DocumentsBrowserProps {
@@ -127,7 +128,12 @@ export const DocumentsBrowser = ({
         <ul className="mt-4 divide-y divide-dark-blue-100">
           {items.map((document) => (
             <li key={document.id} className="py-2">
-              <DocumentRow document={document} />
+              {/* El catálogo de iconos se resuelve aquí y no dentro de la
+                  fila: es el call site quien sabe qué se está listando. */}
+              <DocumentRow
+                document={document}
+                icon={sportIcon(document.sportSlug)}
+              />
             </li>
           ))}
         </ul>

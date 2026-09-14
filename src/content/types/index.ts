@@ -62,6 +62,15 @@ export interface DocumentFile {
   category?: Taxonomy;
   /** Tamaño en bytes, si el CMS lo expone. Se muestra junto al enlace. */
   sizeInBytes?: number;
+  /**
+   * Deporte al que pertenece el documento, cuando lo hay: los instructivos son
+   * uno por deporte. Da el icono de la fila (`modules/documents/sportIcons`) y
+   * es el slug del deporte, no su nombre visible, para que renombrarlo en
+   * pantalla no cambie con qué se dibuja.
+   *
+   * Los boletines y formularios no tienen deporte y lo dejan sin poner.
+   */
+  sportSlug?: string;
   locale: Locale;
 }
 
