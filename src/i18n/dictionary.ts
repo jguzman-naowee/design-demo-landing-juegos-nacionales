@@ -153,8 +153,8 @@ const dictionaries = {
     "support.faqSearchPlaceholder": "Buscar por palabra",
     "support.directoryTitle":
       "Directorio de los XXIII Juegos Deportivos Nacionales y VII Paranacionales",
-    "support.directoryAlt":
-      "Directorio de contacto de los Juegos, con los teléfonos y correos de cada dependencia",
+    "support.directoryEmpty":
+      "El directorio de contacto aún no está publicado.",
 
     // ── Formulario de soporte ───────────────────────────────────────────────
     "form.requestType": "Tipo de solicitud",
@@ -174,7 +174,17 @@ const dictionaries = {
     "nav.games": "Los Juegos",
     "nav.gamesHistory": "Historia de los juegos",
     "nav.venues": "Sedes y escenarios",
+    "page.venues": "Sedes",
+    "venues.crumb": "Sedes",
+    "venues.body":
+      "Las ciudades que reciben las competencias de los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
     "nav.delegations": "Delegaciones",
+    "page.delegations": "Delegaciones",
+    "delegations.crumb": "Delegaciones",
+    "delegations.body":
+      "Los departamentos y organismos que compiten en los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
+    "delegations.countLabel": "Delegaciones participantes",
+    "place.openMap": "Ver {place} en el mapa (se abre en una pestaña nueva)",
     "nav.mascot": "Conoce a la mascota",
     // Rótulo nuevo de `/boletines`. La clave `nav.resolutionsBulletins` se
     // retira: el visual del header no conserva aquel nombre.
@@ -443,8 +453,8 @@ const dictionaries = {
     "support.faqSearchPlaceholder": "Search by keyword",
     "support.directoryTitle":
       "Directory of the XXIII National Games and VII Paranational Games",
-    "support.directoryAlt":
-      "Contact directory for the Games, with the phone numbers and email addresses of each department",
+    "support.directoryEmpty":
+      "The contact directory has not been published yet.",
 
     // ── Support form ────────────────────────────────────────────────────────
     "form.requestType": "Request type",
@@ -464,7 +474,17 @@ const dictionaries = {
     "nav.games": "The Games",
     "nav.gamesHistory": "History of the games",
     "nav.venues": "Venues and facilities",
+    "page.venues": "Venues",
+    "venues.crumb": "Venues",
+    "venues.body":
+      "The cities hosting the competitions of the XXIII National Games and VII Para National Games 2027.",
     "nav.delegations": "Delegations",
+    "page.delegations": "Delegations",
+    "delegations.crumb": "Delegations",
+    "delegations.body":
+      "The departments and organisations competing in the XXIII National Games and VII Para National Games 2027.",
+    "delegations.countLabel": "Participating delegations",
+    "place.openMap": "View {place} on the map (opens in a new tab)",
     "nav.mascot": "Meet the mascot",
     "nav.documentation": "Documentation",
     "nav.sports": "Sports",
