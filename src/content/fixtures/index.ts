@@ -313,7 +313,10 @@ const FIXTURE_INSTRUCTIVES: [string, string, keyof typeof SPORT_KINDS][] = [
 export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
   ([file, sport, kind], index) => ({
     id: `instructive-${index + 1}`,
-    title: `Instructivo de competencia de ${sport} 2027`,
+    // El deporte va primero: es lo que se busca con la vista y lo que distingue
+    // una fila de otra. Empezando por «Instructivo de competencia» las 52 filas
+    // arrancaban igual y había que leer hasta la mitad para saber cuál era.
+    title: `${sport} - Instructivo de competencia 2027`,
     url: `/instructivos/${file}.pdf`,
     publishedAt: "2026-08-11T12:00:00.000Z",
     group: { ...DOCUMENT_GROUPS.instructivos },

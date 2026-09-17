@@ -21,12 +21,14 @@ const LIVE_ROUTES = new Set([
   "/",
   "/boletines",
   "/cronograma",
+  "/delegaciones",
   "/deportes",
   "/galeria",
   "/historia",
   "/mascota",
   "/noticias",
   "/reglamento",
+  "/sedes",
   "/soporte",
   // `/bloqueo` queda fuera a propósito: es una pantalla de sistema, no navegación.
 ]);
