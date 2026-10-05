@@ -8,7 +8,7 @@ import { DocumentRow } from "./DocumentRow";
 import { sportIcon } from "../sportIcons";
 import { DocumentsFilters } from "./DocumentsFilters";
 
-interface DocumentsBrowserProps {
+export interface DocumentsBrowserProps {
   /** TODOS los documentos del grupo: el recorte se hace aquí, en el navegador. */
   documents: DocumentFile[];
   categories?: { slug: string; label: string }[];

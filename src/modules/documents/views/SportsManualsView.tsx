@@ -1,8 +1,12 @@
 import { MOBILE_ART_RATIO } from "@/components/UX-UI/Banner";
+import { SportsBrowser } from "../components/SportsBrowser";
 import { DocumentsView } from "./DocumentsView";
 import { getT } from "@/i18n/server";
 
 /**
+ * Pestañas de clasificación. Rótulos cortos, sin «Deportes»: el selector de vista
+ * de encima ya se llama así y la palabra se leería dos veces seguidas.
+ *
  * Opciones del desplegable. Los slugs viajan en la URL (`?tipo=`), así que se
  * puede enlazar directamente a los deportes de conjunto.
  *
@@ -10,8 +14,8 @@ import { getT } from "@/i18n/server";
  * `content.listDocumentCategories("instructivos")`.
  */
 const SPORT_KINDS = [
-  { slug: "individuales", labelKey: "documents.sport.individual" },
-  { slug: "conjunto", labelKey: "documents.sport.team" },
+  { slug: "individuales", labelKey: "sports.tab.individual" },
+  { slug: "conjunto", labelKey: "sports.tab.team" },
 ] as const;
 
 interface SportsManualsViewProps {
@@ -32,7 +36,8 @@ interface SportsManualsViewProps {
  * principal por la segunda. Antes eran dos listados distintos sobre el mismo
  * contenido.
  *
- * La clasificación va en pestañas, con el buscador y el paginador debajo. Solo
+ * Dos vistas sobre los mismos 52 deportes —pictogramas y manuales— que elige el
+ * `SegmentedControl` de `SportsBrowser`. La clasificación va en pestañas, con el buscador y el paginador debajo. Solo
  * se listan las que tienen documentos: la entrega de instructivos es de Juegos
  * Nacionales y no trae para-deportes, así que «Para deportes» y «Otro» abrían
  * siempre en vacío. Cuando lleguen los de Paranacionales se vuelven a añadir
@@ -67,6 +72,7 @@ export const SportsManualsView = async ({ href }: SportsManualsViewProps) => {
         label: t(labelKey),
       }))}
       searchable
+      browser={SportsBrowser}
     />
   );
 };

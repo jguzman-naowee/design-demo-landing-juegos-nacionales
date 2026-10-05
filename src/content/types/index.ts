@@ -71,6 +71,8 @@ export interface DocumentFile {
    * Los boletines y formularios no tienen deporte y lo dejan sin poner.
    */
   sportSlug?: string;
+  /** Nombre visible del deporte, para la vista de pictogramas de `/deportes`. */
+  sportName?: string;
   locale: Locale;
 }
 

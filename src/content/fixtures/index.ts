@@ -324,6 +324,7 @@ export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
     // El nombre del archivo ya ES el slug del deporte, así que da también el
     // icono de la fila sin abrir una segunda lista que mantener en paralelo.
     sportSlug: file,
+    sportName: sport,
     locale: DEFAULT_LOCALE,
   }),
 );

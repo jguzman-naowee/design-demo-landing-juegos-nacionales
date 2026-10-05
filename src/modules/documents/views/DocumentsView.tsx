@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, type ComponentType } from "react";
 import { AccessAside } from "@/components/layout/AccessAside";
 import {
   Banner,
@@ -9,7 +9,10 @@ import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
 import { content } from "@/content/services";
 import { cn } from "@/lib/utils";
-import { DocumentsBrowser } from "../components/DocumentsBrowser";
+import {
+  DocumentsBrowser,
+  type DocumentsBrowserProps,
+} from "../components/DocumentsBrowser";
 import { getT } from "@/i18n/server";
 
 const PAGE_SIZE = 8;
@@ -51,6 +54,12 @@ export interface DocumentsViewProps {
   categories?: DocumentCategory[];
   /** Muestra el buscador. */
   searchable?: boolean;
+  /**
+   * Cuerpo del listado. Por defecto la lista de documentos; `/deportes` lo
+   * sustituye por uno que añade la vista de pictogramas sin tocar el resto de la
+   * página (portada, migas, título y lateral).
+   */
+  browser?: ComponentType<DocumentsBrowserProps>;
 }
 
 /**
@@ -70,6 +79,7 @@ export const DocumentsView = async ({
   banner,
   categories,
   searchable,
+  browser: Browser = DocumentsBrowser,
 }: DocumentsViewProps) => {
   const t = await getT();
   // Se pide el grupo entero, sin recortar: filtrar y paginar es tarea del
@@ -117,7 +127,7 @@ export const DocumentsView = async ({
           {/* `Suspense` es requisito de Next: `DocumentsBrowser` lee la URL con
               `useSearchParams` y sin frontera el prerenderizado falla. */}
           <Suspense fallback={<div className="mt-8 h-64" />}>
-            <DocumentsBrowser
+            <Browser
               documents={result.items}
               categories={categories}
               categoriesLabel={t("documents.types")}
