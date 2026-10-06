@@ -6,9 +6,11 @@
  *
  * Distinto de `sportIcons`, que son los SVG de una tinta de la lista de manuales.
  *
- * La clave es el slug del deporte. El pack trae un dibujo por deporte, no por
- * modalidad: los cinco ciclismos, los cuatro natación y los tres patinaje
- * comparten el suyo, igual que en `sportIcons`.
+ * La clave es el slug del deporte. El pack trae un dibujo por deporte y algunas
+ * modalidades; donde no hay uno propio se comparte el de la familia: los cinco
+ * ciclismos, natación de carreras y aguas abiertas, polo acuático y
+ * patinaje de velocidad. Canotaje slalom, clavados, natación artística,
+ * patinaje artístico y skateboarding sí tienen el suyo.
  *
  * `futbol-sala` toma el de fútbol de salón porque el pack no distingue las dos
  * modalidades; si diseño entrega uno propio se cambia la línea.
@@ -24,7 +26,7 @@ const FILE_BY_SPORT: Record<string, string> = {
   beisbol: "beisbol",
   bowling: "bowling",
   boxeo: "boxeo",
-  "canotaje-slalom-y-kayak-cross": "canotaje",
+  "canotaje-slalom-y-kayak-cross": "canotaje-slalom-y-kayak-cross",
   "canotaje-velocidad": "canotaje",
   "ciclismo-BMX": "ciclismo",
   "ciclismo-BMX-freestyle": "ciclismo",
@@ -44,11 +46,11 @@ const FILE_BY_SPORT: Record<string, string> = {
   "karate-do": "karate",
   "levantamiento-pesas": "levantamiento-de-pesas",
   "natacion-aguas-abiertas": "natacion",
-  "natacion-artistica": "natacion",
+  "natacion-artistica": "natacion-artistica",
   "natacion-carreras": "natacion",
-  "natacion-clavados": "natacion",
-  "patinaje-artistico": "patinaje",
-  "patinaje-skateboarding": "patinaje",
+  "natacion-clavados": "natacion-clavados",
+  "patinaje-artistico": "patinaje-artistico",
+  "patinaje-skateboarding": "skateboarding",
   "patinaje-velocidad": "patinaje",
   "polo-acuatico": "natacion",
   porrismo: "porrismo-exhibicion",

@@ -332,6 +332,10 @@ const dictionaries = {
     "sports.tab.team": "Conjunto",
     "sports.search": "Buscar deporte",
     "sports.count": "{shown} de {total} deportes",
+    "sports.manual": "Ver manual",
+    "sports.manualOf": "Ver el manual de {sport}",
+    "sports.viewPdf": "Ver PDF",
+    "sports.manualKind": "Instructivo de competencia",
   },
   en: {
     "nav.home": "Home",
@@ -620,6 +624,10 @@ const dictionaries = {
     "sports.tab.team": "Team",
     "sports.search": "Search sport",
     "sports.count": "{shown} of {total} sports",
+    "sports.manual": "View manual",
+    "sports.manualOf": "View the {sport} manual",
+    "sports.viewPdf": "View PDF",
+    "sports.manualKind": "Competition guidelines",
   },
 } as const;
 

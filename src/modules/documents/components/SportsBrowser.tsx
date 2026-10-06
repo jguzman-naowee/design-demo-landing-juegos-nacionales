@@ -1,19 +1,31 @@
 "use client";
 
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+import { useRef } from "react";
 import { SearchBox } from "@/components/UX-UI/SearchBox";
 import { SegmentedControl } from "@/components/UX-UI/SegmentedControl";
 import { Tabs } from "@/components/UX-UI/Tabs";
-import { Card } from "@/components/UX-UI/Card";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { useGridEnterAnimation } from "@/shared/hooks/useGridEnterAnimation";
 import { useUrlFilters } from "@/shared/hooks/useUrlFilters";
 import { useT } from "@/i18n/LocaleProvider";
-import { DocumentsBrowser, type DocumentsBrowserProps } from "./DocumentsBrowser";
-import { sportPictogram } from "../sportPictograms";
+import {
+  DocumentsBrowser,
+  type DocumentsBrowserProps,
+} from "./DocumentsBrowser";
+import { SportCard } from "./SportCard";
 
 const VIEWS = ["deportes", "manuales"] as const;
 type View = (typeof VIEWS)[number];
+
+/**
+ * Interruptor de la vista de manuales. Apagado (decisión de diseño,
+ * 2026-10-06): `/deportes` y `/reglamento` muestran solo los pictogramas, con el
+ * filtro Todos · Individuales · Conjunto y el buscador, y no hay selector de
+ * vista. El código de manuales se conserva tal cual: encenderlo es poner `true`.
+ * Mientras esté apagado `?vista=manuales` se ignora.
+ */
+const MANUALS_ENABLED = false;
 
 /**
  * Vista con la que abre cada entrada. `/deportes` abre en los pictogramas;
@@ -56,16 +68,16 @@ export const SportsBrowser = (props: DocumentsBrowserProps) => {
 
   const defaultView = DEFAULT_VIEW[href] ?? "deportes";
   const rawView = params.get("vista") as View | null;
-  const view = rawView && VIEWS.includes(rawView) ? rawView : defaultView;
+  const view: View = !MANUALS_ENABLED
+    ? "deportes"
+    : rawView && VIEWS.includes(rawView)
+      ? rawView
+      : defaultView;
   const category = params.get("tipo") ?? "";
   const search = params.get("q")?.trim() ?? "";
 
   /** Enlace conservando clasificación y búsqueda, salvo lo que se sobrescriba. */
-  const linkTo = (changes: {
-    vista?: View;
-    tipo?: string;
-    q?: string;
-  }) => {
+  const linkTo = (changes: { vista?: View; tipo?: string; q?: string }) => {
     const next = new URLSearchParams();
     const nextView = changes.vista ?? view;
     const nextCategory = "tipo" in changes ? changes.tipo : category;
@@ -82,14 +94,23 @@ export const SportsBrowser = (props: DocumentsBrowserProps) => {
   const sports = documents.filter(
     (document) =>
       (!category || document.category?.slug === category) &&
-      (!search || normalize(document.sportName ?? document.title).includes(normalize(search))),
+      (!search ||
+        normalize(document.sportName ?? document.title).includes(
+          normalize(search),
+        )),
   );
+
+  // Al cambiar de clasificación o de búsqueda, los deportes entran todos con la
+  // misma animación en vez de saltar.
+  const grid = useRef<HTMLUListElement>(null);
+  useGridEnterAnimation(grid, sports.map((sport) => sport.id).join(","));
 
   /** Nivel 2. Es el mismo en las dos vistas: se pinta una vez, aquí. */
   const classification = categories && categories.length > 0 && (
     <Tabs
       label={categoriesLabel}
-      className="mt-6"
+      // Con el selector de vista encima hace falta menos aire que sin él.
+      className={MANUALS_ENABLED ? "mt-6" : "mt-8"}
       items={[
         { label: allLabel, href: linkTo({ tipo: "" }), active: !category },
         ...categories.map((item) => ({
@@ -103,22 +124,24 @@ export const SportsBrowser = (props: DocumentsBrowserProps) => {
 
   return (
     <>
-      <SegmentedControl
-        label={t("sports.view")}
-        className="mt-8 w-fit"
-        items={[
-          {
-            label: t("sports.view.sports"),
-            href: linkTo({ vista: "deportes" }),
-            active: view === "deportes",
-          },
-          {
-            label: t("sports.view.manuals"),
-            href: linkTo({ vista: "manuales" }),
-            active: view === "manuales",
-          },
-        ]}
-      />
+      {MANUALS_ENABLED && (
+        <SegmentedControl
+          label={t("sports.view")}
+          className="mt-8 w-fit"
+          items={[
+            {
+              label: t("sports.view.sports"),
+              href: linkTo({ vista: "deportes" }),
+              active: view === "deportes",
+            },
+            {
+              label: t("sports.view.manuals"),
+              href: linkTo({ vista: "manuales" }),
+              active: view === "manuales",
+            },
+          ]}
+        />
+      )}
 
       {view === "deportes" ? (
         <>
@@ -150,32 +173,15 @@ export const SportsBrowser = (props: DocumentsBrowserProps) => {
               }
             />
           ) : (
-            <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {sports.map((document) => {
-                const name = document.sportName ?? document.title;
-                const picture = sportPictogram(document.sportSlug);
-                return (
-                  <li key={document.id}>
-                    <Card className="flex h-full flex-col items-center gap-3 p-4 text-center">
-                      {/* Decorativo: el nombre de debajo ya dice el deporte. */}
-                      {picture && (
-                        <Image
-                          src={picture}
-                          alt=""
-                          width={112}
-                          height={112}
-                          // Zoom in al pasar el cursor. `motion-safe`: con «reducir movimiento»
-                          // activado la imagen se queda quieta.
-                          className="size-28 object-contain motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:hover:scale-110"
-                        />
-                      )}
-                      <span className="mt-auto text-sm leading-[18px] font-bold text-neutral-900">
-                        {name}
-                      </span>
-                    </Card>
-                  </li>
-                );
-              })}
+            <ul
+              ref={grid}
+              className="relative mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
+            >
+              {sports.map((document) => (
+                <li key={document.id} data-grid-item>
+                  <SportCard document={document} />
+                </li>
+              ))}
             </ul>
           )}
         </>
