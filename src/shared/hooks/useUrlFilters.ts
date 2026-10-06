@@ -35,6 +35,19 @@ export const useUrlFilters = () => {
     }
 
     const query = params.toString();
+
+    // RAMA DE COPIA CONGELADA. En la build estática de Pages, quitar el último
+    // filtro —pasar de `?q=futbol` a la ruta sin parámetros— con `router.replace`
+    // no hace nada si se entró directo con el filtro puesto: la URL no cambia y la
+    // lista sigue filtrada. `history.replaceState` sí cambia la URL, y Next
+    // sincroniza `useSearchParams` con ella. Solo con el prefijo de publicación,
+    // que únicamente existe en esa build: con servidor hay que pasar por el router
+    // para que la página se vuelva a renderizar.
+    if (!query && process.env.NEXT_PUBLIC_BASE_PATH) {
+      window.history.replaceState(null, "", window.location.pathname);
+      return;
+    }
+
     router.replace(query ? `${pathname}?${query}` : pathname, {
       scroll: false,
     });

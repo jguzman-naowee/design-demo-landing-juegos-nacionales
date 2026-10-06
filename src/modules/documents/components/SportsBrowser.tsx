@@ -37,6 +37,17 @@ const DEFAULT_VIEW: Record<string, View> = {
   "/reglamento": "manuales",
 };
 
+/**
+ * Valor de `?tipo=` de la pestaña «Todos».
+ *
+ * Existe por la copia estática: entrando directo a una URL con filtro
+ * (`?tipo=conjunto`), el enrutador de Next no resuelve el paso a la misma ruta SIN
+ * parámetros —el clic en «Todos» no hacía nada y la URL no cambiaba—, mientras que
+ * de un valor de `?tipo=` a otro sí. Con parámetro propio, «Todos» es un cambio
+ * más entre valores. Equivale a no filtrar.
+ */
+const ALL_KINDS = "todos";
+
 /** Sin tildes y en minúsculas; mismo criterio que `DocumentsBrowser`. */
 const normalize = (text: string) =>
   text
@@ -73,7 +84,8 @@ export const SportsBrowser = (props: DocumentsBrowserProps) => {
     : rawView && VIEWS.includes(rawView)
       ? rawView
       : defaultView;
-  const category = params.get("tipo") ?? "";
+  const rawCategory = params.get("tipo") ?? "";
+  const category = rawCategory === ALL_KINDS ? "" : rawCategory;
   const search = params.get("q")?.trim() ?? "";
 
   /** Enlace conservando clasificación y búsqueda, salvo lo que se sobrescriba. */
@@ -112,7 +124,11 @@ export const SportsBrowser = (props: DocumentsBrowserProps) => {
       // Con el selector de vista encima hace falta menos aire que sin él.
       className={MANUALS_ENABLED ? "mt-6" : "mt-8"}
       items={[
-        { label: allLabel, href: linkTo({ tipo: "" }), active: !category },
+        {
+          label: allLabel,
+          href: linkTo({ tipo: ALL_KINDS }),
+          active: !category,
+        },
         ...categories.map((item) => ({
           label: item.label,
           href: linkTo({ tipo: item.slug }),
