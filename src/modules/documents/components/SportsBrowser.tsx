@@ -126,12 +126,12 @@ export const SportsBrowser = (props: DocumentsBrowserProps) => {
       items={[
         {
           label: allLabel,
-          href: linkTo({ tipo: ALL_KINDS }),
+          href: linkTo({ tipo: ALL_KINDS, q: "" }),
           active: !category,
         },
         ...categories.map((item) => ({
           label: item.label,
-          href: linkTo({ tipo: item.slug }),
+          href: linkTo({ tipo: item.slug, q: "" }),
           active: item.slug === category,
         })),
       ]}

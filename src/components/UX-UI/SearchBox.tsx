@@ -1,7 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LocaleProvider";
 
@@ -49,11 +49,33 @@ export const SearchBox = ({
 }: SearchBoxProps) => {
   const t = useT();
   const [value, setValue] = useState(defaultValue);
+  /** Último valor que este campo mandó a la URL. */
+  const lastSent = useRef(defaultValue);
+
+  const search = (next: string) => {
+    lastSent.current = next;
+    onSearch(next);
+  };
+
+  useEffect(() => {
+    // Un `defaultValue` que no es el que mandó este campo es un cambio de la URL
+    // desde fuera —una pestaña que limpia la búsqueda, por ejemplo—: el texto del
+    // campo tiene que seguirlo, o enseña una búsqueda que ya no se aplica. Si es
+    // el que mandó él mismo, se ignora: llega con retraso y pisaría lo que el
+    // usuario ya siguió escribiendo.
+    if (defaultValue !== lastSent.current) {
+      lastSent.current = defaultValue;
+      setValue(defaultValue);
+    }
+  }, [defaultValue]);
 
   useEffect(() => {
     // Nada que reposar si el valor ya es el de la URL.
     if (value === defaultValue) return;
-    const timer = setTimeout(() => onSearch(value), DEBOUNCE_MS);
+    const timer = setTimeout(() => {
+      lastSent.current = value;
+      onSearch(value);
+    }, DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [value, defaultValue, onSearch]);
 
@@ -62,7 +84,7 @@ export const SearchBox = ({
       role="search"
       onSubmit={(event) => {
         event.preventDefault();
-        onSearch(value);
+        search(value);
       }}
       className={cn(
         "flex items-center rounded-full border border-border-field bg-surface py-1",
@@ -90,7 +112,7 @@ export const SearchBox = ({
           type="button"
           onClick={() => {
             setValue("");
-            onSearch("");
+            search("");
           }}
           aria-label={t("action.clearSearch")}
           className="flex size-5 shrink-0 items-center justify-center rounded-full text-neutral-600 hover:text-neutral-900"
