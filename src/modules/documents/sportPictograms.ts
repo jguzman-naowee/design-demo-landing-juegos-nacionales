@@ -20,7 +20,7 @@ const FILE_BY_SPORT: Record<string, string> = {
   atletismo: "atletismo",
   badminton: "badminton",
   "baloncesto-3x3": "baloncesto-3x3",
-  "baloncesto-5x5": "baloncesto",
+  "baloncesto-5x5": "baloncesto-5x5",
   balonmano: "balonmano",
   beisbol: "beisbol",
   bowling: "bowling",
