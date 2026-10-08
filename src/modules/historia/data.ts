@@ -229,17 +229,17 @@ export const MILESTONES: Milestone[] = [
  */
 export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
   "hito-1928": {
-    src: "/images/historia/1928.jpg",
+    src: "/images/historia/1928.png",
     alt: "Equipo de fútbol Tufua F.B.C. en los primeros Juegos Nacionales — Cali, 1928.",
     ready: true,
   },
   "hito-1932": {
-    src: "/images/historia/1932.jpg",
+    src: "/images/historia/1932.png",
     alt: "Abanderadas en el desfile inaugural de unos Juegos Nacionales.",
     ready: true,
   },
   "hito-1935": {
-    src: "/images/historia/1935-1941.jpg",
+    src: "/images/historia/1935-1941.png",
     alt: "Afiche «Santander Olímpico» de la época en que los Juegos pasaron a llamarse Juegos Atléticos Nacionales.",
     ready: true,
     fit: "contain",
@@ -247,7 +247,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     height: 323,
   },
   "hito-1968": {
-    src: "/images/historia/1968.jpg",
+    src: "/images/historia/1968.png",
     alt: "Logotipo de Coldeportes, entidad creada en 1968.",
     ready: true,
     fit: "contain",
@@ -260,12 +260,12 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     ready: true,
   },
   "hito-2000": {
-    src: "/images/historia/2000.jpg",
+    src: "/images/historia/2000.png",
     alt: "Deportista de atletismo en silla de ruedas compitiendo en los Juegos Paranacionales.",
     ready: true,
   },
   "hito-2004": {
-    src: "/images/historia/2004.jpg",
+    src: "/images/historia/2004.png",
     alt: "Afiche de los XVII Juegos Deportivos Nacionales — Soacha, Cundinamarca, 2004.",
     ready: true,
     fit: "contain",
@@ -273,7 +273,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     height: 501,
   },
   "hito-2012": {
-    src: "/images/historia/2012.jpg",
+    src: "/images/historia/2012.png",
     alt: "Estampilla conmemorativa de los XIX Juegos Nacionales y III Paranacionales, 2012.",
     ready: true,
     fit: "contain",
@@ -281,7 +281,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     height: 400,
   },
   "hito-2023": {
-    src: "/images/historia/2023.jpg",
+    src: "/images/historia/2023.png",
     alt: "Logotipo «Eje Cafetero 2023» de los XXII Juegos Nacionales y VI Paranacionales.",
     ready: true,
     fit: "contain",
@@ -289,7 +289,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     height: 1200,
   },
   "hito-2024": {
-    src: "/images/historia/2024.jpg",
+    src: "/images/historia/2024.png",
     alt: "Logotipo oficial de los XXIII Juegos Nacionales y VII Paranacionales — Córdoba–Sucre 2027.",
     ready: true,
     fit: "contain",
