@@ -6,11 +6,10 @@
  *
  * Distinto de `sportIcons`, que son los SVG de una tinta de la lista de manuales.
  *
- * La clave es el slug del deporte. El pack trae un dibujo por deporte y algunas
- * modalidades; donde no hay uno propio se comparte el de la familia: los cinco
- * ciclismos, natación de carreras y aguas abiertas, polo acuático y
- * patinaje de velocidad. Canotaje slalom, clavados, natación artística,
- * patinaje artístico y skateboarding sí tienen el suyo.
+ * La clave es el slug del deporte. Casi todas las modalidades tienen su dibujo
+ * propio; donde no, se comparte el de la familia: ciclismo de ruta usa el de
+ * ciclismo, canotaje velocidad el de canotaje, patinaje de velocidad el de
+ * patinaje, y voleibol de coliseo el de voleibol.
  *
  * `futbol-sala` toma el de fútbol de salón porque el pack no distingue las dos
  * modalidades; si diseño entrega uno propio se cambia la línea.
@@ -20,7 +19,7 @@ const FILE_BY_SPORT: Record<string, string> = {
   ajedrez: "ajedrez",
   atletismo: "atletismo",
   badminton: "badminton",
-  "baloncesto-3x3": "baloncesto",
+  "baloncesto-3x3": "baloncesto-3x3",
   "baloncesto-5x5": "baloncesto",
   balonmano: "balonmano",
   beisbol: "beisbol",
@@ -28,10 +27,10 @@ const FILE_BY_SPORT: Record<string, string> = {
   boxeo: "boxeo",
   "canotaje-slalom-y-kayak-cross": "canotaje-slalom-y-kayak-cross",
   "canotaje-velocidad": "canotaje",
-  "ciclismo-BMX": "ciclismo",
-  "ciclismo-BMX-freestyle": "ciclismo",
-  "ciclismo-MTB": "ciclismo",
-  "ciclismo-pista": "ciclismo",
+  "ciclismo-BMX": "ciclismo-bmx",
+  "ciclismo-BMX-freestyle": "ciclismo-bmx-freestyle",
+  "ciclismo-MTB": "ciclismo-mtb",
+  "ciclismo-pista": "ciclismo-pista",
   "ciclismo-ruta": "ciclismo",
   ecuestre: "ecuestre",
   esgrima: "esgrima",
@@ -45,14 +44,14 @@ const FILE_BY_SPORT: Record<string, string> = {
   judo: "judo",
   "karate-do": "karate",
   "levantamiento-pesas": "levantamiento-de-pesas",
-  "natacion-aguas-abiertas": "natacion",
+  "natacion-aguas-abiertas": "natacion-aguas-abiertas",
   "natacion-artistica": "natacion-artistica",
-  "natacion-carreras": "natacion",
+  "natacion-carreras": "natacion-carreras",
   "natacion-clavados": "natacion-clavados",
   "patinaje-artistico": "patinaje-artistico",
   "patinaje-skateboarding": "skateboarding",
   "patinaje-velocidad": "patinaje",
-  "polo-acuatico": "natacion",
+  "polo-acuatico": "polo-acuatico",
   porrismo: "porrismo-exhibicion",
   rugby: "rugby-siete",
   sofbol: "softbol",
@@ -67,7 +66,7 @@ const FILE_BY_SPORT: Record<string, string> = {
   triatlon: "triatlon",
   vela: "vela",
   "voleibol-coliseo": "voleibol",
-  "voleibol-playa": "voleibol",
+  "voleibol-playa": "voleibol-playa",
 };
 
 /** Ruta del pictograma de un deporte, o `undefined` si no hay. */
