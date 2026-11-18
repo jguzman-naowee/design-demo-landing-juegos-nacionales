@@ -17,7 +17,7 @@ interface SelectFieldProps {
   options: SelectOption[];
   onChange: (value: string) => void;
   /** Mismo criterio que `SearchBox`: `sm` compacto, `md` de 44px y en píldora. */
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "compact";
   className?: string;
 }
 
@@ -29,6 +29,11 @@ const SIZES = {
   md: {
     box: "h-11 rounded-full py-2 pr-11 pl-4 text-sm leading-5",
     chevron: "right-4 size-5",
+  },
+  /** 40px: paneles densos, como el lateral de filtros del calendario. */
+  compact: {
+    box: "h-10 rounded-full py-1.5 pr-10 pl-4 text-sm leading-5",
+    chevron: "right-3.5 size-4",
   },
 } as const;
 

@@ -1,3 +1,5 @@
+import type { LucideIcon } from "lucide-react";
+import { CalendarDays } from "lucide-react";
 import type { TranslationKey } from "@/i18n/dictionary";
 
 /**
@@ -19,7 +21,7 @@ export interface NavItem {
    * El propio `href` sigue siendo un destino válido: el submenú es un atajo a sus
    * secciones, no la única forma de llegar.
    */
-  children?: { labelKey: TranslationKey; href: string }[];
+  children?: { labelKey: TranslationKey; href: string; icon?: LucideIcon; featured?: boolean }[];
 }
 
 export const NAV_ITEMS: NavItem[] = [
@@ -31,14 +33,18 @@ export const NAV_ITEMS: NavItem[] = [
     // se repite un enlace al apartado como primera entrada.
     href: "/los-juegos",
     children: [
-      { labelKey: "nav.calendar", href: "/cronograma" },
       { labelKey: "nav.gamesHistory", href: "/historia" },
       { labelKey: "nav.healthManuals", href: "/manuales-salud" },
-      { labelKey: "nav.sportsManuals", href: "/deportes" },
+      // Los manuales de competencia viven en «Deportes»: repetirlos aquí encendía
+      // los dos apartados a la vez en `/deportes`.
       { labelKey: "nav.resolutionsBulletins", href: "/boletines" },
+      { labelKey: "nav.enrollmentSchedule", href: "/cronograma", icon: CalendarDays, featured: true },
     ],
   },
-  { labelKey: "nav.news", href: "/noticias" },
+  // Una sola vista: según el estado de cada prueba muestra programación o resultado.
+  { labelKey: "nav.scheduleResults", href: "/calendario-resultados" },
+  // Deportes con pictograma, manual y programación (`/calendario/[deporte]`).
+  { labelKey: "nav.sports", href: "/deportes" },
   { labelKey: "nav.athletes", href: "/deportistas" },
   {
     labelKey: "nav.support",

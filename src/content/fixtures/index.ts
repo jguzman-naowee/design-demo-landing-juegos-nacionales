@@ -319,6 +319,9 @@ export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
     publishedAt: "2026-08-11T12:00:00.000Z",
     group: { ...DOCUMENT_GROUPS.instructivos },
     category: { ...SPORT_KINDS[kind] },
+    // El nombre del archivo ya es el slug del deporte: evita otra lista paralela.
+    sportSlug: file,
+    sportName: sport,
     locale: DEFAULT_LOCALE,
   }),
 );
@@ -547,7 +550,7 @@ export const fixtureBanners: Banner[] = [
       url: "/images/hero-default.webp",
       alt: "Deportistas compitiendo en los Juegos Paranacionales",
     },
-    cta: { label: "Ver el calendario", href: "/calendario" },
+    cta: { label: "Ver el calendario", href: "/calendario-resultados" },
     placement: "home-hero",
     order: 0,
   },
@@ -559,7 +562,7 @@ export const fixtureNavigation: Navigation[] = [
     items: [
       { id: "nav-home", label: "Inicio", href: "/" },
       { id: "nav-news", label: "Noticias", href: "/noticias" },
-      { id: "nav-calendar", label: "Calendario", href: "/calendario" },
+      { id: "nav-calendar", label: "Calendario", href: "/calendario-resultados" },
       { id: "nav-results", label: "Resultados", href: "/resultados" },
     ],
   },

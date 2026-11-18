@@ -1,0 +1,42 @@
+import { ChevronDown } from "lucide-react";
+import type { ReactNode } from "react";
+import { SportPictogram } from "@/components/UX-UI/SportIcon/SportPictogram";
+
+interface SportGroupProps {
+  sportId: string;
+  sport: string;
+  /** «12 actividades · 3 finalizadas». */
+  count: string;
+  /** Chips de medallas y píldora «En juego», a la derecha. */
+  badges?: ReactNode;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}
+
+/**
+ * Acordeón de un deporte, como en Ciclo Olímpico. `<details>` nativo: sin JS y
+ * varios abiertos a la vez. El grupo `/sport` evita girar los chevrones anidados.
+ */
+export const SportGroup = ({ sportId, sport, count, badges, defaultOpen, children }: SportGroupProps) => (
+  <details
+    open={defaultOpen}
+    className="group/sport overflow-hidden rounded-container border border-border bg-surface-soft open:bg-surface"
+  >
+    <summary className="flex cursor-pointer list-none items-center gap-4 p-4 transition-colors hover:bg-chrome-hover sm:p-5 [&::-webkit-details-marker]:hidden">
+      <span className="flex size-14 shrink-0 items-center justify-center sm:size-16">
+        <SportPictogram sportId={sportId} name={sport} size={56} className="size-12 text-ink-soft sm:size-14" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-lg font-bold text-ink sm:text-xl">{sport}</span>
+        <span className="mt-0.5 block text-sm text-neutral-600">{count}</span>
+        {badges && <span className="mt-2 flex flex-wrap gap-1.5 sm:hidden">{badges}</span>}
+      </span>
+      {badges && <span className="hidden shrink-0 flex-wrap items-center justify-end gap-1.5 sm:flex">{badges}</span>}
+      <ChevronDown
+        aria-hidden
+        className="size-6 shrink-0 text-ink-muted transition-transform duration-200 group-open/sport:rotate-180"
+      />
+    </summary>
+    <div className="divide-y divide-border border-t border-border bg-surface">{children}</div>
+  </details>
+);

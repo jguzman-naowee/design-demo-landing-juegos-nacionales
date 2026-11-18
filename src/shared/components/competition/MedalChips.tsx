@@ -1,0 +1,22 @@
+import { getT } from "@/i18n/server";
+import type { MedalCount } from "@/modules/competition/selectors";
+import { Medal } from "./Medal";
+
+/** Medalla y cuenta; el nombre del metal va solo como etiqueta accesible. Sin medallas no pinta nada. */
+export const MedalChips = async ({ count }: { count: MedalCount }) => {
+  const t = await getT();
+  return (["gold", "silver", "bronze"] as const)
+    .filter((type) => count[type] > 0)
+    .map((type) => (
+      <span
+        key={type}
+        role="img"
+        aria-label={t(`competition.medal.${type}`, { count: count[type] })}
+        className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white py-0.5 pr-2.5 pl-1 text-xs font-extrabold text-ink tabular-nums"
+      >
+        {/* Solo icono y cuenta; el metal lo nombra el aria-label del chip. */}
+        <Medal type={type} size={18} label="" />
+        <span aria-hidden>{count[type]}</span>
+      </span>
+    ));
+};

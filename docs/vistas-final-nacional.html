@@ -55,10 +55,21 @@
   .num { width: 34px; height: 34px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; font-weight: 700; }
   .vista-head h3 { margin: 0; font-size: 22px; }
   .ruta-url { font: 13px ui-monospace, Menlo, monospace; color: var(--t600); background: var(--fondo); padding: 2px 8px; border-radius: 6px; }
-  .estado { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .estado { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
   .estado.nueva { background: #e4f4e5; color: var(--verde-osc); }
   .estado.existe { background: var(--azul-100); color: var(--azul); }
   .estado.rehace { background: #fdebd5; color: #9a5b00; }
+  .dueno { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid; }
+  .dueno.jorge { background: #e4f4e5; color: var(--verde-osc); border-color: #b9e0bb; }
+  .dueno.isa { background: #f1e8fb; color: #6b3fa0; border-color: #d9c6ef; }
+    .vista-head .dueno { margin-left: auto; }
+  .reparto { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .persona { background: var(--blanco); border: 1px solid var(--linea); border-radius: 14px; padding: 18px 20px; }
+  .persona h3 { margin: 0 0 4px; font-size: 20px; }
+  .persona .quien { font-size: 13px; color: var(--t600); margin: 0 0 12px; }
+  .persona h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--t600); }
+  .persona ul { margin: 0; padding-left: 20px; } .persona li { margin: 3px 0; }
+  .persona.jorge { border-top: 4px solid var(--verde); } .persona.isa { border-top: 4px solid #8a5cc4; }
   .vista-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .maqueta { background: var(--fondo); padding: 22px; border-right: 1px solid var(--linea); }
   .texto { padding: 22px; }
@@ -146,10 +157,11 @@
 <nav class="indice" aria-label="Índice de vistas">
   <div class="wrap">
     <a href="#recorrido">Recorrido</a>
-    <a href="#v1">1 Calendario</a>
+    <a href="#reparto">Quién hace qué</a>
+    <a href="#v1">1 Calendario y resultados</a>
     <a href="#v2">2 Deporte</a>
     <a href="#v3">3 Prueba</a>
-    <a href="#v4">4 Resultados</a>
+    <a href="#v4">4 (en la 1)</a>
     <a href="#v5">5 Medallero</a>
     <a href="#v6">6 Escenarios</a>
     <a href="#v7">7 Delegación</a>
@@ -168,7 +180,7 @@
     <div class="ruta">
       <h3>Puerta 1 · Qué se juega</h3>
       <ol>
-        <li><b>Calendario</b>: todos los deportes por día</li>
+        <li><b>Calendario y resultados</b>: todos los deportes, día por día</li>
         <li><b>Deporte</b>: sus pruebas y partidos</li>
         <li><b>Prueba</b>: resultado, podio y quiénes compitieron</li>
         <li><b>Deportista</b></li>
@@ -185,9 +197,49 @@
     <div class="ruta">
       <h3>Apoyo</h3>
       <ol>
-        <li><b>Resultados</b>: lo último que pasó, en una lista</li>
         <li><b>Escenarios</b>: dónde se juega cada cosa en Bogotá</li>
       </ol>
+    </div>
+  </div>
+</section>
+
+<section id="reparto">
+  <h2>Quién hace qué</h2>
+  <p class="sub">Las 8 vistas se reparten en dos mitades. Cada mitad lista las vistas y los datos que necesita; los datos ya están en el repo como ejemplo.</p>
+  <div class="reparto">
+    <div class="persona jorge">
+      <h3>Jorge · vistas 1 a 4</h3>
+      <p class="quien">«Qué se juega y cuándo»: la puerta de la programación.</p>
+      <ul>
+        <li><b>1 Calendario y resultados</b>: una sola vista, día por día, con filtros</li>
+        <li><b>2 Deporte</b>: pruebas y partidos, día por día</li>
+        <li><b>3 Prueba y resultado</b>: podio, tabla de marcas o marcador</li>
+        <li><b>4 Resultados</b>: ya no es una vista aparte, vive dentro de la 1</li>
+      </ul>
+      <h4>Datos que necesita</h4>
+      <ul>
+        <li>Deportes, pruebas con categoría y sexo</li>
+        <li>Programación con fecha, hora, escenario y ronda</li>
+        <li>Quién compite en cada prueba, antes y después de jugarse</li>
+        <li>Resultados, marcadores parciales y posiciones de grupos</li>
+      </ul>
+    </div>
+    <div class="persona isa">
+      <h3>Isa · vistas 5 a 8</h3>
+      <p class="quien">«Cómo va mi delegación»: la puerta de las personas y los lugares.</p>
+      <ul>
+        <li><b>5 Medallero</b>: ranking de delegaciones</li>
+        <li><b>6 Escenarios</b>: dónde se juega y cómo llegar</li>
+        <li><b>7 Delegación</b>: medallas, deportes y deportistas</li>
+        <li><b>8 Deportista</b>: la ficha y sus pruebas</li>
+      </ul>
+      <h4>Datos que necesita</h4>
+      <ul>
+        <li>Medallas por delegación y por deporte</li>
+        <li>Escenarios con foto, dirección y accesibilidad</li>
+        <li>Delegaciones con bandera y sus deportistas</li>
+        <li>Deportistas con sus inscripciones y medallas</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -198,42 +250,40 @@
 
   <!-- 1 -->
   <article class="vista" id="v1">
-    <div class="vista-head"><span class="num">1</span><h3>Calendario de competencia</h3><span class="ruta-url">/cronograma</span><span class="estado rehace">Se rehace</span></div>
+    <div class="vista-head"><span class="num">1</span><h3>Calendario y resultados</h3><span class="ruta-url">/calendario-resultados</span><span class="dueno jorge">Jorge</span><span class="estado rehace">Se rehace</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
-        <p class="mt">Calendario</p>
-        <div class="filtros"><span class="sel">Deporte ▾</span><span class="sel">Categoría ▾</span><span class="sel">Sexo ▾</span></div>
-        <table class="tabla">
-          <tr><th>Deporte</th><th class="c">D1</th><th class="c">D2</th><th class="c">D3</th><th class="c">D4</th><th class="c">D5</th><th class="c">D6</th></tr>
-          <tr><td>Atletismo</td><td class="c"><span class="punto">6</span></td><td class="c"><span class="punto">8</span></td><td class="c"></td><td class="c"><span class="punto">5</span></td><td class="c"><span class="punto">9</span></td><td class="c"></td></tr>
-          <tr><td>Baloncesto</td><td class="c"></td><td class="c"><span class="punto n">4</span></td><td class="c"><span class="punto n">4</span></td><td class="c"></td><td class="c"><span class="punto n">2</span></td><td class="c"><span class="punto n">2</span></td></tr>
-          <tr><td>Natación</td><td class="c"><span class="punto">10</span></td><td class="c"><span class="punto">10</span></td><td class="c"><span class="punto">6</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
-          <tr><td>Goalball</td><td class="c"></td><td class="c"></td><td class="c"><span class="punto n">3</span></td><td class="c"><span class="punto n">3</span></td><td class="c"><span class="punto n">2</span></td><td class="c"></td></tr>
-        </table>
+        <p class="mt">Calendario y resultados</p>
+        <div class="filtros"><span class="sel">Deporte ▾</span><span class="sel">Delegación ▾</span><span class="sel">Estado ▾</span></div>
+        <div class="tabs"><span>Vie 12</span><span>Sáb 13</span><span>Dom 14</span><span class="on">Lun 15 · Hoy</span><span>Mar 16</span><span>Mié 17</span></div>
+        <div class="fila"><div style="flex:1"><b>Natación</b><br><span>2 pruebas</span></div><span class="estado-p ep-vivo">En juego</span></div>
+        <div class="fila"><span class="hora">08:30</span><div style="flex:1"><b>800 m · Final</b><br><span>Oro: Valle del Cauca</span></div><span class="estado-p ep-fin">Finalizada</span></div>
+        <div class="fila"><span class="hora">10:40</span><div style="flex:1"><b>100 m · Semifinal</b><br><span>Estadio de Atletismo</span></div><span class="estado-p ep-prog">Programada</span></div>
       </div></div>
       <div class="texto">
         <h4>Para qué sirve</h4>
-        <p>Ver de un vistazo qué deportes se juegan cada día de la final.</p>
+        <p>Ver qué se juega cada día de la final y cómo terminó lo que ya se jugó, en un solo lugar.</p>
         <h4>Qué muestra</h4>
         <ul>
-          <li>Una grilla: un deporte por fila, un día por columna.</li>
-          <li>En cada celda, cuántas pruebas o partidos hay ese día.</li>
-          <li>Clic en un deporte lleva a su vista; clic en una celda, a ese día.</li>
+          <li>Una ficha por día de la final (con «Hoy» marcado y un punto si el día tiene pruebas). Abre en el día en curso.</li>
+          <li>Dentro del día, un acordeón por deporte; los que tienen algo en juego van primero.</li>
+          <li>Cada prueba trae hora, escenario, ronda y estado. <b>La vista no distingue entre calendario y resultado</b>: si la prueba ya se jugó, la fila se abre y muestra el resultado; si no, solo la programación.</li>
+          <li>Cada fila lleva a la vista de la prueba (vista 3).</li>
         </ul>
         <h4>Filtros</h4>
-        <p>Deporte, categoría y sexo.</p>
+        <p>Deporte, delegación y estado. El día se elige con las fichas.</p>
         <h4>Si todavía no hay datos</h4>
-        <p class="vacio">Se mantiene el título y la grilla de días, y dice «Fechas por confirmar». Sin celdas inventadas.</p>
-        <h4>Hoy</h4>
-        <p>Es una imagen con los cierres de inscripción: no sirve como programación.</p>
+        <p class="vacio">Se mantienen el título, los filtros y las fichas de día. Sin datos: «Aún no hay actividades programadas para esta jornada». Con filtros puestos: «No hay resultados para los filtros seleccionados».</p>
+        <h4>En el menú</h4>
+        <p>Es un solo acceso: «Calendario y resultados», entre «Los Juegos» y «Deportes». El cronograma que había antes (cierres de inscripción) pasó a «Los Juegos» como «Cronograma de inscripciones».</p>
       </div>
     </div>
   </article>
 
   <!-- 2 -->
   <article class="vista" id="v2">
-    <div class="vista-head"><span class="num">2</span><h3>Deporte</h3><span class="ruta-url">/calendario/[deporte]</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">2</span><h3>Deporte</h3><span class="ruta-url">/calendario/[deporte]</span><span class="dueno jorge">Jorge</span><span class="estado nueva">Nueva</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
@@ -262,7 +312,7 @@
 
   <!-- 3 -->
   <article class="vista" id="v3">
-    <div class="vista-head"><span class="num">3</span><h3>Prueba y resultado</h3><span class="ruta-url">/resultados/[prueba]</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">3</span><h3>Prueba y resultado</h3><span class="ruta-url">/resultados/[prueba]</span><span class="dueno jorge">Jorge</span><span class="estado nueva">Nueva</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
@@ -294,36 +344,24 @@
 
   <!-- 4 -->
   <article class="vista" id="v4">
-    <div class="vista-head"><span class="num">4</span><h3>Resultados</h3><span class="ruta-url">/resultados</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">4</span><h3>Resultados</h3><span class="ruta-url">/resultados → vista 1</span><span class="dueno jorge">Jorge</span><span class="estado rehace">Fusionada en la 1</span></div>
     <div class="vista-body">
-      <div class="maqueta"><div class="pagina">
-        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
-        <p class="mt">Resultados</p>
-        <div class="filtros"><span class="sel">Deporte ▾</span><span class="sel">Día ▾</span><span class="sel">Delegación ▾</span><span class="sel">Estado ▾</span></div>
-        <div class="fila"><div style="flex:1"><b>Salto largo · Femenino</b><br><span>Antioquia lidera · Atletismo</span></div><span class="estado-p ep-vivo">En juego</span></div>
-        <div class="fila"><div style="flex:1"><b>Baloncesto · Valle 78 – 71 Bogotá</b><br><span>Coliseo Cubierto · Día 2</span></div><span class="estado-p ep-fin">Finalizada</span></div>
-        <div class="fila"><div style="flex:1"><b>800 m Juvenil · Masculino</b><br><span>Oro: Valle del Cauca</span></div><span class="estado-p ep-fin">Finalizada</span></div>
-      </div></div>
       <div class="texto">
-        <h4>Para qué sirve</h4>
-        <p>Enterarse de lo último que pasó sin tener que buscar deporte por deporte.</p>
-        <h4>Qué muestra</h4>
+        <h4>Qué pasó con esta vista</h4>
+        <p>Ya no es una pantalla aparte. Lo «último que pasó» se ve en la vista 1: abre en el día en curso, lo que está en juego va primero y lo ya jugado muestra su resultado. El enlace <code>/resultados</code> redirige a la vista 1.</p>
+        <h4>Qué se conserva</h4>
         <ul>
-          <li>Una lista de tarjetas, de lo más reciente a lo más antiguo.</li>
-          <li>Lo que está en juego aparece primero y marcado.</li>
-          <li>Cada tarjeta lleva a la vista de la prueba.</li>
+          <li>Los filtros por deporte, delegación y estado.</li>
+          <li>El detalle de la prueba sigue en <code>/resultados/[prueba]</code> (vista 3).</li>
         </ul>
-        <h4>Filtros</h4>
-        <p>Deporte, día, delegación y estado. Paginada, como el directorio de deportistas.</p>
-        <h4>Si todavía no hay datos</h4>
-        <p class="vacio">«Aún no hay resultados». Con filtros puestos: «No hay resultados para los filtros seleccionados».</p>
+        <p>El número 4 se deja a propósito para no renumerar las vistas 5 a 8.</p>
       </div>
     </div>
   </article>
 
   <!-- 5 -->
   <article class="vista" id="v5">
-    <div class="vista-head"><span class="num">5</span><h3>Medallero</h3><span class="ruta-url">/medallero</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">5</span><h3>Medallero</h3><span class="ruta-url">/medallero</span><span class="dueno isa">Isa</span><span class="estado nueva">Nueva</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
@@ -356,7 +394,7 @@
 
   <!-- 6 -->
   <article class="vista" id="v6">
-    <div class="vista-head"><span class="num">6</span><h3>Escenarios</h3><span class="ruta-url">/escenarios</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">6</span><h3>Escenarios</h3><span class="ruta-url">/escenarios</span><span class="dueno isa">Isa</span><span class="estado nueva">Nueva</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
@@ -385,7 +423,7 @@
 
   <!-- 7 -->
   <article class="vista" id="v7">
-    <div class="vista-head"><span class="num">7</span><h3>Delegación</h3><span class="ruta-url">/delegaciones/[departamento]</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">7</span><h3>Delegación</h3><span class="ruta-url">/delegaciones/[departamento]</span><span class="dueno isa">Isa</span><span class="estado nueva">Nueva</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
@@ -412,7 +450,7 @@
 
   <!-- 8 -->
   <article class="vista" id="v8">
-    <div class="vista-head"><span class="num">8</span><h3>Deportista</h3><span class="ruta-url">/deportistas · /deportistas/[id]</span><span class="estado existe">Existe el listado · falta la ficha</span></div>
+    <div class="vista-head"><span class="num">8</span><h3>Deportista</h3><span class="ruta-url">/deportistas · /deportistas/[id]</span><span class="dueno isa">Isa</span><span class="estado existe">Existe el listado · falta la ficha</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
@@ -444,10 +482,10 @@
     <table class="matriz">
       <thead><tr><th>Vista</th><th>Deportes</th><th>Delegaciones</th><th>Deportistas</th><th>Pruebas</th><th>Escenarios</th><th>Programación</th><th>Resultados</th><th>Medallas</th></tr></thead>
       <tbody>
-        <tr><td>1 Calendario</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="no">–</td></tr>
+        <tr><td>1 Calendario y resultados</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td></tr>
         <tr><td>2 Deporte</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="no">–</td></tr>
         <tr><td>3 Prueba y resultado</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td></tr>
-        <tr><td>4 Resultados</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="si">●</td><td class="no">–</td></tr>
+        <tr><td>4 Resultados</td><td class="no" colspan="8">Vive dentro de la vista 1</td></tr>
         <tr><td>5 Medallero</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td></tr>
         <tr><td>6 Escenarios</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
         <tr><td>7 Delegación</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="si">●</td></tr>

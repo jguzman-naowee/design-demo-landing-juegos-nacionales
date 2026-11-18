@@ -2,9 +2,11 @@
 
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { isHrefActive, isNavItemActive } from "./navActive";
 import type { NavItem } from "./navigation";
 
 /**
@@ -25,6 +27,8 @@ import type { NavItem } from "./navigation";
  */
 export const NavDropdown = ({ item }: { item: NavItem }) => {
   const t = useT();
+  const pathname = usePathname();
+  const active = isNavItemActive(item, pathname);
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -72,7 +76,10 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
+        className={cn(
+          "inline-flex h-12 cursor-pointer items-center gap-2 rounded-control px-3 text-base xl:px-4 text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+          active ? "font-extrabold" : "font-semibold",
+        )}
       >
         {t(item.labelKey)}
         <ChevronDown
@@ -122,12 +129,8 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         <InvertedCorner side="left" visible={open} />
         <InvertedCorner side="right" visible={open} />
 
-        {/*
-          Sin sombra: el panel se separa de la página por su fondo, el mismo blanco
-          roto del header. Una sombra aquí pedía elegir entre verse —y entonces
-          dibujaba una costura en la unión con el header, porque se extiende también
-          hacia arriba— o no molestar y no separar nada.
-        */}
+        {/* Sombra solo hacia abajo (spread negativo): hacia arriba dibujaba costura con el header. */}
+
         <div
           id={menuId}
           inert={!open}
@@ -149,7 +152,7 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
               : `inset(0 0 100% 0 round 0 0 ${PANEL_RADIUS}px ${PANEL_RADIUS}px)`,
           }}
           className={cn(
-            "overflow-hidden bg-chrome-surface",
+            "overflow-hidden bg-chrome-surface shadow-[0_10px_20px_-6px_rgba(40,40,52,0.28)]",
             "rounded-b-container transition-[clip-path] duration-200 ease-out",
           )}
         >
@@ -160,12 +163,17 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
             )}
           >
             {item.children?.map((child) => (
-              <li key={child.href}>
+              <li key={child.href} className="border-b border-border-soft last:border-b-0">
                 <Link
                   href={child.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-lg px-4 py-2.5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
+                  aria-current={isHrefActive(pathname, child.href) ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-4 py-2.5 text-sm text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+                    isHrefActive(pathname, child.href) || child.featured ? "font-extrabold" : "font-semibold",
+                  )}
                 >
+                  {child.icon && <child.icon aria-hidden className="size-4 shrink-0" />}
                   {t(child.labelKey)}
                 </Link>
               </li>

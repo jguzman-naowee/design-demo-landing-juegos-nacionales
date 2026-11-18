@@ -29,6 +29,11 @@
   --spacing-header-main: 6.375rem; /* 102px */
   --spacing-header: 10.375rem; /* 166px = 64 + 102 */
 
+  /* Calendario y deportes: alto de la tira de días compacta que queda pegada
+     bajo el header, y ancho del lateral de filtros. En rem: escalan con el texto. */
+  --spacing-day-strip: 4.25rem; /* 68px: 36px de contenido + 16px de relleno por lado */
+  --spacing-filters: 18rem; /* 288px */
+
   /* ── Tipografía ──────────────────────────────────────────────────────── */
   /* Se usa la escala estándar de Tailwind (text-xs…text-7xl). Único token
      propio: micro-etiquetas por debajo de 12px, que la escala no cubre. */
@@ -98,6 +103,7 @@
   --color-accent-green: #14a919;
   --color-accent-green-strong: #039c28;
   --color-accent-red: #ed314a;
+  --color-accent-red-strong: #c8102e; /* texto blanco encima: 5.9:1 (el rojo base da 4.1) */
   --color-accent-yellow: #f5b800;
   /* Iconografía de archivos adjuntos. */
   --color-accent-orange: #f05705;
@@ -126,6 +132,7 @@
   --color-divider: #d8d8da;
   --color-surface: #ffffff;
   --color-surface-alt: #f7f7f8;
+  --color-surface-soft: #f7f8fb; /* fondo de días con datos y acordeones colapsados */
   --color-surface-dark: #0c0d10;
 
   /* ── Estados ─────────────────────────────────────────────────────────── */
@@ -140,6 +147,8 @@
   --color-medal-gold: #e8b923;
   --color-medal-silver: #c8ccd2;
   --color-medal-bronze: #b06a32;
+  /* Bronce para fondo con texto blanco: el base da 4.2:1 y no llega a AA. */
+  --color-medal-bronze-strong: #8a4f22; /* 6.6:1 con blanco */
 
   /* ── Accesibilidad ───────────────────────────────────────────────────── */
   /* Fondo de la barra de accesibilidad. Es su propio azul, más claro que
@@ -213,6 +222,12 @@
     overscroll-behavior-y: none;
   }
 
+  /* Con la tira de días pegada, el foco y las anclas tampoco deben quedar
+     debajo de ella (WCAG 2.4.11). */
+  html:has([data-day-strip]) {
+    scroll-padding-top: calc(var(--spacing-header) + var(--spacing-day-strip) + 1rem);
+  }
+
   body {
     background-color: var(--color-surface);
     color: var(--color-ink);
@@ -258,6 +273,7 @@
     --color-ink-soft: #16181d;
 
     --color-surface-alt: #ffffff;
+    --color-surface-soft: #ffffff;
     --color-surface-muted: #ffffff;
 
     --color-border: #16181d;
@@ -371,6 +387,14 @@
 }
 
 @layer utilities {
+  /* Fila con scroll horizontal sin barra visible (pestañas de día en móvil). */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   /* Entrada suave (aparecer subiendo). La usan las líneas de tiempo de la página
      de historia: la tarjeta de detalle al cambiar de año y las tarjetas de la
      espina al revelarse. El bloque `prefers-reduced-motion` de arriba ya anula su
@@ -390,6 +414,23 @@
     }
   }
 
+  /* Nombre del podio: el color recorre tinta → azul → verde. La regla global de
+     `prefers-reduced-motion` la deja quieta. */
+  .animate-name-hue {
+    background-image: linear-gradient(90deg, var(--color-ink) 0%, var(--color-brand-primary) 50%, var(--color-green-500) 100%);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: name-hue 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes name-hue {
+    to {
+      background-position: 100% 0;
+    }
+  }
+
   /* Visible solo para lectores de pantalla. */
   .sr-only-focusable:not(:focus):not(:focus-within) {
     position: absolute;
@@ -402,4 +443,22 @@
     white-space: nowrap;
     border-width: 0;
   }
+}
+
+/* Lateral de filtros pegado bajo header + tira. `@utility` y no clase suelta:
+   admite `lg:`, y Tailwind descarta en silencio las utilidades con calc() anidado. */
+@utility sticky-below-strip {
+  position: sticky;
+  top: calc(var(--spacing-header) + var(--spacing-day-strip) + 1rem);
+  max-height: calc(100dvh - var(--spacing-header) - var(--spacing-day-strip) - 2rem);
+}
+
+/* Sombra que avisa de que hay más contenido al hacer scroll. Solo CSS: los
+   fondos `local` tapan la sombra cuando se llega al borde. */
+@utility scroll-shadow-y {
+  background:
+    linear-gradient(var(--color-surface) 30%, transparent) top / 100% 2rem no-repeat local,
+    linear-gradient(transparent, var(--color-surface) 70%) bottom / 100% 2rem no-repeat local,
+    linear-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent), transparent) top / 100% 0.75rem no-repeat scroll,
+    linear-gradient(transparent, color-mix(in srgb, var(--color-ink) 12%, transparent)) bottom / 100% 0.75rem no-repeat scroll;
 }
