@@ -1,58 +1,96 @@
-import { FOOTER_COLUMNS } from "@/components/layout/footerNavigation";
-import { MAIN_ACTION, NAV_ITEMS } from "@/components/layout/navigation";
-import { ACCESSES } from "@/config/access";
 import type { TranslationKey } from "@/i18n/dictionary";
 
 /**
- * Secciones que el sitio enlaza pero todavía no tiene construidas.
- *
- * El 404 es la respuesta correcta para una dirección escrita a mano, pero pulsar un
- * enlace del propio sitio y aterrizar en "página no encontrada" dice que algo está
- * roto, cuando lo que pasa es que esa sección aún no está publicada. Estas rutas se
- * atienden con un aviso de "Próximamente"; cualquier otra sigue dando 404.
- *
- * La lista no se escribe a mano: se deriva de la navegación. Así no hay dos
- * inventarios que mantener sincronizados, y un enlace nuevo hacia una sección sin
- * construir queda cubierto sin tocar nada.
+ * Registro único de rutas: menú, pie, accesos y migas leen el `href` de aquí.
+ * `npm run check:routes` lo contrasta con `src/app` y con el diccionario.
+ * Este módulo solo importa tipos: lo carga el script de Node sin compilar.
  */
 
-/** Rutas con página propia en `app/`. Al añadir una, añadirla aquí. */
-const LIVE_ROUTES = new Set([
-  "/",
-  "/boletines",
-  "/cronograma",
-  "/deportes",
-  "/deportistas",
-  "/galeria",
-  "/historia",
-  "/manuales-salud",
-  "/noticias",
-  "/reglamento",
-  "/soporte",
-  // `/bloqueo` queda fuera a propósito: es una pantalla de sistema, no navegación.
-]);
+export interface RouteDef {
+  href: string;
+  /** Rótulo del enlace (clave del diccionario, no el texto). */
+  labelKey: TranslationKey;
+  /** Subtítulo corto bajo el rótulo en el menú. */
+  hintKey?: TranslationKey;
+  /** Enlazada pero sin página: la sirve `[...slug]` con «Próximamente». */
+  pending?: true;
+}
+
+export const ROUTES = {
+  home: { href: "/", labelKey: "breadcrumb.home" },
+
+  // Los Juegos
+  history: { href: "/historia", labelKey: "nav.gamesHistory" },
+  venues: { href: "/sedes", labelKey: "nav.venues" },
+  delegations: { href: "/delegaciones", labelKey: "nav.delegations" },
+  mascot: { href: "/mascota", labelKey: "nav.mascot" },
+  documentation: { href: "/boletines", labelKey: "nav.documentation" },
+  enrollmentSchedule: { href: "/cronograma", labelKey: "nav.enrollmentSchedule" },
+
+  // Competencia
+  scheduleResults: {
+    href: "/calendario-resultados",
+    labelKey: "nav.scheduleResults",
+    hintKey: "nav.scheduleResults.hint",
+  },
+  medals: { href: "/medallero", labelKey: "nav.medals", hintKey: "nav.medals.hint" },
+  sports: { href: "/deportes", labelKey: "nav.sportsAndManuals", hintKey: "nav.sportsAndManuals.hint" },
+  athletes: { href: "/deportistas", labelKey: "nav.athletes", hintKey: "nav.athletes.hint" },
+
+  news: { href: "/noticias", labelKey: "nav.news" },
+
+  // Soporte técnico
+  directory: { href: "/soporte?seccion=directorio", labelKey: "nav.directory" },
+  support: { href: "/soporte", labelKey: "nav.support" },
+
+  // Con página pero fuera del menú.
+  gallery: { href: "/galeria", labelKey: "page.gallery" },
+  sportsManuals: { href: "/reglamento", labelKey: "page.sportsManuals" },
+
+  // Pendientes: enlazadas desde el pie o desde el texto de `/soporte`.
+  tutorials: { href: "/tutoriales", labelKey: "page.tutorials", pending: true },
+  committee: { href: "/comite", labelKey: "footer.committee.general", pending: true },
+  committeeHistory: { href: "/comite/historia", labelKey: "footer.committee.history", pending: true },
+  committeePresident: { href: "/comite/presidente", labelKey: "footer.committee.president", pending: true },
+  committeeFederations: { href: "/comite/federaciones", labelKey: "footer.committee.federations", pending: true },
+  committeeCycle: { href: "/comite/ciclo-olimpico", labelKey: "footer.committee.cycle", pending: true },
+  olympismEducation: { href: "/olimpismo/educacion", labelKey: "footer.olympism.education", pending: true },
+  olympismAcademy: { href: "/olimpismo/academia", labelKey: "footer.olympism.academy", pending: true },
+  olympismCoubertin: {
+    href: "/olimpismo/pierre-de-coubertin",
+    labelKey: "footer.olympism.coubertin",
+    pending: true,
+  },
+  programmesAthletes: { href: "/programas/atletas", labelKey: "footer.programmes.athletes", pending: true },
+  programmesEquity: { href: "/programas/equidad", labelKey: "footer.programmes.equity", pending: true },
+  programmesSustainability: {
+    href: "/programas/sostenibilidad",
+    labelKey: "footer.programmes.sustainability",
+    pending: true,
+  },
+  programmesValues: { href: "/programas/valores", labelKey: "footer.programmes.values", pending: true },
+} as const satisfies Record<string, RouteDef>;
+
+export type RouteId = keyof typeof ROUTES;
+
+const route = (id: RouteId): RouteDef => ROUTES[id];
+
+export const routeHref = (id: RouteId) => route(id).href;
+
+/** Miga de pan de una ruta; `labelKey` cuando la página se nombra distinto que el menú. */
+export const crumb = (
+  t: (key: TranslationKey) => string,
+  id: RouteId,
+  labelKey: TranslationKey = route(id).labelKey,
+) => ({ label: t(labelKey), href: route(id).href });
 
 /** Quita query y fragmento, y normaliza la barra final: `/x/?a=1` → `/x`. */
-const toPath = (href: string) =>
+export const toPath = (href: string) =>
   href.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
 
 /**
- * Secciones pendientes que no salen de la navegación, porque el enlace vive dentro
- * del texto de una página.
- *
- * La clave es la ruta; el valor, el nombre con el que titular el aviso.
- */
-const EXTRA_PENDING_SECTIONS: [string, TranslationKey][] = [
-  // Enlazado desde el texto de `/soporte`.
-  ["/tutoriales", "page.tutorials"],
-];
-
-/**
  * Carpetas de archivos que el sitio enlaza y todavía no tienen nada dentro.
- *
- * `public/documentos/` no existe: los PDF de boletines y reglamentos no se han
- * subido, así que cada enlace abría una pestaña nueva con un error. Se quita esta
- * entrada el día que los archivos estén.
+ * `public/documentos/` no existe aún: se quita la entrada cuando lleguen los PDF.
  */
 const UNPUBLISHED_ASSET_PATHS = ["/documentos/"];
 
@@ -60,42 +98,11 @@ const UNPUBLISHED_ASSET_PATHS = ["/documentos/"];
 export const isUnpublishedAsset = (url: string) =>
   UNPUBLISHED_ASSET_PATHS.some((path) => url.startsWith(path));
 
-/**
- * Todos los destinos internos de la navegación, con la CLAVE de su rótulo.
- *
- * Se guarda la clave y no el texto porque el aviso de "Próximamente" se titula con el
- * nombre del enlace, y ese nombre tiene que salir en el idioma de quien lo lee.
- */
-const NAVIGATION_TARGETS: { href: string; labelKey: TranslationKey }[] = [
-  ...ACCESSES.map(({ href, labelKey }) => ({ href, labelKey })),
-  ...NAV_ITEMS.flatMap((item) => [
-    { href: item.href, labelKey: item.labelKey },
-    ...(item.children ?? []),
-  ]),
-  { href: MAIN_ACTION.href, labelKey: MAIN_ACTION.labelKey },
-  ...FOOTER_COLUMNS.flatMap((column) => column.links),
-];
-
-/**
- * Ruta pendiente → nombre de la sección, para poder titular el aviso con el mismo
- * nombre del enlace que se ha pulsado.
- *
- * Una ruta anidada cuyo tramo padre ya existe no se considera pendiente: la sirve
- * la página de ese tramo.
- */
-const PENDING_SECTIONS = new Map<string, TranslationKey>([
-  ...NAVIGATION_TARGETS.filter(({ href }) => {
-    if (!href.startsWith("/")) return false;
-
-    const path = toPath(href);
-    if (LIVE_ROUTES.has(path)) return false;
-
-    return ![...LIVE_ROUTES].some(
-      (route) => route !== "/" && path.startsWith(`${route}/`),
-    );
-  }).map(({ href, labelKey }) => [toPath(href), labelKey] as [string, TranslationKey]),
-  ...EXTRA_PENDING_SECTIONS,
-]);
+const PENDING_SECTIONS = new Map<string, TranslationKey>(
+  Object.values(ROUTES as Record<string, RouteDef>)
+    .filter((def) => def.pending)
+    .map((def) => [toPath(def.href), def.labelKey]),
+);
 
 /** Clave del nombre de la sección pendiente, o `undefined` si no lo está. */
 export const pendingSection = (path: string) => PENDING_SECTIONS.get(toPath(path));

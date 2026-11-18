@@ -2,10 +2,12 @@
 
 import { ChevronDown, Menu, X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/UX-UI/Button";
 import { cn } from "@/lib/utils";
 import { lockBodyScroll } from "@/lib/scrollLock";
+import { isEntryActive, isNavItemActive } from "./navActive";
 import { MAIN_ACTION, NAV_ITEMS, type NavItem } from "./navigation";
 import { useT } from "@/i18n/LocaleProvider";
 
@@ -66,6 +68,7 @@ export const MobileNav = ({
   onFolded,
 }: MobileNavProps) => {
   const t = useT();
+  const pathname = usePathname();
   const panelId = useId();
   const [section, setSection] = useState<string | null>(null);
   // Envuelve al botón y al panel: lo que quede fuera de este nodo es "fuera".
@@ -192,27 +195,31 @@ export const MobileNav = ({
         >
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
-              <li key={item.href}>
+              <li key={item.id}>
                 {item.children ? (
                   <MobileNavSection
                     item={item}
-                    open={section === item.href}
+                    open={section === item.id}
                     onToggle={() =>
                       setSection((current) =>
-                        current === item.href ? null : item.href,
+                        current === item.id ? null : item.id,
                       )
                     }
                     onNavigate={close}
                   />
-                ) : (
+                ) : item.entry ? (
                   <Link
-                    href={item.href}
+                    href={item.entry.href}
                     onClick={close}
-                    className="flex h-12 items-center rounded-control px-4 text-base font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
+                    aria-current={isNavItemActive(item, pathname) ? "page" : undefined}
+                    className={cn(
+                      "flex h-12 items-center rounded-control px-4 text-base text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+                      isNavItemActive(item, pathname) ? "font-extrabold" : "font-semibold",
+                    )}
                   >
                     {t(item.labelKey)}
                   </Link>
-                )}
+                ) : null}
               </li>
             ))}
           </ul>
@@ -243,9 +250,8 @@ interface MobileNavSectionProps {
 /**
  * Apartado con hijos, desplegable en el sitio.
  *
- * Igual que en escritorio, el disparador es un `<button>` y el enlace al apartado
- * va como primera entrada de la lista: un elemento que abre algo y además navega
- * deja sin saber qué va a pasar al pulsarlo.
+ * Igual que en escritorio, el disparador es un `<button>` que no navega: un
+ * elemento que abre algo y además navega deja sin saber qué va a pasar al pulsarlo.
  */
 const MobileNavSection = ({
   item,
@@ -255,6 +261,7 @@ const MobileNavSection = ({
 }: MobileNavSectionProps) => {
   const listId = useId();
   const t = useT();
+  const pathname = usePathname();
 
   return (
     <>
@@ -265,7 +272,8 @@ const MobileNavSection = ({
         onClick={onToggle}
         className={cn(
           "flex h-12 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-4",
-          "text-base font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+          "text-base text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+          isNavItemActive(item, pathname) ? "font-extrabold" : "font-semibold",
           open && "bg-chrome-hover",
         )}
       >
@@ -298,17 +306,27 @@ const MobileNavSection = ({
             style={{ clipPath: revealFrom(open) }}
             className="flex flex-col gap-1 py-1 pl-4 transition-[clip-path] duration-300 ease-out"
           >
-            {item.children?.map((child) => (
-              <li key={child.href}>
-                <Link
-                  href={child.href}
-                  onClick={onNavigate}
-                  className="flex h-11 items-center rounded-lg px-4 text-sm font-semibold text-neutral-600 transition-colors duration-150 hover:bg-chrome-hover hover:text-neutral-900"
-                >
-                  {t(child.labelKey)}
-                </Link>
-              </li>
-            ))}
+            {item.children?.map((child) => {
+              const current = isEntryActive(pathname, child);
+              return (
+                <li key={child.href}>
+                  <Link
+                    href={child.href}
+                    onClick={onNavigate}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 flex-col justify-center rounded-lg px-4 py-2 text-sm transition-colors duration-150 hover:bg-chrome-hover hover:text-neutral-900",
+                      current ? "font-extrabold text-neutral-900" : "font-semibold text-neutral-600",
+                    )}
+                  >
+                    {t(child.labelKey)}
+                    {child.hintKey && (
+                      <span className="mt-0.5 text-xs font-normal text-neutral-600">{t(child.hintKey)}</span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

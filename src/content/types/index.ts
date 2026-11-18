@@ -62,6 +62,10 @@ export interface DocumentFile {
   category?: Taxonomy;
   /** Tamaño en bytes, si el CMS lo expone. Se muestra junto al enlace. */
   sizeInBytes?: number;
+  /** Slug del deporte en los instructivos (uno por deporte); da pictograma y enlaces. */
+  sportSlug?: string;
+  /** Nombre visible del deporte, con tildes. */
+  sportName?: string;
   locale: Locale;
 }
 

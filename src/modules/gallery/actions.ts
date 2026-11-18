@@ -1,28 +1,21 @@
-"use server";
-
-import { content } from "@/content/services";
 import type { Photo } from "@/content/types";
-import { PHOTOS_PER_PAGE } from "./constants";
 
 /**
  * Trae una página más de fotos.
  *
- * Es una Server Action y no una ruta de API porque no hay nada que exponer: solo
- * la galería la usa, y así la capa de contenido —y con ella la URL y las claves
- * del CMS— se queda en el servidor. El cliente solo pide "la página N".
+ * RAMA DE COPIA CONGELADA. En `main` esto es una Server Action que consulta la
+ * capa de contenido; aquí no puede serlo, porque Pages no ejecuta nada en
+ * servidor y Next rechaza la compilación si encuentra un `"use server"`.
+ *
+ * Devolver "no hay más" es fiel al comportamiento real de la maqueta: la galería
+ * trae seis fotos y `PHOTOS_PER_PAGE` es ocho, así que caben en una sola página y
+ * el botón «Ver más fotos» no llega a aparecer. Si algún día entran más fotos,
+ * esta variante las dejaría fuera — y ahí habría que traérselas al cliente.
  */
 export const loadPhotosPage = async (
-  page: number,
-  albumSlug?: string,
-): Promise<{ photos: Photo[]; hasMore: boolean }> => {
-  const result = await content.listPhotos({
-    page,
-    limit: PHOTOS_PER_PAGE,
-    albumSlug,
-  });
-
-  return {
-    photos: result.items,
-    hasMore: result.page < result.totalPages,
-  };
-};
+  _page: number,
+  _albumSlug?: string,
+): Promise<{ photos: Photo[]; hasMore: boolean }> => ({
+  photos: [],
+  hasMore: false,
+});

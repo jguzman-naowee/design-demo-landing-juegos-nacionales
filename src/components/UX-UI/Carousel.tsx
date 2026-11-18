@@ -131,7 +131,8 @@ export const Carousel = ({ slides, label, className }: CarouselProps) => {
       <div className="relative w-full">
         <ul
           ref={track}
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          // px/scroll-px: margen en el primer y último tramo; el snap lo respeta (DC-003).
+          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {slides.map((slide, index) => (
             <li

@@ -2,9 +2,11 @@
 
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { isEntryActive, isNavItemActive } from "./navActive";
 import type { NavItem } from "./navigation";
 
 /**
@@ -19,12 +21,13 @@ import type { NavItem } from "./navigation";
  * el `hover` no existe y un menú que se abre al roce es una trampa, así que ahí
  * manda el clic.
  *
- * El disparador es un `<button>` y el enlace a la sección va como primera entrada
- * del submenú: un elemento que abre algo y además navega deja al usuario sin saber
- * qué va a pasar al pulsarlo.
+ * El disparador es un `<button>` que no navega: un elemento que abre algo y además
+ * navega deja al usuario sin saber qué va a pasar al pulsarlo.
  */
 export const NavDropdown = ({ item }: { item: NavItem }) => {
   const t = useT();
+  const pathname = usePathname();
+  const active = isNavItemActive(item, pathname);
   const [open, setOpen] = useState(false);
   const container = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -72,7 +75,10 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
+        className={cn(
+          "inline-flex h-12 cursor-pointer items-center gap-2 rounded-control px-2 text-base whitespace-nowrap xl:px-4 text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+          active ? "font-extrabold" : "font-semibold",
+        )}
       >
         {t(item.labelKey)}
         <ChevronDown
@@ -111,6 +117,10 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
       <div
         className={cn(
           "absolute top-full left-0 z-50 w-max min-w-56",
+          // drop-shadow en el contenedor: el clip-path del panel recorta su propio box-shadow.
+          // El recorte arriba (inset 0) deja la sombra solo a los lados y hacia abajo.
+          open &&
+            "[clip-path:inset(0_-40px_-60px_-40px)] drop-shadow-[0_14px_18px_rgba(20,24,50,0.38)]",
           !open && "pointer-events-none",
         )}
       >
@@ -122,12 +132,8 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         <InvertedCorner side="left" visible={open} />
         <InvertedCorner side="right" visible={open} />
 
-        {/*
-          Sin sombra: el panel se separa de la página por su fondo, el mismo blanco
-          roto del header. Una sombra aquí pedía elegir entre verse —y entonces
-          dibujaba una costura en la unión con el header, porque se extiende también
-          hacia arriba— o no molestar y no separar nada.
-        */}
+        {/* Sombra solo hacia abajo (spread negativo): hacia arriba dibujaba costura con el header. */}
+
         <div
           id={menuId}
           inert={!open}
@@ -159,17 +165,32 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
               open ? "translate-y-0" : "-translate-y-2",
             )}
           >
-            {item.children?.map((child) => (
-              <li key={child.href}>
-                <Link
-                  href={child.href}
-                  onClick={() => setOpen(false)}
-                  className="block rounded-lg px-4 py-2.5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
+            {item.children?.map((child) => {
+              const current = isEntryActive(pathname, child);
+              return (
+                <li
+                  key={child.href}
+                  className="border-b border-border-soft last:border-b-0"
                 >
-                  {t(child.labelKey)}
-                </Link>
-              </li>
-            ))}
+                  <Link
+                    href={child.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 flex-col justify-center rounded-lg px-4 py-2.5 text-sm text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+                      current ? "font-extrabold" : "font-semibold",
+                    )}
+                  >
+                    {t(child.labelKey)}
+                    {child.hintKey && (
+                      <span className="mt-0.5 text-xs font-normal text-neutral-600">
+                        {t(child.hintKey)}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

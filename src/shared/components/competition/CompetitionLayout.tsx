@@ -1,0 +1,42 @@
+import { type ReactNode, Suspense } from "react";
+import { Container } from "@/components/UX-UI/Container";
+import { getT } from "@/i18n/server";
+import { DayStripCard, type DayStripItem } from "./DayStrip";
+
+interface CompetitionLayoutProps {
+  /** Encabezado a sangre (`PageHero`); reemplaza a `header`. */
+  hero?: ReactNode;
+  /** Título de la página (y lo que lo acompañe). */
+  header?: ReactNode;
+  days: DayStripItem[];
+  /** Lateral de filtros (`CompetitionFilters`). */
+  filters: ReactNode;
+  /** Encabezado del día y la lista (`ExpandableList`). */
+  children: ReactNode;
+}
+
+/**
+ * Organización de Ciclo Olímpico: título, tarjeta de días y, debajo, filtros a
+ * la izquierda y el día a la derecha. Tira y grilla comparten padre para que lo
+ * sticky dure todo el alto de la lista.
+ */
+export const CompetitionLayout = async ({ hero, header, days, filters, children }: CompetitionLayoutProps) => {
+  const t = await getT();
+  return (
+    <div data-day-strip className="pb-20">
+      {hero && <div className="mb-6 md:mb-8">{hero}</div>}
+      {header && <Container className={hero ? "pb-2" : "pt-12 pb-6 md:pt-16 md:pb-8"}>{header}</Container>}
+      <DayStripCard
+        items={days}
+        label={t("competition.days")}
+        stickyLabel={t("competition.daysSticky")}
+        prevLabel={t("competition.prevDays")}
+        nextLabel={t("competition.nextDays")}
+      />
+      <Container className="mt-6 grid items-start gap-6 md:mt-8 lg:grid-cols-[var(--spacing-filters)_minmax(0,1fr)] lg:gap-8">
+        <aside className="lg:sticky-below-strip lg:flex lg:flex-col"><Suspense fallback={null}>{filters}</Suspense></aside>
+        <div className="min-w-0">{children}</div>
+      </Container>
+    </div>
+  );
+};

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/UX-UI/Button";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { isNavItemActive } from "./navActive";
 import { NavDropdown } from "./NavDropdown";
 import { MAIN_ACTION, NAV_ITEMS } from "./navigation";
 
@@ -22,6 +24,7 @@ interface NavMenuProps {
  */
 export const NavMenu = ({ label, className }: NavMenuProps) => {
   const t = useT();
+  const pathname = usePathname();
 
   return (
   <nav
@@ -34,25 +37,29 @@ export const NavMenu = ({ label, className }: NavMenuProps) => {
     // cuelga de `top-full`— arrancaba dentro del header. Los ~40px que quedaban
     // tapados por el fondo blanco del header se leían como un hueco vacío arriba
     // del submenú.
-    className={cn("hidden items-stretch gap-8 self-stretch lg:flex", className)}
+    className={cn("hidden items-stretch gap-4 self-stretch lg:flex", className)}
   >
     {/* Separación mínima entre enlaces: el relleno horizontal de cada uno ya
         aporta aire, y sumarle hueco los dejaba flotando sueltos en la fila alta. */}
-    <ul className="flex h-full flex-wrap items-center justify-end gap-1">
+    <ul className="flex h-full flex-nowrap items-center justify-end gap-0.5 xl:gap-1">
       {NAV_ITEMS.map((item) => (
-        <li key={item.href} className="h-full">
+        <li key={item.id} className="h-full">
           {item.children ? (
             <NavDropdown item={item} />
-          ) : (
+          ) : item.entry ? (
             <span className="flex h-full items-center">
               <Link
-                href={item.href}
-                className="inline-flex h-12 items-center rounded-control px-5 text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover"
+                href={item.entry.href}
+                aria-current={isNavItemActive(item, pathname) ? "page" : undefined}
+                className={cn(
+                  "inline-flex h-12 items-center rounded-control px-2 text-base whitespace-nowrap xl:px-4 text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+                  isNavItemActive(item, pathname) ? "font-extrabold" : "font-semibold",
+                )}
               >
                 {t(item.labelKey)}
               </Link>
             </span>
-          )}
+          ) : null}
         </li>
       ))}
     </ul>
@@ -62,7 +69,7 @@ export const NavMenu = ({ label, className }: NavMenuProps) => {
       variant="success"
       size="lg"
       // `self-center` porque el `nav` estira a sus hijos y el botón mide 48px.
-      className="h-12 self-center px-6 text-sm"
+      className="h-12 shrink-0 self-center px-4 text-sm whitespace-nowrap xl:px-6"
     >
       {t(MAIN_ACTION.labelKey)}
     </Button>

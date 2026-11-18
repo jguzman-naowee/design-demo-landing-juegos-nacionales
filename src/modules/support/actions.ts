@@ -1,6 +1,3 @@
-"use server";
-
-import { http } from "@/services/baseRequest";
 
 /**
  * Envío de una solicitud de soporte.
@@ -35,39 +32,17 @@ export type SupportRequestResult =
   | { status: "error"; message: string };
 
 export const submitSupportRequest = async (
-  input: SupportRequestInput,
-): Promise<SupportRequestResult> => {
-  const endpoint = process.env.SUPPORT_ENDPOINT?.trim();
-
-  if (!endpoint) {
-    return {
-      status: "error",
-      message:
-        "El envío de solicitudes todavía no está configurado. Escríbenos mientras tanto al correo de soporte.",
-    };
-  }
-
-  try {
-    await http.post(endpoint, {
-      // El backend espera `snake_case`; el dominio de la landing es `camelCase`.
-      request_type: input.requestType,
-      first_name: input.firstName,
-      last_name: input.lastName,
-      email: input.email,
-      phone: input.phone,
-      institution: input.institution,
-      dane_code: input.daneCode,
-      message: input.message,
-    });
-
-    return { status: "ok" };
-  } catch {
-    // El detalle del fallo se queda en el servidor: al usuario se le da algo
-    // sobre lo que pueda actuar.
-    return {
-      status: "error",
-      message:
-        "No pudimos registrar tu solicitud. Inténtalo de nuevo en unos minutos.",
-    };
-  }
-};
+  _input: SupportRequestInput,
+): Promise<SupportRequestResult> => ({
+  /**
+   * RAMA DE COPIA CONGELADA. En `main` esto es una Server Action que hace POST a
+   * `SUPPORT_ENDPOINT`. Pages no ejecuta nada en servidor, así que el formulario
+   * valida y responde, pero no envía.
+   *
+   * El mensaje es el mismo que da la landing real cuando no hay endpoint
+   * configurado, que es justo el estado en el que está hoy.
+   */
+  status: "error",
+  message:
+    "El envío de solicitudes todavía no está configurado. Escríbenos mientras tanto al correo de soporte.",
+});

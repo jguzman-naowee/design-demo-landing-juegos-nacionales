@@ -1,5 +1,5 @@
 import { makeRandom } from "@/lib/seeded-random";
-import { DELEGATIONS, SPORTS as SPORT_CATALOG } from "@/modules/competition/catalog";
+import { DELEGATIONS, SPORTS as SPORT_CATALOG, delegationIdOf } from "@/modules/competition/catalog";
 import type { Athlete } from "./types";
 
 // Datos 100 % inventados: nombres sintéticos, ninguna persona real. Se generan
@@ -8,16 +8,25 @@ import type { Athlete } from "./types";
 
 const DEPARTMENTS = DELEGATIONS.map((delegation) => delegation.name);
 
-// Cuántos deportistas por delegación aporta cada deporte (ids del catálogo).
+// Cuántos deportistas por delegación aporta cada deporte (ids del catálogo). Los
+// que no están aquí llevan 1 si son individuales y 3 si son de conjunto.
 const PER_DELEGATION: Record<string, number> = {
-  ajedrez: 1, atletismo: 3, "para-atletismo": 2, baloncesto: 4, "baloncesto-3x3": 3,
-  boxeo: 2, ciclismo: 2, futbol: 4, "futbol-sala": 3, goalball: 2, judo: 2,
-  "levantamiento-de-pesas": 2, natacion: 3, "para-natacion": 2, patinaje: 2,
-  "tenis-de-mesa": 2, voleibol: 4, "voleibol-sentado": 2,
+  atletismo: 3, "natacion-carreras": 3, "ciclismo-ruta": 2, futbol: 4,
+  "baloncesto-5x5": 4, "voleibol-coliseo": 4,
 };
-const SPORTS: [sport: string, perDelegation: number][] = SPORT_CATALOG.map(
-  (sport) => [sport.name, PER_DELEGATION[sport.id]],
-);
+const SPORTS = SPORT_CATALOG.map((sport) => ({
+  id: sport.id,
+  name: sport.name,
+  perDelegation: PER_DELEGATION[sport.id] ?? (sport.kind === "team" ? 3 : 1),
+}));
+
+// Clases funcionales de ejemplo, solo para los deportes paralímpicos.
+const CLASSIFICATIONS: Record<string, string[]> = {
+  "para-atletismo": ["T11", "T37", "T54", "F46"],
+  "para-natacion": ["S6", "S9", "S11"],
+  goalball: ["B1", "B2", "B3"],
+  "voleibol-sentado": ["VS1", "VS2"],
+};
 
 const FIRST_M = [
   "Mateo", "Santiago", "Samuel", "Julián", "Emilio", "Andrés", "Nicolás", "Tomás",
@@ -56,7 +65,7 @@ const build = (): Athlete[] => {
     }
   };
 
-  for (const [sport, perDelegation] of SPORTS) {
+  for (const { id: sportId, name: sport, perDelegation } of SPORTS) {
     for (const department of DEPARTMENTS) {
       // No todas las delegaciones llevan todos los deportes: ~70 % participa.
       if (next(10) >= 7) continue;
@@ -67,7 +76,9 @@ const build = (): Athlete[] => {
           name: uniqueName(gender),
           gender,
           department,
+          delegationId: delegationIdOf(department),
           sport,
+          sportId,
         });
       }
     }
@@ -75,7 +86,15 @@ const build = (): Athlete[] => {
   // Alfabético, como un directorio: si no, la página 1 sería solo Ajedrez.
   return athletes
     .sort((a, b) => a.name.localeCompare(b.name, "es"))
-    .map((athlete, index) => ({ ...athlete, id: String(index + 1) }));
+    .map((athlete, index) => {
+      // La clase sale del índice, sin tocar el generador: así los nombres no cambian.
+      const classes = CLASSIFICATIONS[athlete.sportId];
+      return {
+        ...athlete,
+        id: String(index + 1),
+        ...(classes && { classification: classes[(index * 7) % classes.length] }),
+      };
+    });
 };
 
 export const ATHLETES: Athlete[] = build();
