@@ -53,6 +53,24 @@ de HTML crudo, flujo DTO→dominio) y cómo añadir un bloque de página.
 
 Ver [docs/](./docs) para las decisiones de arquitectura.
 
+## Final nacional (datos de ejemplo)
+
+La final es una sola cita en Bogotá, sin fases ni regionales: las delegaciones
+(los departamentos) compiten y al final hay medallas. Todo lo de abajo es
+**inventado y determinista**, hasta que exista la API de la suite.
+
+| Qué | Dónde |
+|---|---|
+| Las 8 vistas explicadas en lenguaje de diseño (abrir en el navegador) | [`docs/vistas-final-nacional.html`](./docs/vistas-final-nacional.html) |
+| Tipos: deporte, delegación, escenario, prueba, sesión, resultado, medalla | `src/modules/competition/types.ts` |
+| Catálogo único: 18 deportes, 33 delegaciones, 6 escenarios | `src/modules/competition/catalog.ts` |
+| Programación, resultados y medallas de ejemplo (corte: día 4) | `src/modules/competition/fixtures.ts` |
+| Medallero por delegación, derivado de las medallas | `src/modules/competition/medals.ts` |
+| 1.037 deportistas ficticios | `src/modules/athletes/fixtures.ts` |
+
+Hoy solo existe la vista de `/deportistas`; las otras siete están por construir.
+Cada pantalla debe manejar su estado vacío (ver [CLAUDE.md](./CLAUDE.md)).
+
 ## Despliegue
 
 AWS Amplify Hosting (`amplify.yml`, Node 20, `npm ci`). CI en GitHub Actions:
