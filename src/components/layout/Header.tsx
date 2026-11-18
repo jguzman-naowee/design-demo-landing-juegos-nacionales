@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { LocaleSwitch } from "./LocaleSwitch";
@@ -34,8 +34,8 @@ const GUTTER = "px-5 md:px-8 lg:px-12";
  *    evento, menú y acción principal.
  *
  * Queda fija y de alto constante. Antes la fila encogía de 132px a 72px con el
- * scroll; diseño pidió un único tamaño intermedio (2026-08-10), así que ya no
- * hay ni listener ni estado de scroll. Ocupa el ancho completo del viewport (ver
+ * scroll; diseño pidió un único tamaño intermedio (2026-08-10), así que el alto no
+ * cambia con el scroll (el listener de abajo solo marca la sombra). Ocupa el ancho completo del viewport (ver
  * `GUTTER`), no la columna de `Container`. Sigue siendo Client Component por el
  * menú móvil y el control de idioma.
  */
@@ -61,6 +61,18 @@ export const Header = () => {
   }, []);
 
   const onMenuFolded = useCallback(() => setMenuFolded(true), []);
+
+  // Marca en <html> si hay scroll: arriba del todo el header va sin sombra (DC-015).
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => root.toggleAttribute("data-scrolled", window.scrollY > 0);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", sync);
+      root.removeAttribute("data-scrolled");
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-40">
@@ -97,7 +109,7 @@ export const Header = () => {
       */}
       <div
         className={cn(
-          "relative bg-chrome-surface",
+          "relative bg-chrome-surface [html[data-scrolled]:not([data-strip-stuck])_&]:shadow-[0_8px_16px_-8px_rgba(40,40,52,0.22)]",
           menuFolded && "rounded-b-container",
         )}
       >

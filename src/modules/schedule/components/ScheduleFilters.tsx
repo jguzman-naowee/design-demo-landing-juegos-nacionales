@@ -23,12 +23,9 @@ interface ScheduleFiltersProps {
  * Los controles van en `size="md"`: 44px y en píldora. La barra de Noticias usa
  * el compacto porque comparte fila con el paginador; esta tiene la fila entera.
  *
- * OJO — hoy estos filtros no filtran nada. El calendario de esta página es un
- * PNG (ver `ScheduleView`), y además lo que lista son los seis hitos de cierre
- * de inscripción, no una programación por deporte: no hay filas de deporte que
- * esconder. La barra queda montada y escribiendo en la URL para que, cuando el
- * calendario sea una `<table>` con datos del CMS, solo haya que leer esos
- * parámetros en el servidor. Mientras tanto es interfaz por delante del dato.
+ * OJO — hoy estos filtros no filtran nada: la tabla lista seis hitos de cierre,
+ * no filas por deporte. Escriben en la URL para leerlos en el servidor cuando
+ * haya datos del CMS.
  */
 export const ScheduleFilters = ({
   sports,

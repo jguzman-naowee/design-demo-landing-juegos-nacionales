@@ -11,7 +11,7 @@ import { content } from "@/content/services";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { DocumentRow } from "../components/DocumentRow";
-import { DocumentsFilters } from "../components/DocumentsFilters";
+import { DocumentsFilters, DocumentsPager } from "../components/DocumentsFilters";
 import { getT } from "@/i18n/server";
 
 const PAGE_SIZE = 8;
@@ -151,13 +151,11 @@ export const DocumentsView = async ({
             />
           )}
 
-          <div className="pt-6">
-            <DocumentsFilters
-              page={result.page}
-              totalPages={result.totalPages}
-              searchable={searchable}
-            />
-          </div>
+          {searchable && (
+            <div className="pt-6">
+              <DocumentsFilters searchable={searchable} />
+            </div>
+          )}
 
           {/* Encabezado, pestañas y filtros se conservan con la lista vacía: son
               la única forma de deshacer el filtro que la dejó así. */}
@@ -181,6 +179,8 @@ export const DocumentsView = async ({
               ))}
             </ul>
           )}
+
+          <DocumentsPager page={result.page} totalPages={result.totalPages} />
         </div>
 
         <AccessAside activeHref={href} />

@@ -40,10 +40,8 @@ interface SportsManualsViewProps {
 /**
  * Manuales e instructivos de competencia, uno por deporte convocado.
  *
- * Una sola vista servida en dos direcciones, `/reglamento` y `/deportes`, porque
- * son la misma página: el lateral de accesos entra por la primera y el menú
- * principal por la segunda. Antes eran dos listados distintos sobre el mismo
- * contenido.
+ * Hoy la sirve solo `/reglamento` (lateral de accesos); `/deportes` tiene su
+ * propia vista, `SportsHubView`, con pictogramas y programación.
  *
  * La clasificación va en pestañas, con el buscador y el paginador debajo. Solo
  * se listan las que tienen documentos: la entrega de instructivos es de Juegos

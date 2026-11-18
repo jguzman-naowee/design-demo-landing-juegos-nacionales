@@ -14,10 +14,9 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 /**
- * Entrada por el lateral de accesos. Comparte vista con `/deportes`, al que se
- * llega desde el menú principal: son la misma página vista desde dos sitios. La
- * ruta se conserva aunque la sección ya no se llame Reglamentos — cambiarla pide
- * un redirect y rompería los enlaces ya repartidos.
+ * Entrada por el lateral de accesos: listado de instructivos. `/deportes` ya no
+ * comparte esta vista (tiene la suya, con pictogramas y programación). La ruta se
+ * conserva porque cambiarla rompería los enlaces ya repartidos.
  */
 export default async function RegulationsPage({
   searchParams,
