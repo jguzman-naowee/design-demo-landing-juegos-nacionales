@@ -1,12 +1,9 @@
 import Link from "next/link";
 import { routeHref } from "@/config/routes";
 import { cn } from "@/lib/utils";
-import { getAthlete, getDelegation } from "@/modules/competition/queries";
-import type { SessionResult } from "@/modules/competition/types";
+import type { ResolvedResult } from "@/modules/competition/calendarModel";
 import { Flag } from "./Flag";
 import { PositionCircle } from "./PositionCircle";
-
-const delegationName = (id: string) => getDelegation(id)?.name ?? id;
 
 /** Detalle de un resultado: marcador (conjunto) o tabla de posiciones (individual). */
 export const ResultDetail = ({
@@ -14,7 +11,8 @@ export const ResultDetail = ({
   medals = false,
   linkAthletes = false,
 }: {
-  result: SessionResult;
+  /** Con los nombres ya resueltos: así se pinta igual desde el servidor que en la copia estática. */
+  result: ResolvedResult;
   medals?: boolean;
   /** Solo fuera de `SessionItem`, que ya es un enlace: un `<a>` no puede ir dentro de otro. */
   linkAthletes?: boolean;
@@ -23,15 +21,15 @@ export const ResultDetail = ({
     return (
       <div className="flex flex-wrap items-center justify-center gap-4 py-6 sm:gap-8">
         <span className="flex items-center gap-2.5 text-lg font-extrabold text-brand-primary">
-          <Flag url={getDelegation(result.home.delegationId)?.flagUrl} width={36} />
-          {delegationName(result.home.delegationId)}
+          <Flag url={result.home.flagUrl} width={36} />
+          {result.home.name}
         </span>
         <span className="rounded-lg bg-surface-muted px-4 py-2 text-lg font-black text-ink tabular-nums">
           {result.home.score} – {result.away.score}
         </span>
         <span className="flex items-center gap-2.5 text-lg font-extrabold text-ink">
-          {delegationName(result.away.delegationId)}
-          <Flag url={getDelegation(result.away.delegationId)?.flagUrl} width={36} />
+          {result.away.name}
+          <Flag url={result.away.flagUrl} width={36} />
         </span>
       </div>
     );
@@ -47,17 +45,17 @@ export const ResultDetail = ({
           <PositionCircle position={entry.position} medals={medals} />
           <span className="min-w-0 flex-1">
             <span className={cn("block text-sm font-bold", entry.position === 1 ? "text-brand-primary" : "text-ink")}>
-              {linkAthletes && getAthlete(entry.athleteId) ? (
+              {linkAthletes && entry.athleteName ? (
                 <Link href={`${routeHref("athletes")}/${entry.athleteId}`} className="relative after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-[''] hover:underline">
-                  {getAthlete(entry.athleteId)?.name}
+                  {entry.athleteName}
                 </Link>
               ) : (
-                getAthlete(entry.athleteId)?.name ?? entry.athleteId
+                entry.athleteName ?? entry.athleteId
               )}
             </span>
             <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
-              <Flag url={getDelegation(entry.delegationId)?.flagUrl} width={20} />
-              {delegationName(entry.delegationId)}
+              <Flag url={entry.flagUrl} width={20} />
+              {entry.delegationName}
             </span>
           </span>
           {entry.mark && <span className="text-sm font-extrabold text-ink tabular-nums">{entry.mark}</span>}

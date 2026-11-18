@@ -21,7 +21,7 @@ export interface FilterField {
 }
 
 /**
- * Lateral de filtros. Solo escribe en la URL; el servidor filtra. En móvil se
+ * Lateral de filtros. Solo escribe en la URL; filtra quien la lee (servidor o, en Pages, el navegador). En móvil se
  * pliega tras un botón con el número de filtros activos para no empujar la lista.
  */
 export const CompetitionFilters = ({ fields }: { fields: FilterField[] }) => {

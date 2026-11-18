@@ -8,7 +8,10 @@ export const generateMetadata = async (): Promise<Metadata> => {
   return { title: t("sportsHub.title"), description: t("sportsHub.body") };
 };
 
-/** Índice unificado de deportes: pictograma, manual y programación. Parámetros en castellano. */
+/**
+ * Índice unificado de deportes: pictograma, manual y programación. Parámetros en castellano.
+ * En la copia estática no hay petición: `null` deja que el navegador lea la URL.
+ */
 export default async function SportsPage({ searchParams }: { searchParams: Promise<SportsRawParams> }) {
-  return <SportsHubView params={process.env.STATIC_EXPORT === "1" ? {} : await searchParams} />;
+  return <SportsHubView params={process.env.STATIC_EXPORT === "1" ? null : await searchParams} />;
 }

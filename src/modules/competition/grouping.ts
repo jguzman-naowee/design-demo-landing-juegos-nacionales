@@ -1,4 +1,4 @@
-import { getEvent, getSport } from "./queries";
+import type { CompetitionQueries } from "./core";
 import type { Session } from "./types";
 
 export interface SportBucket<T> {
@@ -8,7 +8,10 @@ export interface SportBucket<T> {
 }
 
 /** Agrupa filas por deporte, en el orden en que aparece cada uno. */
-export const groupBySport = <T extends { session: Session }>(rows: T[]): SportBucket<T>[] => {
+export const groupBySport = <T extends { session: Session }>(
+  rows: T[],
+  { getEvent, getSport }: Pick<CompetitionQueries, "getEvent" | "getSport">,
+): SportBucket<T>[] => {
   const buckets = new Map<string, SportBucket<T>>();
   for (const row of rows) {
     const sportId = getEvent(row.session.eventId)?.sportId;

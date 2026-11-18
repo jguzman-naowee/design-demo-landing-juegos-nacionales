@@ -1,4 +1,6 @@
-import { getT } from "@/i18n/server";
+"use client";
+
+import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import { Medal, MEDAL_BY_POSITION } from "./Medal";
 
@@ -9,10 +11,10 @@ interface PositionCircleProps {
   medals?: boolean;
 }
 
-export const PositionCircle = async ({ position, size = "md", medals = false }: PositionCircleProps) => {
+export const PositionCircle = ({ position, size = "md", medals = false }: PositionCircleProps) => {
+  const t = useT();
   const medal = medals ? MEDAL_BY_POSITION[position] : undefined;
   if (medal) {
-    const t = await getT();
     const label = `${t("competition.position", { position })} · ${t(`competition.medalName.${medal}`)}`;
     return <Medal type={medal} variant="position" size={size === "sm" ? 20 : 28} label={label} className="shrink-0" />;
   }

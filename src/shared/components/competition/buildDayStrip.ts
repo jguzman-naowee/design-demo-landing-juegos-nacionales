@@ -1,6 +1,6 @@
 import type { TranslationKey } from "@/i18n/dictionary";
 import type { Locale } from "@/i18n/locales";
-import { CURRENT_DAY, FINAL_DAYS, FINAL_START_DATE } from "@/modules/competition/fixtures";
+import { CURRENT_DAY, FINAL_DAYS, FINAL_START_DATE } from "@/modules/competition/constants";
 import type { DayStripItem } from "./DayStrip";
 
 // Días vacíos a cada lado para que la tira no deje huecos en pantallas anchas.

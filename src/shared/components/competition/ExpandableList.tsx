@@ -16,8 +16,8 @@ interface ExpandableListProps {
 }
 
 /**
- * Encabezado del día con «Expandir todo». Única isla de la lista: los
- * acordeones siguen siendo `<details>` del servidor y esto solo los abre o cierra.
+ * Encabezado del día con «Expandir todo». Los acordeones son `<details>` nativos
+ * y esto solo los abre o cierra.
  */
 export const ExpandableList = ({ heading, summary, expandLabel, collapseLabel, canExpand, children }: ExpandableListProps) => {
   const listId = useId();

@@ -9,8 +9,9 @@ import { ResultDetail } from "@/shared/components/competition/ResultDetail";
 import { longDayLabel } from "@/shared/components/competition/buildDayStrip";
 import { SessionStatusPill } from "@/shared/components/competition/SessionStatusPill";
 import { getLocale, getT } from "@/i18n/server";
+import { resolveResult } from "@/modules/competition/calendarModel";
 import {
-  getAthlete, getDelegation, getResult, getSport, getVenue, listSessions, registrationsOfEvent,
+  competition, getAthlete, getDelegation, getResult, getSport, getVenue, listSessions, registrationsOfEvent,
 } from "@/modules/competition/queries";
 import type { CompetitionEvent } from "@/modules/competition/types";
 import { sedeHrefOfStage } from "@/modules/sedes/stages";
@@ -68,7 +69,7 @@ export const EventView = async ({ event }: { event: CompetitionEvent }) => {
                   {result && (
                     <div className="flex flex-col gap-10 [&>*+*]:border-t [&>*+*]:border-border [&>*+*]:pt-10">
                       {podium && <Podium entries={result.entries} />}
-                      <ResultDetail result={result} medals={podium} linkAthletes />
+                      <ResultDetail result={resolveResult(competition, result)} medals={podium} linkAthletes />
                     </div>
                   )}
                 </article>

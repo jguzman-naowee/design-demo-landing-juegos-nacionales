@@ -1,6 +1,8 @@
+"use client";
+
 import { type ReactNode, Suspense } from "react";
 import { Container } from "@/components/UX-UI/Container";
-import { getT } from "@/i18n/server";
+import { useT } from "@/i18n/LocaleProvider";
 import { DayStripCard, type DayStripItem } from "./DayStrip";
 
 interface CompetitionLayoutProps {
@@ -20,8 +22,8 @@ interface CompetitionLayoutProps {
  * la izquierda y el día a la derecha. Tira y grilla comparten padre para que lo
  * sticky dure todo el alto de la lista.
  */
-export const CompetitionLayout = async ({ hero, header, days, filters, children }: CompetitionLayoutProps) => {
-  const t = await getT();
+export const CompetitionLayout = ({ hero, header, days, filters, children }: CompetitionLayoutProps) => {
+  const t = useT();
   return (
     <div data-day-strip className="pb-20">
       {hero && <div className="mb-6 md:mb-8">{hero}</div>}
@@ -40,3 +42,12 @@ export const CompetitionLayout = async ({ hero, header, days, filters, children 
     </div>
   );
 };
+
+/** Lo que se ve mientras la copia estática lee la URL: el encabezado y el alto de la lista, sin saltos. */
+export const CompetitionLayoutFallback = ({ hero, header }: Pick<CompetitionLayoutProps, "hero" | "header">) => (
+  <div className="pb-20">
+    {hero && <div className="mb-6 md:mb-8">{hero}</div>}
+    {header && <Container className={hero ? "pb-2" : "pt-12 pb-6 md:pt-16 md:pb-8"}>{header}</Container>}
+    <div className="min-h-screen" />
+  </div>
+);

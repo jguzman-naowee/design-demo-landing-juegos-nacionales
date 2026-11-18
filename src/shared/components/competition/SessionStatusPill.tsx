@@ -1,17 +1,19 @@
+"use client";
+
 import { CalendarDays, CircleCheck } from "lucide-react";
 import { StatusPill } from "@/shared/components/StatusPill";
-import { getT } from "@/i18n/server";
+import { useT } from "@/i18n/LocaleProvider";
 import type { SessionStatus } from "@/modules/competition/types";
 
 /** Traduce el estado de una sesión a su etiqueta. Un solo sitio para los tres. */
-export const SessionStatusPill = async ({
+export const SessionStatusPill = ({
   status,
   className,
 }: {
   status: SessionStatus;
   className?: string;
 }) => {
-  const t = await getT();
+  const t = useT();
   return (
     <StatusPill tone={status} className={className}>
       {t(`competition.status.${status}`)}
@@ -20,9 +22,9 @@ export const SessionStatusPill = async ({
 };
 
 /** Estado en la fila, como en CO: texto con ícono; solo «En juego» va en píldora verde. */
-export const SessionStatusLabel = async ({ status }: { status: SessionStatus }) => {
+export const SessionStatusLabel = ({ status }: { status: SessionStatus }) => {
+  const t = useT();
   if (status === "live") return <SessionStatusPill status="live" />;
-  const t = await getT();
   const Icon = status === "finished" ? CircleCheck : CalendarDays;
   return (
     <span className="inline-flex items-center gap-1.5 text-sm text-neutral-600">

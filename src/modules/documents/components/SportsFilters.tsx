@@ -15,7 +15,7 @@ const OPTION =
 
 /**
  * Lateral de filtros de `/deportes`, con la organización de Ciclo Olímpico. Solo
- * escribe en la URL (el servidor filtra); en móvil se pliega tras un botón.
+ * escribe en la URL (filtra el servidor o, en Pages, el navegador); en móvil se pliega.
  */
 export const SportsFilters = ({ paralympic }: { paralympic: boolean }) => {
   const t = useT();

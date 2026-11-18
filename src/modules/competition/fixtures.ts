@@ -10,13 +10,10 @@ import type {
   SessionResult,
   SessionStatus,
 } from "./types";
+import { CURRENT_DAY, FINAL_START_DATE } from "./constants";
 
-// Final de ejemplo: todo inventado y determinista. Se reemplaza por la API de la
-// suite. Corte de la foto: lo anterior al día 4 terminó, el día 4 está en juego.
-export const CURRENT_DAY = 4;
-export const FINAL_DAYS = 6;
-// Fecha de arranque de ejemplo: la oficial llega con la programación.
-export const FINAL_START_DATE = "2027-11-12";
+// Final de ejemplo: todo inventado y determinista. Se reemplaza por la API de la suite.
+export { CURRENT_DAY, FINAL_DAYS, FINAL_START_DATE } from "./constants";
 
 const CATEGORIES = ["Juvenil", "Mayores"] as const;
 const GENDERS = ["Femenino", "Masculino"] as const;

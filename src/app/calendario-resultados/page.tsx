@@ -8,7 +8,10 @@ export const generateMetadata = async (): Promise<Metadata> => {
   return { title: t("calendar.title"), description: t("competition.expandHint") };
 };
 
-/** Parámetros en castellano, visibles al compartir el enlace. Un valor inválido se ignora. */
+/**
+ * Parámetros en castellano, visibles al compartir el enlace. Un valor inválido se ignora.
+ * En la copia estática no hay petición: `null` deja que el navegador lea la URL.
+ */
 export default async function CalendarResultsPage({ searchParams }: { searchParams: Promise<RawParams> }) {
-  return <CalendarView params={process.env.STATIC_EXPORT === "1" ? {} : await searchParams} />;
+  return <CalendarView params={process.env.STATIC_EXPORT === "1" ? null : await searchParams} />;
 }

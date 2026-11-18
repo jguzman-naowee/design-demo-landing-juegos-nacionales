@@ -1,10 +1,12 @@
-import { getT } from "@/i18n/server";
+"use client";
+
+import { useT } from "@/i18n/LocaleProvider";
 import type { MedalCount } from "@/modules/competition/selectors";
 import { Medal } from "./Medal";
 
 /** Medalla y cuenta; el nombre del metal va solo como etiqueta accesible. Sin medallas no pinta nada. */
-export const MedalChips = async ({ count }: { count: MedalCount }) => {
-  const t = await getT();
+export const MedalChips = ({ count }: { count: MedalCount }) => {
+  const t = useT();
   return (["gold", "silver", "bronze"] as const)
     .filter((type) => count[type] > 0)
     .map((type) => (
