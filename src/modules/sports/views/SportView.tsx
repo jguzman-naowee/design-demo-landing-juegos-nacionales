@@ -1,6 +1,7 @@
-import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { SportPictogram } from "@/components/UX-UI/SportIcon/SportPictogram";
+import { crumb } from "@/config/routes";
+import { content } from "@/content/services";
 import { getLocale, getT } from "@/i18n/server";
 import { CURRENT_DAY } from "@/modules/competition/fixtures";
 import { listEvents, listSessions } from "@/modules/competition/queries";
@@ -9,7 +10,10 @@ import {
   roundOptions, STATUSES, toSearchParams,
 } from "@/modules/competition/selectors";
 import type { Sport } from "@/modules/competition/types";
+import { SportLinks } from "@/modules/documents/components/SportLinks";
+import { buildSportEntries } from "@/modules/documents/sportsCatalog";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { PageHero } from "@/shared/components/PageHero";
 import { buildDayStrip, longDayLabel } from "@/shared/components/competition/buildDayStrip";
 import { CompetitionFilters } from "@/shared/components/competition/CompetitionFilters";
 import { CompetitionLayout } from "@/shared/components/competition/CompetitionLayout";
@@ -30,6 +34,9 @@ export const SportView = async ({ sport, params }: { sport: Sport; params: RawPa
   const plural = (key: string, count: number) =>
     t(`${key}.${count === 1 ? "one" : "other"}` as Parameters<typeof t>[0], { count });
   const medals = medalsOfSessions(sessions);
+  // Mismo cruce que `/deportes`: manual por `sportSlug` y, si existe, su PDF de modificaciones.
+  const manuals = await content.listDocuments({ group: "instructivos", limit: 500 });
+  const entry = buildSportEntries(manuals.items).find((item) => item.key === sport.id);
 
   const empty = () => {
     if (total === 0) return <EmptyState message={t("sports.noEvents")} />;
@@ -53,30 +60,30 @@ export const SportView = async ({ sport, params }: { sport: Sport; params: RawPa
 
   return (
     <CompetitionLayout
+      hero={
+        <PageHero
+          crumbs={[crumb(t, "home", "nav.home"), crumb(t, "sports"), { label: sport.name }]}
+          title={sport.name}
+          description={[
+            t(sport.kind === "team" ? "sports.team" : "sports.individual"),
+            sport.paralympic && t("sports.paralympic"),
+            total > 0 && plural("competition.events", total),
+            total > 0 && t("sports.progress", { done, total: all.length }),
+          ].filter(Boolean).join(" · ")}
+        />
+      }
       header={
-        <>
-          <Link href="/calendario" className="inline-flex items-center gap-1 text-sm font-bold text-brand-primary hover:underline">
-            <ChevronLeft aria-hidden className="size-4" />
-            {t("sports.all")}
-          </Link>
-          <div className="mt-4 flex items-center gap-5">
-            <span className="flex size-20 shrink-0 items-center justify-center sm:size-24">
-              <SportPictogram sportId={sport.id} name={sport.name} size={96} className="size-18 text-ink-soft sm:size-22" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-extrabold tracking-eyebrow text-brand-primary uppercase">
-                {t(sport.kind === "team" ? "sports.team" : "sports.individual")}
-                {sport.paralympic && ` · ${t("sports.paralympic")}`}
-              </p>
-              <h1 className="mt-1 text-display-xs text-neutral-900">{sport.name}</h1>
-              {total > 0 && (
-                <p className="mt-1 text-sm text-neutral-600">
-                  {plural("competition.events", total)} · {t("sports.progress", { done, total: all.length })}
-                </p>
-              )}
+        // Pictograma y manuales quedan fuera del hero: son piezas para fondo claro.
+        <div className="flex flex-wrap items-center gap-5">
+          <span className="flex size-20 shrink-0 items-center justify-center sm:size-24">
+            <SportPictogram sportId={sport.id} name={sport.name} size={96} className="size-18 text-ink-soft sm:size-22" />
+          </span>
+          {entry?.manual && (
+            <div role="group" aria-label={t("sports.manuals")}>
+              <SportLinks entry={entry} schedule={false} />
             </div>
-          </div>
-        </>
+          )}
+        </div>
       }
       days={buildDayStrip(t, locale, query.day, href, (day) => filterSessions(query, day).length)}
       filters={

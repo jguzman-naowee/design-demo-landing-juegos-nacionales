@@ -1,5 +1,4 @@
 import { AccessAside } from "@/components/layout/AccessAside";
-import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
 import {
   ImageViewer,
@@ -10,8 +9,10 @@ import { collectUploads } from "@/components/UX-UI/lexical/collectUploads";
 import { RichText } from "@/components/UX-UI/RichText";
 import type { Post } from "@/content/types";
 import { formatLongDate, truncate } from "@/lib/format";
+import { PageHero } from "@/shared/components/PageHero";
 import { postImageTransitionName } from "../transitions";
 import { getT } from "@/i18n/server";
+import { crumb, ROUTES } from "@/config/routes";
 
 /** Largo máximo del título en las migas: más allá parte la línea. */
 const BREADCRUMB_TITLE_MAX = 32;
@@ -53,30 +54,23 @@ export const PostDetailView = async ({ post }: { post: Post }) => {
 
   return (
     <ImageViewer images={images} label={`Imágenes de: ${post.title}`}>
-      <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
+      {/* Titulares largos: el h1 baja de cuerpo y parte palabras para no desbordar a 375px. */}
+      <PageHero
+        crumbs={[
+          crumb(t, "home", "nav.home"),
+          crumb(t, "news", ROUTES.news.labelKey),
+          { label: truncate(post.title, BREADCRUMB_TITLE_MAX) },
+        ]}
+        title={post.title}
+        description={
+          <time dateTime={post.publishedAt}>
+            {formatLongDate(post.publishedAt, post.locale)}
+          </time>
+        }
+        className="[&_h1]:text-[1.75rem] [&_h1]:leading-tight [&_h1]:break-words [&_h1]:hyphens-auto md:[&_h1]:text-[2.5rem] xl:[&_h1]:text-[3rem]"
+      />
+      <Container className="flex gap-6 pt-10 pb-24 md:pt-14 md:pb-32">
         <article className="flex min-w-0 flex-1 flex-col gap-3">
-          <Breadcrumb
-            items={[
-              { label: t("breadcrumb.home"), href: "/" },
-              { label: t("page.news"), href: "/noticias" },
-              { label: truncate(post.title, BREADCRUMB_TITLE_MAX) },
-            ]}
-          />
-
-          <div className="flex flex-col pb-8">
-            {/* `h1` de 28px: es el título de la página, aunque visualmente pese
-                menos que el de un listado. La jerarquía la marca el nivel. */}
-            <h1 className="text-[28px] leading-[34px] font-bold text-neutral-900">
-              {post.title}
-            </h1>
-            <time
-              dateTime={post.publishedAt}
-              className="text-title-lg text-blue-900"
-            >
-              {formatLongDate(post.publishedAt, post.locale)}
-            </time>
-          </div>
-
           {post.hero && (
             <figure className="flex flex-col gap-8">
               <ZoomableImage
@@ -113,7 +107,7 @@ export const PostDetailView = async ({ post }: { post: Post }) => {
           />
         </article>
 
-        <AccessAside />
+        <AccessAside className="mt-0" />
       </Container>
     </ImageViewer>
   );

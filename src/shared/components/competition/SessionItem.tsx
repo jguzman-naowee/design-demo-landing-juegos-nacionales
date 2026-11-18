@@ -12,6 +12,8 @@ export const SessionItem = async ({ session }: { session: Session }) => {
   const event = getEvent(session.eventId);
   if (!event) return null;
   const result = getResult(session.id);
+  const isFinal = session.round === "Final";
+  const venue = getVenue(session.venueId)?.name ?? "";
   // Misma regla que el podio de la prueba: solo la final oficial reparte medallas.
   const medals = event.awardsMedals && result?.kind === "ranking" && !result.provisional && session.round === "Final";
 
@@ -21,7 +23,8 @@ export const SessionItem = async ({ session }: { session: Session }) => {
       category={event.category}
       gender={event.gender}
       genderLabel={t(`competition.gender.${genderSlugOf(event.gender)}`)}
-      meta={`${session.round} · ${getVenue(session.venueId)?.name ?? ""}`}
+      finalLabel={isFinal ? session.round : undefined}
+      meta={isFinal ? venue : `${session.round} · ${venue}`}
       status={<SessionStatusLabel status={session.status} />}
       href={`/resultados/${event.id}`}
       hrefLabel={t("event.viewFull")}

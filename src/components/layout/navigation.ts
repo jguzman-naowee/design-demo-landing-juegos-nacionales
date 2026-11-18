@@ -1,69 +1,57 @@
-import type { LucideIcon } from "lucide-react";
-import { CalendarDays } from "lucide-react";
+import { ROUTES, type RouteId } from "@/config/routes";
 import type { TranslationKey } from "@/i18n/dictionary";
 
 /**
- * Navegación del sitio. Fuente única para el header y la barra sticky, que
- * deben mostrar exactamente los mismos enlaces.
- *
- * Vive en código y no en el CMS porque es la estructura del sitio, no
- * contenido: el CMS Central de esta landing sirve noticias y medios.
+ * Navegación del sitio (opción A del lienzo de Jorge, 2026-11). Solo dice qué
+ * rutas van en cada grupo; `href`, rótulo y subtítulo salen de `config/routes`.
  */
 
-export interface NavItem {
-  /** Clave del diccionario, no el texto: el rótulo se traduce al pintarlo. */
-  labelKey: TranslationKey;
+export interface NavEntry {
+  id: RouteId;
   href: string;
-  /**
-   * Enlaces del desplegable. Con `children`, el elemento se renderiza como
-   * disparador de submenú; sin ellos, como enlace normal.
-   *
-   * El propio `href` sigue siendo un destino válido: el submenú es un atajo a sus
-   * secciones, no la única forma de llegar.
-   */
-  children?: { labelKey: TranslationKey; href: string; icon?: LucideIcon; featured?: boolean }[];
+  labelKey: TranslationKey;
+  hintKey?: TranslationKey;
 }
 
+export interface NavItem {
+  /** Identificador estable del apartado; con `children` no navega. */
+  id: string;
+  labelKey: TranslationKey;
+  /** Destino propio, solo en los apartados sin desplegable. */
+  entry?: NavEntry;
+  children?: NavEntry[];
+}
+
+const entry = (id: RouteId): NavEntry => {
+  const { href, labelKey, hintKey } = ROUTES[id] as { href: string; labelKey: TranslationKey; hintKey?: TranslationKey };
+  return { id, href, labelKey, hintKey };
+};
+
+const group = (id: string, labelKey: TranslationKey, routes: RouteId[]): NavItem => ({
+  id,
+  labelKey,
+  children: routes.map(entry),
+});
+
 export const NAV_ITEMS: NavItem[] = [
-  {
-    labelKey: "nav.games",
-    // El disparador es un `<button>` (ver `NavDropdown`): este `href` no navega,
-    // solo actúa de identificador estable del apartado. A diferencia de Soporte,
-    // «Los Juegos» no tiene página propia — sus categorías SON el menú, así que no
-    // se repite un enlace al apartado como primera entrada.
-    href: "/los-juegos",
-    children: [
-      { labelKey: "nav.gamesHistory", href: "/historia" },
-      { labelKey: "nav.healthManuals", href: "/manuales-salud" },
-      // Los manuales de competencia viven en «Deportes»: repetirlos aquí encendía
-      // los dos apartados a la vez en `/deportes`.
-      { labelKey: "nav.resolutionsBulletins", href: "/boletines" },
-      { labelKey: "nav.enrollmentSchedule", href: "/cronograma", icon: CalendarDays, featured: true },
-    ],
-  },
-  // Una sola vista: según el estado de cada prueba muestra programación o resultado.
-  { labelKey: "nav.scheduleResults", href: "/calendario-resultados" },
-  // Deportes con pictograma, manual y programación (`/calendario/[deporte]`).
-  { labelKey: "nav.sports", href: "/deportes" },
-  { labelKey: "nav.athletes", href: "/deportistas" },
-  {
-    labelKey: "nav.support",
-    href: "/soporte",
-    children: [
-      { labelKey: "nav.support", href: "/soporte" },
-      { labelKey: "nav.directory", href: "/soporte?seccion=directorio" },
-      // Oculto a pedido de diseño (2026-08-10).
-      // { labelKey: "nav.pqrs", href: "/soporte?seccion=pqrs" },
-    ],
-  },
+  group("games", "nav.games", [
+    "history",
+    "venues",
+    "delegations",
+    "mascot",
+    "documentation",
+    "enrollmentSchedule",
+  ]),
+  // Cada entrada lleva subtítulo (`hintKey`): son las secciones de datos en vivo.
+  group("competition", "nav.competition", ["scheduleResults", "medals", "sports", "athletes"]),
+  { id: "news", labelKey: "nav.news", entry: entry("news") },
+  // El Directorio va primero, para orientar hacia la organización antes que al soporte.
+  group("support", "nav.techSupport", ["directory", "support"]),
 ];
 
 /**
- * Acción principal del header. Lleva fuera del sitio, a la plataforma deportiva
- * donde se inicia sesión, así que su `href` es absoluto y no una ruta de aquí.
- *
- * Entra por el gateway con `login_type`/`event_id` para que Keycloak muestre el
- * login personalizado del evento (banner + nombre) en vez del genérico.
+ * Acción principal del header: sale a la plataforma deportiva, por el gateway con
+ * `login_type`/`event_id` para que Keycloak muestre el login del evento.
  */
 export const MAIN_ACTION = {
   labelKey: "nav.login",

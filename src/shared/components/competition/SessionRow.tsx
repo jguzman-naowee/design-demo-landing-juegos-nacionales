@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Mars, Venus } from "lucide-react";
+import { ChevronDown, ChevronRight, Mars, Trophy, Venus } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { CompetitionEvent } from "@/modules/competition/types";
@@ -11,6 +11,8 @@ interface SessionRowProps {
   genderLabel: string;
   /** «Final · Estadio El Campín». */
   meta: string;
+  /** Texto de la etiqueta destacada; solo se pasa en la final. */
+  finalLabel?: string;
   status: ReactNode;
   /** Página de la prueba completa. */
   href: string;
@@ -21,7 +23,7 @@ interface SessionRowProps {
 
 const CHIP = "inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-xs font-bold text-ink-soft";
 
-const Head = ({ event, category, gender, genderLabel, meta, status }: SessionRowProps) => (
+const Head = ({ event, category, gender, genderLabel, meta, finalLabel, status }: SessionRowProps) => (
   <>
     <span className="min-w-0 flex-1">
       <span className="flex flex-wrap items-center gap-2">
@@ -34,7 +36,15 @@ const Head = ({ event, category, gender, genderLabel, meta, status }: SessionRow
           {genderLabel}
         </span>
       </span>
-      <span className="mt-1.5 block text-xs text-neutral-600">{meta}</span>
+      <span className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-sm text-neutral-600">
+        {finalLabel && (
+          <span className="inline-flex items-center gap-1 rounded-md bg-brand-primary-100 px-2 py-0.5 text-xs font-extrabold tracking-wide text-brand-primary-dark uppercase">
+            <Trophy aria-hidden className="size-3.5" />
+            {finalLabel}
+          </span>
+        )}
+        {meta}
+      </span>
     </span>
     <span className="shrink-0 self-center">{status}</span>
   </>

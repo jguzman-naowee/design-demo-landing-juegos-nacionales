@@ -14,16 +14,16 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 /**
- * Entrada por el lateral de accesos: listado de instructivos. `/deportes` ya no
- * comparte esta vista (tiene la suya, con pictogramas y programación). La ruta se
- * conserva porque cambiarla rompería los enlaces ya repartidos.
+ * Entrada por el lateral de accesos. Comparte vista con `/deportes`, al que se
+ * llega desde el menú principal: son la misma página vista desde dos sitios. La
+ * ruta se conserva aunque la sección ya no se llame Reglamentos — cambiarla pide
+ * un redirect y rompería los enlaces ya repartidos.
+  *
+ * RAMA DE COPIA CONGELADA. En `main` esta página lee los filtros de la URL y se
+ * los pasa a la vista, que recorta en el servidor. Aquí no puede: Pages sirve
+ * archivos, no ejecuta nada. Los filtros los lee `DocumentsBrowser` en el
+ * navegador, así que la página ya no recibe `searchParams`.
  */
-export default async function RegulationsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string; tipo?: string; q?: string }>;
-}) {
-  const { page, tipo, q } = await searchParams;
-
-  return <SportsManualsView href="/reglamento" page={page} tipo={tipo} q={q} />;
+export default async function RegulationsPage() {
+  return <SportsManualsView href="/reglamento" />;
 }

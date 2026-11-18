@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
-import { isHrefActive, isNavItemActive } from "./navActive";
+import { isEntryActive, isNavItemActive } from "./navActive";
 import type { NavItem } from "./navigation";
 
 /**
@@ -21,9 +21,8 @@ import type { NavItem } from "./navigation";
  * el `hover` no existe y un menú que se abre al roce es una trampa, así que ahí
  * manda el clic.
  *
- * El disparador es un `<button>` y el enlace a la sección va como primera entrada
- * del submenú: un elemento que abre algo y además navega deja al usuario sin saber
- * qué va a pasar al pulsarlo.
+ * El disparador es un `<button>` que no navega: un elemento que abre algo y además
+ * navega deja al usuario sin saber qué va a pasar al pulsarlo.
  */
 export const NavDropdown = ({ item }: { item: NavItem }) => {
   const t = useT();
@@ -77,7 +76,7 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
         className={cn(
-          "inline-flex h-12 cursor-pointer items-center gap-2 rounded-control px-3 text-base xl:px-4 text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+          "inline-flex h-12 cursor-pointer items-center gap-2 rounded-control px-2 text-base whitespace-nowrap xl:px-4 text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
           active ? "font-extrabold" : "font-semibold",
         )}
       >
@@ -118,6 +117,10 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
       <div
         className={cn(
           "absolute top-full left-0 z-50 w-max min-w-56",
+          // drop-shadow en el contenedor: el clip-path del panel recorta su propio box-shadow.
+          // El recorte arriba (inset 0) deja la sombra solo a los lados y hacia abajo.
+          open &&
+            "[clip-path:inset(0_-40px_-60px_-40px)] drop-shadow-[0_14px_18px_rgba(20,24,50,0.38)]",
           !open && "pointer-events-none",
         )}
       >
@@ -152,7 +155,7 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
               : `inset(0 0 100% 0 round 0 0 ${PANEL_RADIUS}px ${PANEL_RADIUS}px)`,
           }}
           className={cn(
-            "overflow-hidden bg-chrome-surface shadow-[0_10px_20px_-6px_rgba(40,40,52,0.28)]",
+            "overflow-hidden bg-chrome-surface",
             "rounded-b-container transition-[clip-path] duration-200 ease-out",
           )}
         >
@@ -162,22 +165,32 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
               open ? "translate-y-0" : "-translate-y-2",
             )}
           >
-            {item.children?.map((child) => (
-              <li key={child.href} className="border-b border-border-soft last:border-b-0">
-                <Link
-                  href={child.href}
-                  onClick={() => setOpen(false)}
-                  aria-current={isHrefActive(pathname, child.href) ? "page" : undefined}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-4 py-2.5 text-sm text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
-                    isHrefActive(pathname, child.href) || child.featured ? "font-extrabold" : "font-semibold",
-                  )}
+            {item.children?.map((child) => {
+              const current = isEntryActive(pathname, child);
+              return (
+                <li
+                  key={child.href}
+                  className="border-b border-border-soft last:border-b-0"
                 >
-                  {child.icon && <child.icon aria-hidden className="size-4 shrink-0" />}
-                  {t(child.labelKey)}
-                </Link>
-              </li>
-            ))}
+                  <Link
+                    href={child.href}
+                    onClick={() => setOpen(false)}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 flex-col justify-center rounded-lg px-4 py-2.5 text-sm text-neutral-900 transition-colors duration-150 hover:bg-chrome-hover",
+                      current ? "font-extrabold" : "font-semibold",
+                    )}
+                  >
+                    {t(child.labelKey)}
+                    {child.hintKey && (
+                      <span className="mt-0.5 text-xs font-normal text-neutral-600">
+                        {t(child.hintKey)}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

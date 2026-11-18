@@ -220,7 +220,6 @@ const DOCUMENT_GROUPS = {
     name: "Instructivos de competencia",
     slug: "instructivos",
   },
-  salud: { id: "group-4", name: "Manuales de salud", slug: "salud" },
 } as const;
 
 /** Clasificación de los reglamentos: son las pestañas de `/reglamento`. */
@@ -307,6 +306,14 @@ const FIXTURE_INSTRUCTIVES: [string, string, keyof typeof SPORT_KINDS][] = [
 ];
 
 /**
+ * Los deportes de «Deportes y manuales», para quien necesite la lista sin los
+ * documentos (hoy, el modelo de la final en `modules/competition`).
+ */
+export const INSTRUCTIVE_SPORTS = FIXTURE_INSTRUCTIVES.map(
+  ([slug, name, kind]) => ({ slug, name, isTeam: kind === "conjunto" }),
+);
+
+/**
  * Los PDF se sirven desde `public/instructivos/` y NO desde `/documentos/`, que
  * es la carpeta que `isUnpublishedAsset` da por pendiente. Estos existen, así que
  * el enlace tiene que abrir.
@@ -314,12 +321,16 @@ const FIXTURE_INSTRUCTIVES: [string, string, keyof typeof SPORT_KINDS][] = [
 export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
   ([file, sport, kind], index) => ({
     id: `instructive-${index + 1}`,
-    title: `Instructivo de competencia de ${sport} 2027`,
+    // El deporte va primero: es lo que se busca con la vista y lo que distingue
+    // una fila de otra. Empezando por «Instructivo de competencia» las 52 filas
+    // arrancaban igual y había que leer hasta la mitad para saber cuál era.
+    title: `${sport} - Instructivo de competencia 2027`,
     url: `/instructivos/${file}.pdf`,
     publishedAt: "2026-08-11T12:00:00.000Z",
     group: { ...DOCUMENT_GROUPS.instructivos },
     category: { ...SPORT_KINDS[kind] },
-    // El nombre del archivo ya es el slug del deporte: evita otra lista paralela.
+    // El nombre del archivo ya ES el slug del deporte, así que da también el
+    // icono de la fila sin abrir una segunda lista que mantener en paralelo.
     sportSlug: file,
     sportName: sport,
     locale: DEFAULT_LOCALE,
@@ -371,49 +382,10 @@ const fixtureBulletins: DocumentFile[] = [
   },
 ];
 
-/**
- * Manuales de salud, el listado de `/manuales-salud`.
- *
- * DE DEMOSTRACIÓN: los títulos son plausibles para unos Juegos, pero los archivos
- * no existen. Van a `/documentos/`, así que `isUnpublishedAsset` los marca como
- * pendientes y ningún enlace abre una pestaña rota. Se sustituyen por los
- * manuales reales en cuanto el negocio los entregue — no se clonan estos para
- * fabricar más.
- *
- * Son diez para que el paginador aparezca: con ocho por página, nueve o menos no
- * lo sacan.
- *
- * Las fechas van descendentes en el mismo orden del array, que es el orden en que
- * se listan.
- */
-const fixtureHealthManuals: DocumentFile[] = [
-  "Manual de atención médica y servicios de salud",
-  "Protocolo de control al dopaje",
-  "Manual de bioseguridad en escenarios deportivos",
-  "Guía de primeros auxilios en competencia",
-  "Protocolo de atención de lesiones y traslados",
-  "Manual de nutrición e hidratación del deportista",
-  "Guía de salud mental y acompañamiento psicológico",
-  "Protocolo de clasificación funcional para-deportiva",
-  "Manual de prevención de lesiones",
-  "Guía de atención en salud para delegaciones",
-].map((title, index) => ({
-  id: `health-${index + 1}`,
-  title: `${title} 2027`,
-  url: `/documentos/salud-${index + 1}.pdf`,
-  // Una semana menos por cada uno, para que el orden por fecha sea el del array.
-  publishedAt: new Date(
-    Date.UTC(2026, 5, 30, 12) - index * 7 * 24 * 60 * 60 * 1000,
-  ).toISOString(),
-  group: { ...DOCUMENT_GROUPS.salud },
-  locale: DEFAULT_LOCALE,
-}));
-
 /** Todo lo descargable en una sola colección, como lo servirá el CMS. */
 export const fixtureDocuments: DocumentFile[] = [
   ...fixtureBulletins,
   ...fixtureInstructives,
-  ...fixtureHealthManuals,
 ];
 
 /**

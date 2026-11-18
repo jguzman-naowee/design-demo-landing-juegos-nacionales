@@ -1,12 +1,14 @@
+import { Suspense } from "react";
 import { AccessAside } from "@/components/layout/AccessAside";
-import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
 import { content } from "@/content/services";
 import type { PostSort } from "@/content/services/contentSource";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { PageHero } from "@/shared/components/PageHero";
 import { NewsFilters } from "../components/NewsFilters";
 import { NewsListCard } from "../components/NewsListCard";
 import { getT } from "@/i18n/server";
+import { crumb, ROUTES } from "@/config/routes";
 
 const PAGE_SIZE = 6;
 
@@ -54,35 +56,33 @@ export const NewsListView = async ({
 
   const hasFilters = Boolean(search || authorId || categorySlug);
 
+  const title = t(ROUTES.news.labelKey);
+
   return (
-    <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
+    <>
+    <PageHero
+      crumbs={[crumb(t, "home", "nav.home"), { label: title }]}
+      title={title}
+      description={t("news.subtitle")}
+    />
+    <Container className="flex gap-6 pt-10 pb-24 md:pt-14 md:pb-32">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <Breadcrumb
-          items={[{ label: t("breadcrumb.home"), href: "/" },
-            { label: t("page.news") },]}
-        />
 
-        <div className="flex flex-col">
-          <h1 className="font-display text-display-sm text-neutral-900">
-            Noticias
-          </h1>
-          <p className="text-title-lg text-blue-900">
-            {t("news.subtitle")}
-          </p>
-        </div>
-
-        <NewsFilters
-          page={result.page}
-          totalPages={result.totalPages}
-          categories={categories.map((category) => ({
-            value: category.slug,
-            label: category.name,
-          }))}
-          authors={authors.map((author) => ({
-            value: author.id,
-            label: author.name,
-          }))}
-        />
+        {/* `Suspense` es requisito de Next para `useSearchParams` en la copia congelada. */}
+        <Suspense fallback={<div className="h-11" />}>
+          <NewsFilters
+            page={result.page}
+            totalPages={result.totalPages}
+            categories={categories.map((category) => ({
+              value: category.slug,
+              label: category.name,
+            }))}
+            authors={authors.map((author) => ({
+              value: author.id,
+              label: author.name,
+            }))}
+          />
+        </Suspense>
 
         {/* El encabezado y los filtros se conservan con el listado vacío: sin
             ellos no habría forma de deshacer el filtro que lo dejó así. */}
@@ -106,7 +106,8 @@ export const NewsListView = async ({
         )}
       </div>
 
-      <AccessAside />
+      <AccessAside className="mt-0" />
     </Container>
+    </>
   );
 };

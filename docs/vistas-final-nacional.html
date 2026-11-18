@@ -80,6 +80,15 @@
   .texto li { margin: 3px 0; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--azul-50); color: var(--azul); border: 1px solid var(--azul-100); }
+  .hecho { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #e4f4e5; color: var(--verde-osc); }
+  .pend { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #fdebd5; color: #9a5b00; }
+  .tabla-simple { width: 100%; border-collapse: collapse; background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; overflow: hidden; font-size: 14px; }
+  .tabla-simple th, .tabla-simple td { padding: 9px 12px; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+  .tabla-simple thead th { font-size: 12px; background: var(--fondo); color: var(--t600); text-transform: uppercase; letter-spacing: .06em; }
+  .menu-barra { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .menu-barra .grupo { background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; flex: 1 1 220px; }
+  .menu-barra .grupo b { display: block; font-size: 14px; margin-bottom: 6px; }
+  .menu-barra ul { margin: 0; padding-left: 18px; font-size: 14px; }
   .vacio { background: #fff7e0; border: 1px dashed #e8c76a; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
 
   /* Maquetas (wireframes) */
@@ -163,9 +172,11 @@
     <a href="#v3">3 Prueba</a>
     <a href="#v4">4 (en la 1)</a>
     <a href="#v5">5 Medallero</a>
-    <a href="#v6">6 Escenarios</a>
-    <a href="#v7">7 Delegación</a>
-    <a href="#v8">8 Deportista</a>
+    <a href="#v6">6 Sedes y escenarios</a>
+    <a href="#v7">7 Delegación (retirada)</a>
+    <a href="#v8">8 Deportistas</a>
+    <a href="#deportes">Deportes y manuales</a>
+    <a href="#enlaces">Enlaces internos</a>
     <a href="#matriz">Qué información usa cada una</a>
     <a href="#preguntas">Por decidir</a>
   </div>
@@ -175,37 +186,61 @@
 
 <section id="recorrido">
   <h2>Cómo se recorre</h2>
-  <p class="sub">Una persona llega por una de dos puertas: «qué se juega y cuándo» o «cómo va cada delegación». Las dos terminan en la ficha de un deportista.</p>
+  <p class="sub">Una persona llega por una de dos puertas: «qué se juega y cuándo» o «cómo va cada delegación». La ficha de delegación se retiró, así que la segunda puerta pasa por el medallero y el listado de deportistas filtrado.</p>
   <div class="rutas">
     <div class="ruta">
       <h3>Puerta 1 · Qué se juega</h3>
       <ol>
-        <li><b>Calendario y resultados</b>: todos los deportes, día por día</li>
-        <li><b>Deporte</b>: sus pruebas y partidos</li>
-        <li><b>Prueba</b>: resultado, podio y quiénes compitieron</li>
-        <li><b>Deportista</b></li>
+        <li><b>Calendario y resultados</b> (<code>/calendario-resultados</code>): todos los deportes, día por día</li>
+        <li><b>Deporte</b> (<code>/calendario/[deporte]</code>): sus pruebas y partidos</li>
+        <li><b>Prueba</b> (<code>/resultados/[prueba]</code>): resultado, podio y quiénes compitieron</li>
+        <li><b>Deportista</b> (<code>/deportistas/[id]</code>) o <b>sede</b> (<code>/sedes</code>)</li>
       </ol>
     </div>
     <div class="ruta">
       <h3>Puerta 2 · Cómo va mi delegación</h3>
       <ol>
-        <li><b>Medallero</b>: el ranking de delegaciones</li>
-        <li><b>Delegación</b>: sus medallas, deportes y deportistas</li>
-        <li><b>Deportista</b></li>
+        <li><b>Medallero</b> (<code>/medallero</code>): el ranking de delegaciones</li>
+        <li><b>Deportistas</b> filtrados por delegación (<code>/deportistas?delegacion=…</code>)</li>
+        <li><b>Deportista</b> (<code>/deportistas/[id]</code>)</li>
       </ol>
     </div>
     <div class="ruta">
       <h3>Apoyo</h3>
       <ol>
-        <li><b>Escenarios</b>: dónde se juega cada cosa en Bogotá</li>
+        <li><b>Sedes y escenarios</b> (<code>/sedes</code>): dónde se juega cada cosa en Bogotá</li>
+        <li><b>Deportes y manuales</b> (<code>/deportes</code>): pictograma, manual y programación de cada deporte</li>
+        <li><b>Delegaciones</b> (<code>/delegaciones</code>): las banderas, sin enlace a una ficha</li>
       </ol>
     </div>
   </div>
+  <h3 style="margin:26px 0 0;font-size:18px">El menú elegido (opción A)</h3>
+  <p class="sub" style="margin:4px 0 0">La barra tiene cuatro apartados; dos son desplegables más el acceso directo a Noticias y el desplegable de soporte. Sale de <code>src/components/layout/navigation.ts</code>.</p>
+  <div class="menu-barra">
+    <div class="grupo"><b>Los Juegos ▾</b><ul><li>Historia</li><li>Sedes y escenarios</li><li>Delegaciones</li><li>Mascota</li><li>Documentación</li><li>Cronograma de inscripciones</li></ul></div>
+    <div class="grupo"><b>Competencia ▾</b><ul><li>Calendario y resultados</li><li>Medallero</li><li>Deportes y manuales</li><li>Deportistas</li></ul></div>
+    <div class="grupo"><b>Noticias</b><ul><li>Enlace directo, sin desplegable</li></ul></div>
+    <div class="grupo"><b>Soporte técnico ▾</b><ul><li>Directorio</li><li>Soporte</li></ul></div>
+  </div>
+  <p class="sub" style="margin-top:12px">Rutas viejas que se conservan como redirección: <code>/resultados</code> → <code>/calendario-resultados</code>, <code>/escenarios</code> → <code>/sedes</code>, <code>/calendario</code> → <code>/deportes</code>.</p>
 </section>
 
 <section id="reparto">
   <h2>Quién hace qué</h2>
-  <p class="sub">Las 8 vistas se reparten en dos mitades. Cada mitad lista las vistas y los datos que necesita; los datos ya están en el repo como ejemplo.</p>
+  <p class="sub">Las 8 vistas se reparten en dos mitades. Los datos ya están en el repo como ejemplo: 52 deportes, 34 delegaciones y 7 escenarios.</p>
+  <table class="tabla-simple" style="margin-bottom:18px">
+    <thead><tr><th>Vista</th><th>Ruta</th><th>Quién</th><th>Estado en el código</th></tr></thead>
+    <tbody>
+      <tr><td>1 Calendario y resultados (con la 4)</td><td><code>/calendario-resultados</code> · <code>/resultados</code> redirige</td><td>Jorge</td><td>Construida</td></tr>
+      <tr><td>2 Deporte</td><td><code>/calendario/[deporte]</code></td><td>Jorge</td><td>Construida</td></tr>
+      <tr><td>3 Prueba y resultado</td><td><code>/resultados/[prueba]</code></td><td>Jorge</td><td>Construida</td></tr>
+      <tr><td>5 Medallero</td><td><code>/medallero</code></td><td>Isa</td><td>Construida</td></tr>
+      <tr><td>6 Sedes y escenarios</td><td><code>/sedes</code> · <code>/escenarios</code> redirige</td><td>Isa</td><td>Construida</td></tr>
+      <tr><td>7 Ficha de delegación</td><td>(sin ruta)</td><td>Isa</td><td>Retirada a propósito: delegaciones = banderas sin enlace</td></tr>
+      <tr><td>8 Deportistas</td><td><code>/deportistas</code> · <code>/deportistas/[id]</code></td><td>Isa</td><td>Construida</td></tr>
+      <tr><td>Deportes y manuales</td><td><code>/deportes</code></td><td>Jorge</td><td>Construida (52 deportes)</td></tr>
+    </tbody>
+  </table>
   <div class="reparto">
     <div class="persona jorge">
       <h3>Jorge · vistas 1 a 4</h3>
@@ -225,19 +260,19 @@
       </ul>
     </div>
     <div class="persona isa">
-      <h3>Isa · vistas 5 a 8</h3>
+      <h3>Isa · vistas 5, 6 y 8</h3>
       <p class="quien">«Cómo va mi delegación»: la puerta de las personas y los lugares.</p>
       <ul>
         <li><b>5 Medallero</b>: ranking de delegaciones</li>
-        <li><b>6 Escenarios</b>: dónde se juega y cómo llegar</li>
-        <li><b>7 Delegación</b>: medallas, deportes y deportistas</li>
-        <li><b>8 Deportista</b>: la ficha y sus pruebas</li>
+        <li><b>6 Sedes y escenarios</b>: dónde se juega y cómo llegar</li>
+        <li><b>7 Delegación</b>: retirada; las delegaciones son banderas sin enlace</li>
+        <li><b>8 Deportistas</b>: el listado y la ficha con sus pruebas</li>
       </ul>
       <h4>Datos que necesita</h4>
       <ul>
         <li>Medallas por delegación y por deporte</li>
-        <li>Escenarios con foto, dirección y accesibilidad</li>
-        <li>Delegaciones con bandera y sus deportistas</li>
+        <li>Sedes y escenarios con foto, dirección y accesibilidad</li>
+        <li>Delegaciones con bandera</li>
         <li>Deportistas con sus inscripciones y medallas</li>
       </ul>
     </div>
@@ -269,21 +304,21 @@
           <li>Una ficha por día de la final (con «Hoy» marcado y un punto si el día tiene pruebas). Abre en el día en curso.</li>
           <li>Dentro del día, un acordeón por deporte; los que tienen algo en juego van primero.</li>
           <li>Cada prueba trae hora, escenario, ronda y estado. <b>La vista no distingue entre calendario y resultado</b>: si la prueba ya se jugó, la fila se abre y muestra el resultado; si no, solo la programación.</li>
-          <li>Cada fila lleva a la vista de la prueba (vista 3).</li>
+          <li>Cada fila lleva a la vista de la prueba (vista 3) y, al abrirla, a la ficha de cada deportista. El título del deporte todavía no enlaza a la vista 2.</li>
         </ul>
         <h4>Filtros</h4>
-        <p>Deporte, delegación y estado. El día se elige con las fichas.</p>
+        <p>Deporte, prueba, género, ronda, delegación y estado, guardados en la dirección (parámetros en castellano) para poder compartir el enlace. El día se elige con las fichas.</p>
         <h4>Si todavía no hay datos</h4>
         <p class="vacio">Se mantienen el título, los filtros y las fichas de día. Sin datos: «Aún no hay actividades programadas para esta jornada». Con filtros puestos: «No hay resultados para los filtros seleccionados».</p>
         <h4>En el menú</h4>
-        <p>Es un solo acceso: «Calendario y resultados», entre «Los Juegos» y «Deportes». El cronograma que había antes (cierres de inscripción) pasó a «Los Juegos» como «Cronograma de inscripciones».</p>
+        <p>Va en el desplegable «Competencia», primero, junto a Medallero, Deportes y manuales y Deportistas. El cronograma que había antes (cierres de inscripción) pasó a «Los Juegos» como «Cronograma de inscripciones».</p>
       </div>
     </div>
   </article>
 
   <!-- 2 -->
   <article class="vista" id="v2">
-    <div class="vista-head"><span class="num">2</span><h3>Deporte</h3><span class="ruta-url">/calendario/[deporte]</span><span class="dueno jorge">Jorge</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">2</span><h3>Deporte</h3><span class="ruta-url">/calendario/[deporte] · /calendario → /deportes</span><span class="dueno jorge">Jorge</span><span class="estado nueva">Nueva</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
@@ -298,7 +333,7 @@
         <p>Entrar a un deporte y ver todas sus pruebas o partidos, día por día.</p>
         <h4>Qué muestra</h4>
         <ul>
-          <li>Nombre, tipo (individual o de conjunto) y pictograma del deporte.</li>
+          <li>Nombre, tipo (individual o de conjunto) y pictograma del deporte, con sus manuales y la vuelta a «Deportes y manuales».</li>
           <li>Pestañas por día y, dentro de cada una, la lista por hora.</li>
           <li>Por prueba: hora, categoría y sexo, escenario, ronda y estado.</li>
         </ul>
@@ -382,23 +417,23 @@
         <ul>
           <li>Ranking de delegaciones con oro, plata, bronce y total.</li>
           <li>Se ordena por oros; ante empate, plata y luego bronce.</li>
-          <li>Clic en una delegación abre su ficha.</li>
+          <li>Clic en una delegación abre el listado de deportistas filtrado por esa delegación (no hay ficha de delegación).</li>
         </ul>
         <h4>Filtros</h4>
         <p>Por deporte: el mismo ranking, pero solo con las medallas de ese deporte.</p>
         <h4>Si todavía no hay datos</h4>
-        <p class="vacio">Las 33 delegaciones con ceros y la nota «Las medallas aparecen al terminar las primeras pruebas». Nunca cifras inventadas.</p>
+        <p class="vacio">Las 34 delegaciones con ceros y la nota «Las medallas aparecen al terminar las primeras pruebas». Nunca cifras inventadas.</p>
       </div>
     </div>
   </article>
 
   <!-- 6 -->
   <article class="vista" id="v6">
-    <div class="vista-head"><span class="num">6</span><h3>Escenarios</h3><span class="ruta-url">/escenarios</span><span class="dueno isa">Isa</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">6</span><h3>Sedes y escenarios</h3><span class="ruta-url">/sedes · /escenarios → /sedes</span><span class="dueno isa">Isa</span><span class="estado nueva">Nueva</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
-        <p class="mt">Escenarios</p>
+        <p class="mt">Sedes y escenarios</p>
         <div class="tarjetas">
           <div class="tarjeta"><div class="foto"></div><div class="in"><b>Estadio de Atletismo</b><div class="barra m"></div><div class="barra s"></div></div></div>
           <div class="tarjeta"><div class="foto"></div><div class="in"><b>Coliseo Cubierto</b><div class="barra m"></div><div class="barra s"></div></div></div>
@@ -411,46 +446,36 @@
         <p>Saber dónde se juega cada deporte y cómo llegar.</p>
         <h4>Qué muestra</h4>
         <ul>
-          <li>Una tarjeta por escenario: foto, nombre, localidad y dirección.</li>
-          <li>Los deportes que se juegan allí, como etiquetas.</li>
+          <li>Las sedes con sus escenarios (7 de ejemplo); cada escenario en una tarjeta con nombre, localidad y dirección.</li>
+          <li>Los deportes que se juegan allí, como etiquetas con pictograma (aún sin enlace al deporte).</li>
           <li>Un enlace «Cómo llegar» y, si hace falta, la accesibilidad del lugar (importa mucho en los Paranacionales).</li>
         </ul>
         <h4>Si todavía no hay datos</h4>
-        <p class="vacio">Hoy no hay escenarios cargados en Bogotá: la vista dice «Los escenarios se publican pronto».</p>
+        <p class="vacio">Si no hay escenarios cargados, la vista dice «Los escenarios se publican pronto».</p>
       </div>
     </div>
   </article>
 
   <!-- 7 -->
   <article class="vista" id="v7">
-    <div class="vista-head"><span class="num">7</span><h3>Delegación</h3><span class="ruta-url">/delegaciones/[departamento]</span><span class="dueno isa">Isa</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-head"><span class="num">7</span><h3>Ficha de delegación</h3><span class="ruta-url">(sin ruta)</span><span class="dueno isa">Isa</span><span class="estado rehace">Retirada a propósito</span></div>
     <div class="vista-body">
-      <div class="maqueta"><div class="pagina">
-        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
-        <div class="fila" style="border:0"><span class="bandera"></span><div><p class="mt" style="margin:0">Antioquia</p><span>38 deportistas · 14 deportes</span></div></div>
-        <div class="medallas3"><div class="m-o">16<small>Oro</small></div><div class="m-p">14<small>Plata</small></div><div class="m-b">11<small>Bronce</small></div></div>
-        <div class="tabs"><span class="on">Deportistas</span><span>Resultados</span><span>Deportes</span></div>
-        <div class="fila"><span class="avatar" style="width:26px;height:26px"></span><div style="flex:1"><b>Camilo Duque</b><br><span>Atletismo</span></div></div>
-        <div class="fila"><span class="avatar" style="width:26px;height:26px"></span><div style="flex:1"><b>Valentina Ospina</b><br><span>Natación</span></div></div>
-      </div></div>
       <div class="texto">
-        <h4>Para qué sirve</h4>
-        <p>Seguir a una delegación: cómo le va y quiénes la representan.</p>
-        <h4>Qué muestra</h4>
+        <h4>Qué pasó con esta vista</h4>
+        <p>No se construye. Las delegaciones son solo las banderas de <code>/delegaciones</code> (sección de «Los Juegos») y no enlazan a ninguna ficha.</p>
+        <h4>Qué la reemplaza</h4>
         <ul>
-          <li>Bandera, nombre, cuántos deportistas y en cuántos deportes compite.</li>
-          <li>Sus medallas de oro, plata y bronce.</li>
-          <li>Tres pestañas: sus deportistas, sus resultados y sus deportes.</li>
+          <li>En el medallero, clic en una delegación abre el listado de deportistas filtrado por ella.</li>
+          <li>En la ficha de un deportista, su delegación lleva a ese mismo listado filtrado.</li>
         </ul>
-        <h4>Si todavía no hay datos</h4>
-        <p class="vacio">Se ve la delegación con sus deportistas; las medallas en cero y la pestaña de resultados con «Aún no hay resultados».</p>
+        <p>El número 7 se deja a propósito para no renumerar la vista 8.</p>
       </div>
     </div>
   </article>
 
   <!-- 8 -->
   <article class="vista" id="v8">
-    <div class="vista-head"><span class="num">8</span><h3>Deportista</h3><span class="ruta-url">/deportistas · /deportistas/[id]</span><span class="dueno isa">Isa</span><span class="estado existe">Existe el listado · falta la ficha</span></div>
+    <div class="vista-head"><span class="num">8</span><h3>Deportistas</h3><span class="ruta-url">/deportistas · /deportistas/[id]</span><span class="dueno isa">Isa</span><span class="estado existe">Listado y ficha construidos</span></div>
     <div class="vista-body">
       <div class="maqueta"><div class="pagina">
         <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
@@ -463,16 +488,58 @@
       <div class="texto">
         <h4>Para qué sirve</h4>
         <p>Ver a una persona: su delegación, sus pruebas y cómo le fue.</p>
-        <h4>Qué cambia respecto a hoy</h4>
+        <h4>Qué hay</h4>
         <ul>
-          <li><b>El listado ya existe</b> (1.037 deportistas de ejemplo, con filtros y paginación). Se le añade que cada nombre abra su ficha, y que la delegación y el deporte lleven a sus vistas.</li>
-          <li><b>La ficha es nueva</b>: nombre, delegación, deporte, medallas y la lista de sus pruebas con resultado.</li>
+          <li><b>El listado</b> (1.037 deportistas de ejemplo, con filtros y paginación): cada nombre abre su ficha.</li>
+          <li><b>La ficha</b>: nombre, delegación, deporte, medallas y la lista de sus pruebas con resultado; la delegación lleva al listado filtrado.</li>
         </ul>
         <h4>Si todavía no hay datos</h4>
         <p class="vacio">Ficha con nombre, delegación y deporte; sus pruebas dicen «Fecha por confirmar» hasta que haya programación.</p>
       </div>
     </div>
   </article>
+
+  <!-- Deportes y manuales -->
+  <article class="vista" id="deportes">
+    <div class="vista-head"><span class="num">+</span><h3>Deportes y manuales</h3><span class="ruta-url">/deportes</span><span class="dueno jorge">Jorge</span><span class="estado nueva">Unificada</span></div>
+    <div class="vista-body">
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Un solo índice de los 52 deportes: pictograma, manual y programación de cada uno. No es una de las 8 vistas; absorbe el índice de deportes que había en <code>/calendario</code> (que ahora redirige aquí) y comparte el catálogo con <code>/reglamento</code>.</p>
+        <h4>Qué muestra</h4>
+        <ul>
+          <li>Una tarjeta por deporte con su pictograma, vistas «Deportes» y «Manuales», y filtros guardados en la dirección.</li>
+          <li>Enlace al manual (y a su PDF de modificaciones, si existe) y a la programación del deporte (<code>/calendario/[deporte]</code>); si no hay programación lo dice.</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section id="enlaces">
+  <h2>Enlaces internos entre vistas</h2>
+  <p class="sub">Qué enlaza a qué hoy en el código de esta rama. «Por hacer» es un enlace que la guía espera y todavía no existe.</p>
+  <table class="tabla-simple">
+    <thead><tr><th>Desde</th><th>Hacia</th><th>Estado</th><th>Dónde</th></tr></thead>
+    <tbody>
+      <tr><td>Calendario y resultados</td><td>Prueba</td><td><span class="hecho">Hecho</span></td><td>Cada fila: «Ver completo» → <code>/resultados/[prueba]</code></td></tr>
+      <tr><td>Calendario y resultados</td><td>Deportista</td><td><span class="hecho">Hecho</span></td><td>En el resultado desplegado de la fila</td></tr>
+      <tr><td>Calendario y resultados</td><td>Deporte</td><td><span class="pend">Por hacer</span></td><td>El título del deporte (acordeón) no es un enlace</td></tr>
+      <tr><td>Calendario y resultados</td><td>Sede</td><td><span class="pend">Por hacer</span></td><td>El escenario sale como texto</td></tr>
+      <tr><td>Deporte</td><td>Prueba</td><td><span class="hecho">Hecho</span></td><td>Mismas filas que el calendario</td></tr>
+      <tr><td>Deporte</td><td>Deportes y manuales</td><td><span class="hecho">Hecho</span></td><td>Enlace de vuelta a <code>/deportes</code></td></tr>
+      <tr><td>Prueba</td><td>Deporte</td><td><span class="hecho">Hecho</span></td><td>Enlace de vuelta a <code>/calendario/[deporte]</code></td></tr>
+      <tr><td>Prueba</td><td>Deportista</td><td><span class="hecho">Hecho</span></td><td>Nombre en la tabla de resultados</td></tr>
+      <tr><td>Prueba</td><td>Sede</td><td><span class="hecho">Hecho</span></td><td>Escenario → <code>/sedes?sede=…</code></td></tr>
+      <tr><td>Deportes y manuales</td><td>Programación (deporte)</td><td><span class="hecho">Hecho</span></td><td>Botón de programación → <code>/calendario/[deporte]</code></td></tr>
+      <tr><td>Medallero</td><td>Deportistas de la delegación</td><td><span class="hecho">Hecho</span></td><td><code>/deportistas?delegacion=…</code></td></tr>
+      <tr><td>Medallero</td><td>Prueba</td><td><span class="pend">Por hacer</span></td><td>El medallero no enlaza a las pruebas que dieron las medallas</td></tr>
+      <tr><td>Sedes y escenarios</td><td>Deporte</td><td><span class="pend">Por hacer</span></td><td>Los deportes de cada escenario son etiquetas sin enlace</td></tr>
+      <tr><td>Deportistas (listado)</td><td>Ficha</td><td><span class="hecho">Hecho</span></td><td>Cada nombre → <code>/deportistas/[id]</code></td></tr>
+      <tr><td>Deportista</td><td>Prueba</td><td><span class="pend">Por hacer</span></td><td>La lista de pruebas de la ficha no enlaza a <code>/resultados/[prueba]</code></td></tr>
+      <tr><td>Deportista</td><td>Delegación (listado filtrado)</td><td><span class="hecho">Hecho</span></td><td><code>/deportistas?delegacion=…</code></td></tr>
+    </tbody>
+  </table>
 </section>
 
 <section id="matriz">
@@ -487,9 +554,9 @@
         <tr><td>3 Prueba y resultado</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td></tr>
         <tr><td>4 Resultados</td><td class="no" colspan="8">Vive dentro de la vista 1</td></tr>
         <tr><td>5 Medallero</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td></tr>
-        <tr><td>6 Escenarios</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
-        <tr><td>7 Delegación</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="si">●</td></tr>
-        <tr><td>8 Deportista</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="si">●</td><td class="si">●</td></tr>
+        <tr><td>6 Sedes y escenarios</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+        <tr><td>7 Delegación</td><td class="no" colspan="8">Retirada: no hay ficha</td></tr>
+        <tr><td>8 Deportistas</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="si">●</td><td class="si">●</td></tr>
       </tbody>
     </table>
   </div>

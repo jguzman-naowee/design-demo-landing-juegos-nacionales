@@ -16,5 +16,5 @@ export const generateMetadata = async ({ params }: { params: Params }): Promise<
 export default async function SportPage({ params, searchParams }: { params: Params; searchParams: Promise<RawParams> }) {
   const sport = getSport((await params).deporte);
   if (!sport) notFound();
-  return <SportView sport={sport} params={await searchParams} />;
+  return <SportView sport={sport} params={process.env.STATIC_EXPORT === "1" ? {} : await searchParams} />;
 }

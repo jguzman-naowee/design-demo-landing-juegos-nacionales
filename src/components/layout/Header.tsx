@@ -115,14 +115,15 @@ export const Header = () => {
       >
         <div
           className={cn(
-            "h-header-main flex items-center justify-between gap-8",
+            "h-header-main flex items-center justify-between gap-4 xl:gap-8",
             GUTTER,
           )}
         >
           <Link
             href="/"
             aria-label={t("header.home", { site: siteConfig.name })}
-            className="flex shrink-0 items-center gap-4"
+            // A 375px los tres logos a 52px empujaban el burger 20px fuera de pantalla.
+            className="flex min-w-0 shrink items-center gap-3 sm:gap-4"
           >
             <Image
               src="/Media/Logos/Juegos-deportivos-nacionales-paranacionales.png"
@@ -130,7 +131,7 @@ export const Header = () => {
               width={161}
               height={81}
               priority
-              className="h-[52px] w-auto"
+              className="h-11 w-auto sm:h-[52px] lg:h-11 xl:h-[52px]"
             />
             <span aria-hidden className="h-6 w-px shrink-0 bg-dark-blue-100" />
             <Image
@@ -139,7 +140,7 @@ export const Header = () => {
               width={173}
               height={143}
               priority
-              className="h-[52px] w-auto"
+              className="h-11 w-auto sm:h-[52px] lg:h-11 xl:h-[52px]"
             />
             <span aria-hidden className="h-6 w-px shrink-0 bg-dark-blue-100" />
             <Image
@@ -148,7 +149,7 @@ export const Header = () => {
               width={1009}
               height={838}
               priority
-              className="h-[52px] w-auto"
+              className="h-11 w-auto sm:h-[52px] lg:h-11 xl:h-[52px]"
             />
           </Link>
 

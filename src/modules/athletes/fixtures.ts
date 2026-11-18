@@ -8,17 +8,16 @@ import type { Athlete } from "./types";
 
 const DEPARTMENTS = DELEGATIONS.map((delegation) => delegation.name);
 
-// Cuántos deportistas por delegación aporta cada deporte (ids del catálogo).
+// Cuántos deportistas por delegación aporta cada deporte (ids del catálogo). Los
+// que no están aquí llevan 1 si son individuales y 3 si son de conjunto.
 const PER_DELEGATION: Record<string, number> = {
-  ajedrez: 1, atletismo: 3, "para-atletismo": 2, baloncesto: 4, "baloncesto-3x3": 3,
-  boxeo: 2, ciclismo: 2, futbol: 4, "futbol-sala": 3, goalball: 2, judo: 2,
-  "levantamiento-de-pesas": 2, natacion: 3, "para-natacion": 2, patinaje: 2,
-  "tenis-de-mesa": 2, voleibol: 4, "voleibol-sentado": 2,
+  atletismo: 3, "natacion-carreras": 3, "ciclismo-ruta": 2, futbol: 4,
+  "baloncesto-5x5": 4, "voleibol-coliseo": 4,
 };
 const SPORTS = SPORT_CATALOG.map((sport) => ({
   id: sport.id,
   name: sport.name,
-  perDelegation: PER_DELEGATION[sport.id],
+  perDelegation: PER_DELEGATION[sport.id] ?? (sport.kind === "team" ? 3 : 1),
 }));
 
 // Clases funcionales de ejemplo, solo para los deportes paralímpicos.

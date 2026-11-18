@@ -58,6 +58,7 @@ const fadeStyle = ({ prev, next }: { prev: boolean; next: boolean }) => {
 const Strip = ({ items, label, prevLabel, nextLabel, compact }: StripProps) => {
   const scroller = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ prev: false, next: false });
+  const centered = useRef(false);
 
   useEffect(() => {
     const el = scroller.current;
@@ -69,7 +70,12 @@ const Strip = ({ items, label, prevLabel, nextLabel, compact }: StripProps) => {
         active.getBoundingClientRect().left -
         el.getBoundingClientRect().left +
         el.scrollLeft;
-      el.scrollLeft = offset - (el.clientWidth - active.offsetWidth) / 2;
+      // `scroll-smooth` animaba el primer centrado desde el día 8; solo animan los cambios.
+      el.scrollTo({
+        left: offset - (el.clientWidth - active.offsetWidth) / 2,
+        behavior: centered.current ? "smooth" : "instant",
+      });
+      centered.current = true;
     }
     const update = () =>
       setEdges({

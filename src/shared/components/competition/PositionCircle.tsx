@@ -21,7 +21,7 @@ export const PositionCircle = async ({ position, size = "md", medals = false }: 
     <span className={cn("flex shrink-0 justify-center", size === "sm" ? "w-5" : "w-7")}>
       <span
         className={cn(
-          "flex items-center justify-center rounded-full bg-surface-muted font-bold text-ink-muted",
+          "flex items-center justify-center rounded-full bg-surface-muted font-bold text-ink-soft",
           size === "sm" ? "size-5 text-2xs" : "size-6 text-xs",
         )}
       >

@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from "react";
+import type { RouteId } from "@/config/routes";
 import type { TranslationKey } from "@/i18n/dictionary";
 import {
   FacebookIcon,
@@ -19,40 +20,29 @@ import {
 export interface FooterColumn {
   /** Claves del diccionario, no el texto: los rótulos se traducen al pintarlos. */
   titleKey: TranslationKey;
-  links: { labelKey: TranslationKey; href: string }[];
+  /** Rutas del registro (`config/routes`): el pie no escribe `href` propios. */
+  links: RouteId[];
 }
 
 export const FOOTER_COLUMNS: FooterColumn[] = [
   {
     titleKey: "footer.col.committee",
     links: [
-      { labelKey: "footer.committee.general", href: "/comite" },
-      { labelKey: "footer.committee.history", href: "/comite/historia" },
-      { labelKey: "footer.committee.president", href: "/comite/presidente" },
-      { labelKey: "footer.committee.federations", href: "/comite/federaciones" },
-      { labelKey: "footer.committee.cycle", href: "/comite/ciclo-olimpico" },
-      { labelKey: "nav.news", href: "/noticias" },
+      "committee",
+      "committeeHistory",
+      "committeePresident",
+      "committeeFederations",
+      "committeeCycle",
+      "news",
     ],
   },
   {
     titleKey: "footer.col.olympism",
-    links: [
-      { labelKey: "footer.olympism.education", href: "/olimpismo/educacion" },
-      { labelKey: "footer.olympism.academy", href: "/olimpismo/academia" },
-      {
-        labelKey: "footer.olympism.coubertin",
-        href: "/olimpismo/pierre-de-coubertin",
-      },
-    ],
+    links: ["olympismEducation", "olympismAcademy", "olympismCoubertin"],
   },
   {
     titleKey: "footer.col.programmes",
-    links: [
-      { labelKey: "footer.programmes.athletes", href: "/programas/atletas" },
-      { labelKey: "footer.programmes.equity", href: "/programas/equidad" },
-      { labelKey: "footer.programmes.sustainability", href: "/programas/sostenibilidad" },
-      { labelKey: "footer.programmes.values", href: "/programas/valores" },
-    ],
+    links: ["programmesAthletes", "programmesEquity", "programmesSustainability", "programmesValues"],
   },
 ];
 

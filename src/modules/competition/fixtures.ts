@@ -21,31 +21,40 @@ export const FINAL_START_DATE = "2027-11-12";
 const CATEGORIES = ["Juvenil", "Mayores"] as const;
 const GENDERS = ["Femenino", "Masculino"] as const;
 
-// Pruebas por deporte individual; cada una se juega en ambas ramas.
+// Pruebas por deporte individual; cada una se juega en ambas ramas. Los que no
+// están aquí tienen una sola prueba, «Individual».
 const INDIVIDUAL_EVENTS: Record<string, string[]> = {
-  ajedrez: ["Individual"],
   atletismo: ["100 m", "800 m", "Salto largo", "Lanzamiento de bala"],
-  "para-atletismo": ["100 m", "Lanzamiento de bala"],
   boxeo: ["Peso ligero", "Peso welter"],
-  ciclismo: ["Ruta", "Contrarreloj"],
+  "ciclismo-ruta": ["Ruta", "Contrarreloj"],
   judo: ["-60 kg", "-73 kg"],
-  "levantamiento-de-pesas": ["-67 kg", "-81 kg"],
-  natacion: ["50 m libre", "100 m espalda"],
-  "para-natacion": ["50 m libre"],
-  patinaje: ["500 m", "Fondo 10 km"],
-  "tenis-de-mesa": ["Individual"],
+  "levantamiento-pesas": ["-67 kg", "-81 kg"],
+  "natacion-carreras": ["50 m libre", "100 m espalda"],
+  "patinaje-velocidad": ["500 m", "Fondo 10 km"],
 };
 
 // Rango de goles, puntos o sets de un partido, por deporte de conjunto.
 const SCORE_RANGE: Record<string, [min: number, spread: number]> = {
-  baloncesto: [62, 30],
+  "baloncesto-5x5": [62, 30],
   "baloncesto-3x3": [14, 8],
   futbol: [0, 4],
   "futbol-sala": [1, 6],
-  goalball: [2, 8],
-  voleibol: [0, 3],
-  "voleibol-sentado": [0, 3],
+  "futbol-salon": [1, 6],
+  balonmano: [22, 14],
+  "voleibol-coliseo": [0, 3],
+  "voleibol-playa": [0, 3],
+  "polo-acuatico": [6, 10],
+  rugby: [10, 30],
+  beisbol: [0, 10],
+  sofbol: [0, 10],
 };
+const DEFAULT_SCORE: [number, number] = [10, 30];
+
+const TIMED = new Set([
+  "atletismo", "natacion-carreras", "natacion-aguas-abiertas", "ciclismo-ruta",
+  "ciclismo-pista", "ciclismo-MTB", "ciclismo-BMX", "patinaje-velocidad",
+  "canotaje-velocidad", "canotaje-slalom-y-kayak-cross", "triatlon",
+]);
 
 // Todos contra todos entre 4 delegaciones, repartido en 3 jornadas.
 const ROUND_ROBIN: [home: number, away: number, day: number][] = [
@@ -55,8 +64,8 @@ const GROUPS_LAST_DAY = 3;
 
 const markKind = (sportId: string, eventName: string) => {
   if (/salto|lanzamiento/i.test(eventName)) return "distance";
-  if (sportId === "levantamiento-de-pesas") return "weight";
-  if (["atletismo", "para-atletismo", "natacion", "para-natacion", "ciclismo", "patinaje"].includes(sportId)) return "time";
+  if (sportId === "levantamiento-pesas") return "weight";
+  if (TIMED.has(sportId)) return "time";
   return null;
 };
 
@@ -88,6 +97,15 @@ const build = () => {
       [out[i], out[j]] = [out[j], out[i]];
     }
     return out;
+  };
+
+  // Datos de ejemplo: Antioquia compite en todo y gana buena parte, para que el
+  // medallero de la demo tenga un líder claro. No es una regla de la competencia.
+  const FAVORITE = "antioquia";
+  const favorFirst = <T extends { delegationId: string }>(items: T[]): T[] => {
+    const index = items.findIndex((item) => item.delegationId === FAVORITE);
+    if (index <= 0) return items;
+    return [items[index], ...items.slice(0, index), ...items.slice(index + 1)];
   };
 
   const athletesOf = (sportId: string, gender: string) =>
@@ -140,7 +158,7 @@ const build = () => {
   };
 
   const scorePair = (sportId: string): [number, number] => {
-    const [min, spread] = SCORE_RANGE[sportId];
+    const [min, spread] = SCORE_RANGE[sportId] ?? DEFAULT_SCORE;
     const home = min + next(spread);
     const away = min + next(spread);
     return home === away ? [home + 1, away] : [home, away];
@@ -164,11 +182,11 @@ const build = () => {
       const pool = athletesOf(sport.id, gender);
 
       if (sport.kind === "individual") {
-        for (const name of INDIVIDUAL_EVENTS[sport.id]) {
+        for (const name of INDIVIDUAL_EVENTS[sport.id] ?? ["Individual"]) {
           // Hasta 8 inscritos, de delegaciones distintas.
           const seen = new Set<string>();
           const registered: Athlete[] = [];
-          for (const athlete of shuffle(pool)) {
+          for (const athlete of favorFirst(shuffle(pool))) {
             if (seen.has(athlete.delegationId)) continue;
             seen.add(athlete.delegationId);
             registered.push(athlete);
@@ -191,19 +209,24 @@ const build = () => {
 
           const kind = markKind(sport.id, name);
           const finalDay = 2 + (events.length % 5);
-          const semiOrder = shuffle(registered);
+          const semiOrder = favorFirst(shuffle(registered));
           const hasSemi = registered.length >= 8;
           if (hasSemi) {
             emitRanking(addSession(event.id, sport.id, finalDay - 1, "Semifinal"), semiOrder, kind);
           }
           // A la final pasan los 6 mejores de la semifinal.
-          const finalists = hasSemi ? shuffle(semiOrder.slice(0, 6)) : semiOrder;
+          const drawn = hasSemi ? shuffle(semiOrder.slice(0, 6)) : semiOrder;
+          const finalists = next(10) < 7 ? favorFirst(drawn) : drawn;
           emitRanking(addSession(event.id, sport.id, finalDay, "Final"), finalists, kind);
         }
       } else {
         const departments = [...new Set(pool.map((a) => a.delegationId))];
         if (departments.length < 4) continue;
-        const teams = shuffle(departments).slice(0, 4);
+        const teams = (
+          departments.includes(FAVORITE)
+            ? [FAVORITE, ...shuffle(departments.filter((d) => d !== FAVORITE))]
+            : shuffle(departments)
+        ).slice(0, 4);
 
         const event: CompetitionEvent = {
           id: `e${events.length + 1}`,

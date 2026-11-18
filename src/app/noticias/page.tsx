@@ -41,20 +41,13 @@ const toSort = (value?: string): PostSort | undefined => {
 /** Cadenas vacías fuera: `?autor=` no es un filtro. */
 const clean = (value?: string) => value?.trim() || undefined;
 
-export default async function NewsPage({
-  searchParams,
-}: {
-  searchParams: Promise<NewsSearchParams>;
-}) {
-  const { page, q, orden, autor, categoria } = await searchParams;
+/**
+ * RAMA DE COPIA CONGELADA. En `main` esta página lee los filtros de la URL y la
+ * vista recorta en el servidor. Pages no ejecuta nada, así que aquí se renderiza
+ * la primera página sin filtrar: los controles se ven y escriben en la URL, pero
+ * no reordenan la lista. Es la degradación conocida de esta variante.
+ */
+export default async function NewsPage() {
 
-  return (
-    <NewsListView
-      page={toPage(page)}
-      search={clean(q)}
-      authorId={clean(autor)}
-      categorySlug={clean(categoria)}
-      sort={toSort(orden)}
-    />
-  );
+  return <NewsListView page={1} />;
 }

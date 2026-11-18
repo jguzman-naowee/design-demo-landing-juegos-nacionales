@@ -37,13 +37,14 @@ export const NewsFilters = ({
 
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-3">
         <SearchBox
+          size="md"
           label={t("news.search")}
           placeholder={t("search.placeholder")}
           defaultValue={get("q")}
           onSearch={(value) => filter("q", value)}
-          className="w-full sm:w-72"
+          className="w-full lg:w-96"
         />
 
         <SelectField
@@ -55,7 +56,8 @@ export const NewsFilters = ({
             { value: "recientes", label: t("news.newest") },
             { value: "antiguas", label: t("news.oldest") },
           ]}
-          className="w-28"
+          size="md"
+          className="w-full sm:w-48"
         />
 
         <SelectField
@@ -64,7 +66,8 @@ export const NewsFilters = ({
           value={get("autor")}
           onChange={(value) => filter("autor", value)}
           options={authors}
-          className="w-28"
+          size="md"
+          className="w-full sm:w-48"
         />
 
         <SelectField
@@ -73,7 +76,8 @@ export const NewsFilters = ({
           value={get("categoria")}
           onChange={(value) => filter("categoria", value)}
           options={categories}
-          className="w-32"
+          size="md"
+          className="w-full sm:w-48"
         />
       </div>
 

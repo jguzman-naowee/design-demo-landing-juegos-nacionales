@@ -68,7 +68,7 @@ export const parseQuery = (raw: RawParams, fixedSportId?: string, defaultDay = 1
     day: Number.isInteger(day) && day >= 1 && day <= FINAL_DAYS ? day : defaultDay,
     sportId,
     event: has(eventOptions(sportId), raw.prueba),
-    gender: raw.genero && raw.genero in GENDERS ? (raw.genero as GenderSlug) : undefined,
+    gender: raw.genero && Object.hasOwn(GENDERS, raw.genero) ? (raw.genero as GenderSlug) : undefined,
     round: has(roundOptions(sportId), raw.ronda),
     delegationId: raw.delegacion && getDelegation(raw.delegacion) ? raw.delegacion : undefined,
     status: STATUSES.includes(raw.estado as SessionStatus) ? (raw.estado as SessionStatus) : undefined,

@@ -1,20 +1,20 @@
 import { hasSportPictogram } from "@/components/UX-UI/SportIcon/SportPictogram";
 import { StickyBar } from "@/components/UX-UI/StickyBar";
 import Link from "next/link";
-import { Banner, INTERIOR_BANNER, MOBILE_ART_RATIO } from "@/components/UX-UI/Banner";
-import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
+import { Suspense } from "react";
 import { Container } from "@/components/UX-UI/Container";
 import { SegmentedControl } from "@/components/UX-UI/SegmentedControl";
 import { content } from "@/content/services";
 import { getT } from "@/i18n/server";
-import { cn } from "@/lib/utils";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { PageHero } from "@/shared/components/PageHero";
 import { ManualRow } from "../components/ManualRow";
 import { SportEntryCard } from "../components/SportEntryCard";
 import { SportsFilters } from "../components/SportsFilters";
 import {
   buildSportEntries, filterSportEntries, parseSportsQuery, sportsHref, type SportsRawParams,
 } from "../sportsCatalog";
+import { crumb } from "@/config/routes";
 
 // Tope holgado: la vista filtra en memoria todos los instructivos, no una página.
 const ALL_MANUALS = 500;
@@ -61,25 +61,18 @@ export const SportsHubView = async ({ params }: { params: SportsRawParams }) => 
 
   return (
     <>
-      <Banner
-        src="/images/banner-deportes-y-manuales.png"
-        // El arte repite «Deportes y manuales», que ya está en el h1: es decorativo.
-        alt=""
-        label={t("sportsHub.title")}
-        rounded
-        priority
-        className={cn(INTERIOR_BANNER, MOBILE_ART_RATIO.wideFallback)}
+      <PageHero
+        crumbs={[crumb(t, "home", "nav.home"), { label: t("sportsHub.title") }]}
+        title={t("sportsHub.titleStrong")}
+        titleLight={t("sportsHub.titleLight")}
+        description={t("sportsHub.body")}
       />
 
-      <Container className="pt-14 pb-6 md:pt-22 md:pb-8">
-        <Breadcrumb items={[{ label: t("breadcrumb.home"), href: "/" }, { label: t("sportsHub.title") }]} />
-        <h1 className="mt-3 font-display text-display-sm text-neutral-900">{t("sportsHub.title")}</h1>
-        <p className="text-title-lg text-blue-900">{t("sportsHub.body")}</p>
-      </Container>
-
-      <Container className="grid items-start gap-6 pb-24 md:pb-32 lg:grid-cols-[var(--spacing-filters)_minmax(0,1fr)] lg:gap-8">
+      <Container className="mt-10 grid items-start gap-6 pb-24 md:mt-14 md:pb-32 lg:grid-cols-[var(--spacing-filters)_minmax(0,1fr)] lg:gap-8">
         <aside className="lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
-          <SportsFilters />
+          <Suspense fallback={null}>
+            <SportsFilters paralympic={entries.some((entry) => entry.paralympic)} />
+          </Suspense>
         </aside>
 
         <div className="min-w-0">

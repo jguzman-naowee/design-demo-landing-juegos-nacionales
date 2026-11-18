@@ -26,8 +26,10 @@ const WIDE_ART_FROM = "(min-width: 768px)";
  * Vive aquí y no en cada vista para que las medidas no se desincronicen: el margen
  * negativo y el alto tienen que cambiar juntos.
  */
-export const INTERIOR_BANNER =
-  "-mt-8 sm:aspect-auto sm:h-[471px] lg:-mt-10 lg:h-[487px] xl:-mt-14 xl:h-[503px]";
+/** Solape bajo el header redondeado: lo comparten `INTERIOR_BANNER` y `PageHero`. */
+export const HEADER_OVERLAP = "-mt-8 lg:-mt-10 xl:-mt-14";
+
+export const INTERIOR_BANNER = `${HEADER_OVERLAP} sm:aspect-auto sm:h-[471px] lg:h-[487px] xl:h-[503px]`;
 
 /**
  * Proporción del arte que se sirve en móvil, por página.

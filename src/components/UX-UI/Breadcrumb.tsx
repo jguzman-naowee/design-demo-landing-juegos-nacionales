@@ -12,6 +12,8 @@ export interface BreadcrumbItem {
 interface BreadcrumbProps {
   items: BreadcrumbItem[];
   className?: string;
+  /** `inverse`: blanco sobre foto u oscuro (encabezado de página). */
+  tone?: "default" | "inverse";
 }
 
 /**
@@ -21,8 +23,9 @@ interface BreadcrumbProps {
  * El último nivel no es enlace —navegar a donde ya estás no hace nada— y lleva
  * `aria-current="page"`.
  */
-export const Breadcrumb = async ({ items, className }: BreadcrumbProps) => {
+export const Breadcrumb = async ({ items, className, tone = "default" }: BreadcrumbProps) => {
   const t = await getT();
+  const inverse = tone === "inverse";
 
   return (
   <nav aria-label={t("breadcrumb.label")} className={className}>
@@ -35,7 +38,11 @@ export const Breadcrumb = async ({ items, className }: BreadcrumbProps) => {
             {item.href && !isLast ? (
               <Link
                 href={item.href}
-                className="text-sm leading-[18px] font-semibold text-neutral-900 hover:underline"
+                className={cn(
+                  "text-sm leading-[18px] font-semibold hover:underline",
+                  // El anillo de foco global es azul y sobre el velo no llega a 3:1.
+                  inverse ? "text-white focus-visible:outline-white" : "text-neutral-900",
+                )}
               >
                 {item.label}
               </Link>
@@ -43,8 +50,10 @@ export const Breadcrumb = async ({ items, className }: BreadcrumbProps) => {
               <span
                 aria-current={isLast ? "page" : undefined}
                 className={cn(
-                  "text-sm leading-[18px] font-semibold",
-                  isLast ? "text-green-500" : "text-neutral-900",
+                  "text-sm leading-[18px]",
+                  inverse
+                    ? cn("text-white", isLast ? "font-extrabold" : "font-semibold")
+                    : cn("font-semibold", isLast ? "text-green-500" : "text-neutral-900"),
                 )}
               >
                 {item.label}
@@ -54,7 +63,7 @@ export const Breadcrumb = async ({ items, className }: BreadcrumbProps) => {
             {!isLast && (
               <ChevronRight
                 aria-hidden
-                className="size-4 shrink-0 text-neutral-900"
+                className={cn("size-4 shrink-0", inverse ? "text-white" : "text-neutral-900")}
               />
             )}
           </li>
