@@ -19,6 +19,8 @@ interface SearchBoxProps {
    * tocar con el dedo— y en forma de píldora, para barras con más aire.
    */
   size?: "sm" | "md";
+  /** `id` de un texto de ayuda que el lector de pantalla debe leer con el campo. */
+  describedBy?: string;
   className?: string;
 }
 
@@ -45,6 +47,7 @@ export const SearchBox = ({
   label,
   onSearch,
   size = "sm",
+  describedBy,
   className,
 }: SearchBoxProps) => {
   const t = useT();
@@ -98,6 +101,7 @@ export const SearchBox = ({
       <input
         type="search"
         aria-label={label}
+        aria-describedby={describedBy}
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder={placeholder}

@@ -306,6 +306,14 @@ const FIXTURE_INSTRUCTIVES: [string, string, keyof typeof SPORT_KINDS][] = [
 ];
 
 /**
+ * Los deportes de «Deportes y manuales», para quien necesite la lista sin los
+ * documentos (hoy, el modelo de la final en `modules/competition`).
+ */
+export const INSTRUCTIVE_SPORTS = FIXTURE_INSTRUCTIVES.map(
+  ([slug, name, kind]) => ({ slug, name, isTeam: kind === "conjunto" }),
+);
+
+/**
  * Los PDF se sirven desde `public/instructivos/` y NO desde `/documentos/`, que
  * es la carpeta que `isUnpublishedAsset` da por pendiente. Estos existen, así que
  * el enlace tiene que abrir.

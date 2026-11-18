@@ -60,6 +60,7 @@ export const NAV_ITEMS: NavItem[] = [
       { labelKey: "nav.sportsAndManuals", href: "/deportes" },
       // El calendario se muda aquí desde «Los Juegos»: la página no cambia.
       { labelKey: "nav.calendar", href: "/cronograma" },
+      { labelKey: "nav.athletes", href: "/deportistas" },
       { labelKey: "nav.medals", href: "/medallero" },
       { labelKey: "nav.results", href: "/resultados" },
     ],
