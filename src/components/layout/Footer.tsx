@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/UX-UI/Container";
+import { ROUTES } from "@/config/routes";
 import { FooterRidge } from "./FooterRidge";
 import { FOOTER_COLUMNS, SOCIAL_LINKS } from "./footerNavigation";
 import { getT } from "@/i18n/server";
@@ -9,7 +10,7 @@ import { getT } from "@/i18n/server";
  * Pie del sitio: logo del Comité Olímpico Colombiano, columnas de enlaces
  * institucionales, redes y aviso de derechos.
  *
- * Server Component. Los enlaces salen de `footerNavigation.ts`.
+ * Server Component. Las columnas salen de `footerNavigation.ts`; los `href`, de `config/routes`.
  */
 export const Footer = async () => {
   const t = await getT();
@@ -67,13 +68,13 @@ export const Footer = async () => {
             <div key={column.titleKey} className="flex flex-col gap-2">
               <h2 className="text-xl leading-6 font-bold">{t(column.titleKey)}</h2>
               <ul className="flex flex-col">
-                {column.links.map((link) => (
-                  <li key={link.href}>
+                {column.links.map((id) => (
+                  <li key={id}>
                     <Link
-                      href={link.href}
+                      href={ROUTES[id].href}
                       className="text-sm leading-6 hover:underline"
                     >
-                      {t(link.labelKey)}
+                      {t(ROUTES[id].labelKey)}
                     </Link>
                   </li>
                 ))}

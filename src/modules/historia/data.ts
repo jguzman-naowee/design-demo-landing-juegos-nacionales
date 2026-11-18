@@ -229,17 +229,17 @@ export const MILESTONES: Milestone[] = [
  */
 export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
   "hito-1928": {
-    src: "/images/historia/1928.jpg",
+    src: "/images/historia/1928.png",
     alt: "Equipo de fútbol Tufua F.B.C. en los primeros Juegos Nacionales — Cali, 1928.",
     ready: true,
   },
   "hito-1932": {
-    src: "/images/historia/1932.jpg",
+    src: "/images/historia/1932.png",
     alt: "Abanderadas en el desfile inaugural de unos Juegos Nacionales.",
     ready: true,
   },
   "hito-1935": {
-    src: "/images/historia/1935-1941.jpg",
+    src: "/images/historia/1935-1941.png",
     alt: "Afiche «Santander Olímpico» de la época en que los Juegos pasaron a llamarse Juegos Atléticos Nacionales.",
     ready: true,
     fit: "contain",
@@ -247,7 +247,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     height: 323,
   },
   "hito-1968": {
-    src: "/images/historia/1968.jpg",
+    src: "/images/historia/1968.png",
     alt: "Logotipo de Coldeportes, entidad creada en 1968.",
     ready: true,
     fit: "contain",
@@ -260,12 +260,12 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     ready: true,
   },
   "hito-2000": {
-    src: "/images/historia/2000.jpg",
+    src: "/images/historia/2000.png",
     alt: "Deportista de atletismo en silla de ruedas compitiendo en los Juegos Paranacionales.",
     ready: true,
   },
   "hito-2004": {
-    src: "/images/historia/2004.jpg",
+    src: "/images/historia/2004.png",
     alt: "Afiche de los XVII Juegos Deportivos Nacionales — Soacha, Cundinamarca, 2004.",
     ready: true,
     fit: "contain",
@@ -273,7 +273,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     height: 501,
   },
   "hito-2012": {
-    src: "/images/historia/2012.jpg",
+    src: "/images/historia/2012.png",
     alt: "Estampilla conmemorativa de los XIX Juegos Nacionales y III Paranacionales, 2012.",
     ready: true,
     fit: "contain",
@@ -281,7 +281,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     height: 400,
   },
   "hito-2023": {
-    src: "/images/historia/2023.jpg",
+    src: "/images/historia/2023.png",
     alt: "Logotipo «Eje Cafetero 2023» de los XXII Juegos Nacionales y VI Paranacionales.",
     ready: true,
     fit: "contain",
@@ -289,7 +289,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     height: 1200,
   },
   "hito-2024": {
-    src: "/images/historia/2024.jpg",
+    src: "/images/historia/2024.png",
     alt: "Logotipo oficial de los XXIII Juegos Nacionales y VII Paranacionales — Córdoba–Sucre 2027.",
     ready: true,
     fit: "contain",
@@ -317,11 +317,14 @@ export const HISTORIA_INTRO = {
 } as const;
 
 /**
- * Cierre: la edición 2027, su identidad y la mascota.
+ * Cierre: la edición 2027 y su identidad.
  *
  * Sobre la identidad se dice solo lo publicado oficialmente (movimiento,
  * encuentro, participación + colores y energía del Caribe). No se atribuye
  * significado a cada elemento del logotipo, que la fuente oficial no detalla.
+ *
+ * La mascota se fue a `modules/mascota/data.ts`, que es su propia sección desde
+ * HU-CO-10. Aquí queda el enlace, no una copia del texto.
  */
 export const EDICION_2027 = {
   title: "Córdoba – Sucre 2027",
@@ -334,20 +337,12 @@ export const EDICION_2027 = {
       "La identidad utiliza un símbolo compuesto por figuras abstractas en movimiento, acompañado por los colores verde, rojo, amarillo y azul. Visualmente transmite movimiento, encuentro y participación, y conecta la identidad deportiva con la energía del Caribe.",
     ],
   },
-  mascot: {
-    title: "Naki, mascota oficial",
-    name: "Naki",
-    tagline: "La garza que representa al Caribe",
-    paragraphs: [
-      "La mascota oficial es Naki, una garza Agamí, especie asociada a los humedales y manglares de Córdoba y Sucre.",
-      "Fue seleccionada entre 72 propuestas provenientes de 20 ciudades del país. Su creador es el diseñador monteriano Alfredo Rafael Cejín Oquendo.",
-      "Naki nace de un territorio que se mueve entre ríos, ciénagas, manglares y mar: una especie que representa la riqueza natural de Córdoba y Sucre, convertida en símbolo de unos Juegos que buscan unir deporte, territorio y futuro.",
-    ],
-    values: ["Biodiversidad", "Sostenibilidad", "Unión", "Resiliencia"],
-    facts: [
-      { value: "72", label: "propuestas recibidas" },
-      { value: "20", label: "ciudades del país" },
-    ],
+  /** Puente a la sección propia de la mascota. */
+  mascotLink: {
+    label: "Conoce a la mascota",
+    href: "/mascota",
+    sentence:
+      "Naki, una garza Agamí del Caribe colombiano, es la mascota oficial de estos Juegos.",
   },
   closing: "Hoy, Colombia ya está en camino a Córdoba y Sucre.",
 } as const;

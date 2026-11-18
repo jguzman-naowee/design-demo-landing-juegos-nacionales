@@ -2,6 +2,7 @@ import { CalendarDays, FileText } from "lucide-react";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
+import { publicPath } from "@/lib/publicPath";
 import type { SportEntry } from "../sportsCatalog";
 
 const ACTION =
@@ -28,7 +29,7 @@ export const SportLinks = async ({
     <div className={cn("flex flex-wrap gap-2", className)}>
       {entry.manual && !entry.manual.pending ? (
         <a
-          href={entry.manual.url}
+          href={publicPath(entry.manual.url)}
           target="_blank"
           rel="noreferrer"
           className={cn(ACTION, "border-border-field text-ink-soft hover:border-brand-primary hover:text-brand-primary")}
@@ -47,7 +48,7 @@ export const SportLinks = async ({
 
       {entry.amendment && (
         <a
-          href={entry.amendment.url}
+          href={publicPath(entry.amendment.url)}
           target="_blank"
           rel="noreferrer"
           className={cn(ACTION, "border-border-field text-ink-soft hover:border-brand-primary hover:text-brand-primary")}
@@ -58,6 +59,10 @@ export const SportLinks = async ({
             {of} {t("sportsHub.pdf")}<span className="sr-only">, {t("sportsHub.newTab")}</span>
           </span>
         </a>
+      )}
+
+      {schedule && !entry.scheduleId && (
+        <span className="inline-flex min-h-10 items-center px-1 text-xs text-neutral-600">{t("sportsHub.noSchedule")}</span>
       )}
 
       {schedule && entry.scheduleId && (

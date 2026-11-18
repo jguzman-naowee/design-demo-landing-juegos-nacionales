@@ -17,7 +17,7 @@ const OPTION =
  * Lateral de filtros de `/deportes`, con la organización de Ciclo Olímpico. Solo
  * escribe en la URL (el servidor filtra); en móvil se pliega tras un botón.
  */
-export const SportsFilters = () => {
+export const SportsFilters = ({ paralympic }: { paralympic: boolean }) => {
   const t = useT();
   const panelId = useId();
   const { get, set } = useUrlFilters();
@@ -40,9 +40,10 @@ export const SportsFilters = () => {
     { value: "individuales", label: t("sportsHub.kind.individual") },
     { value: "conjunto", label: t("sportsHub.kind.team") },
   ];
+  // Sin deportes paralímpicos en el catálogo el filtro siempre daría vacío.
   const toggles = [
     { param: "programacion", label: t("sportsHub.withSchedule") },
-    { param: "paralimpico", label: t("sportsHub.paralympicOnly") },
+    ...(paralympic ? [{ param: "paralimpico", label: t("sportsHub.paralympicOnly") }] : []),
   ] as const;
 
   return (

@@ -29,7 +29,8 @@ export const CompetitionFilters = ({ fields }: { fields: FilterField[] }) => {
   const panelId = useId();
   const { get, set } = useUrlFilters();
   const [open, setOpen] = useState(false);
-  const active = fields.filter((field) => get(field.param)).length;
+  const isValid = (field: FilterField) => field.options.some((option) => option.value === get(field.param));
+  const active = fields.filter(isValid).length;
 
   return (
     <search aria-label={t("competition.filters")} className="lg:flex lg:max-h-full lg:min-h-0 lg:flex-col">

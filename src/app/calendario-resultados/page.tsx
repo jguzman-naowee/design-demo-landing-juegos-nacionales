@@ -10,5 +10,5 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 /** Parámetros en castellano, visibles al compartir el enlace. Un valor inválido se ignora. */
 export default async function CalendarResultsPage({ searchParams }: { searchParams: Promise<RawParams> }) {
-  return <CalendarView params={await searchParams} />;
+  return <CalendarView params={process.env.STATIC_EXPORT === "1" ? {} : await searchParams} />;
 }

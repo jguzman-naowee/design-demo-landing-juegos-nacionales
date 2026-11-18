@@ -1,10 +1,10 @@
 import { Clock } from "lucide-react";
-import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Button } from "@/components/UX-UI/Button";
 import { Container } from "@/components/UX-UI/Container";
 import { Paragraph } from "@/components/UX-UI/Paragraph";
-import { Title } from "@/components/UX-UI/Title";
 import { getT } from "@/i18n/server";
+import { PageHero } from "@/shared/components/PageHero";
+import { crumb } from "@/config/routes";
 
 interface ComingSoonViewProps {
   /** Nombre de la sección, el mismo del enlace que trajo hasta aquí. */
@@ -23,27 +23,25 @@ export const ComingSoonView = async ({ section }: ComingSoonViewProps) => {
   const t = await getT();
 
   return (
-  <Container className="flex flex-col items-center gap-6 py-32 text-center">
-    <Breadcrumb
-      items={[{ label: t("breadcrumb.home"), href: "/" }, { label: section }]}
-    />
-
-    <span className="flex size-16 items-center justify-center rounded-full bg-brand-primary-50">
-      <Clock
-        aria-hidden
-        className="size-8 text-brand-primary"
-        strokeWidth={1.3}
+    <>
+      <PageHero
+        crumbs={[crumb(t, "home", "nav.home"), { label: section }]}
+        title={section}
       />
-    </span>
+      <Container className="flex flex-col items-center gap-6 py-16 text-center md:py-24">
+        <span className="flex size-16 items-center justify-center rounded-full bg-brand-primary-50">
+          <Clock
+            aria-hidden
+            className="size-8 text-brand-primary"
+            strokeWidth={1.3}
+          />
+        </span>
 
-    <Title as="h1" size="lg">
-      {section}
-    </Title>
+        {/* El texto lleva la palabra: el aviso no puede depender del icono. */}
+        <Paragraph tone="muted">{t("comingSoon.label")}</Paragraph>
 
-    {/* El texto lleva la palabra: el aviso no puede depender del icono. */}
-    <Paragraph tone="muted">{t("comingSoon.label")}</Paragraph>
-
-    <Button href="/">{t("action.goHome")}</Button>
-  </Container>
+        <Button href="/">{t("action.goHome")}</Button>
+      </Container>
+    </>
   );
 };

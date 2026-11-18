@@ -22,6 +22,11 @@ import { DEFAULT_LOCALE, isLocale, type Locale } from "./locales";
  * cookie la puede editar cualquiera desde el navegador.
  */
 export const getLocale = async (): Promise<Locale> => {
+  // En la copia congelada para Pages no hay petición de la que leer cookies, y
+  // `cookies()` ahí es un error de compilación: se sirve el idioma por defecto.
+  // El selector de idioma del header deja de tener efecto en esa variante.
+  if (process.env.STATIC_EXPORT === "1") return DEFAULT_LOCALE;
+
   const value = (await cookies()).get(LOCALE_COOKIE)?.value;
   return value && isLocale(value) ? value : DEFAULT_LOCALE;
 };

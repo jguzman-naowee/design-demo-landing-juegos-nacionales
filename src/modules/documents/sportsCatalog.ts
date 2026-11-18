@@ -3,10 +3,9 @@ import { join } from "node:path";
 import { isUnpublishedAsset } from "@/config/routes";
 import type { DocumentFile } from "@/content/types";
 import { listEvents, listSports } from "@/modules/competition/queries";
-import { competitionIdsWithManual, competitionSportOf } from "./sportLink";
 import { sportPictogram } from "./sportPictograms";
 
-/** Una tarjeta de `/deportes`: modalidad con manual, o deporte de la final sin él. */
+/** Una tarjeta de `/deportes`: uno de los 52 deportes del catálogo. */
 export interface SportEntry {
   key: string;
   name: string;
@@ -59,46 +58,33 @@ const amendmentOf = (manualUrl: string) => {
   return url !== manualUrl && existsSync(join(process.cwd(), "public", url)) ? { url } : undefined;
 };
 
-/** Une los manuales con los deportes de la final que no tienen manual (los para). */
+/** Los 52 deportes del catálogo, cada uno con su manual (por `sportSlug`) y su programación si la hay. */
 export const buildSportEntries = (manuals: DocumentFile[]): SportEntry[] => {
-  const withData = (id?: string) => (id && listEvents({ sportId: id }).length > 0 ? id : undefined);
-  const sports = listSports();
+  const manualBySport = new Map(manuals.filter((d) => d.sportSlug).map((d) => [d.sportSlug!, d]));
 
-  const fromManuals = manuals
-    .filter((document) => document.sportSlug)
-    .map<SportEntry>((document) => {
-      const competitionId = competitionSportOf(document.sportSlug);
+  return listSports()
+    .map<SportEntry>((sport) => {
+      const document = manualBySport.get(sport.id);
       return {
-        key: document.sportSlug!,
-        name: document.sportName ?? document.title,
-        kind: document.category?.slug === "conjunto" ? "team" : "individual",
-        paralympic: sports.find((sport) => sport.id === competitionId)?.paralympic ?? false,
-        pictogram: sportPictogram(document.sportSlug),
-        competitionId,
-        scheduleId: withData(competitionId),
-        manual: {
-          url: document.url,
-          publishedAt: document.publishedAt,
-          locale: document.locale,
-          pending: isUnpublishedAsset(document.url),
-        },
-        amendment: amendmentOf(document.url),
+        key: sport.id,
+        name: sport.name,
+        kind: sport.kind,
+        paralympic: sport.paralympic,
+        pictogram: sportPictogram(sport.id),
+        competitionId: sport.id,
+        scheduleId: listEvents({ sportId: sport.id }).length > 0 ? sport.id : undefined,
+        ...(document && {
+          manual: {
+            url: document.url,
+            publishedAt: document.publishedAt,
+            locale: document.locale,
+            pending: isUnpublishedAsset(document.url),
+          },
+          amendment: amendmentOf(document.url),
+        }),
       };
-    });
-
-  const covered = competitionIdsWithManual();
-  const withoutManual = sports
-    .filter((sport) => !covered.has(sport.id))
-    .map<SportEntry>((sport) => ({
-      key: sport.id,
-      name: sport.name,
-      kind: sport.kind,
-      paralympic: sport.paralympic,
-      competitionId: sport.id,
-      scheduleId: withData(sport.id),
-    }));
-
-  return [...fromManuals, ...withoutManual].sort((a, b) => a.name.localeCompare(b.name, "es"));
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
 };
 
 const normalize = (text: string) =>

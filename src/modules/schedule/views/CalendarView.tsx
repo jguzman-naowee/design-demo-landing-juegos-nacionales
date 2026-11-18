@@ -7,7 +7,9 @@ import {
   countDay, eventOptions, filterSessions, hasFilters, medalsOfSessions, parseQuery, type RawParams,
   roundOptions, STATUSES, toSearchParams,
 } from "@/modules/competition/selectors";
+import { crumb } from "@/config/routes";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { PageHero } from "@/shared/components/PageHero";
 import { buildDayStrip, longDayLabel } from "@/shared/components/competition/buildDayStrip";
 import { CompetitionFilters } from "@/shared/components/competition/CompetitionFilters";
 import { CompetitionLayout } from "@/shared/components/competition/CompetitionLayout";
@@ -37,12 +39,7 @@ export const CalendarView = async ({ params }: { params: RawParams }) => {
 
   return (
     <CompetitionLayout
-      header={
-        <>
-          <p className="text-xs font-extrabold tracking-eyebrow text-brand-primary uppercase">{t("calendar.eyebrow")}</p>
-          <h1 className="mt-3 text-display-xs text-neutral-900">{t("calendar.title")}</h1>
-        </>
-      }
+      hero={<PageHero crumbs={[crumb(t, "home", "nav.home"), { label: t("calendar.title") }]} title={t("calendar.title")} />}
       days={buildDayStrip(t, locale, query.day, href, (day) => filterSessions(query, day).length)}
       filters={
         <CompetitionFilters

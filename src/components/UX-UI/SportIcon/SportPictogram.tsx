@@ -1,29 +1,9 @@
 import Image from "next/image";
+import { sportPictogram } from "@/modules/documents/sportPictograms";
 import { SportIcon } from "./SportIcon";
 
-// Dibujo oficial por id de deporte. Los paralímpicos comparten el de su deporte base.
-const FILE_BY_SPORT: Record<string, string> = {
-  ajedrez: "ajedrez",
-  atletismo: "atletismo",
-  "para-atletismo": "atletismo",
-  baloncesto: "baloncesto-5x5",
-  "baloncesto-3x3": "baloncesto-3x3",
-  boxeo: "boxeo",
-  ciclismo: "ciclismo",
-  futbol: "futbol",
-  "futbol-sala": "futbol-de-salon",
-  judo: "judo",
-  "levantamiento-de-pesas": "levantamiento-de-pesas",
-  natacion: "natacion-carreras",
-  "para-natacion": "natacion-carreras",
-  patinaje: "patinaje",
-  "tenis-de-mesa": "tenis-de-mesa",
-  voleibol: "voleibol",
-  "voleibol-sentado": "voleibol",
-};
-
 /** ¿Hay dibujo oficial para este deporte? Sin él se pinta el ícono de respaldo. */
-export const hasSportPictogram = (sportId: string) => sportId in FILE_BY_SPORT;
+export const hasSportPictogram = (sportId: string) => Boolean(sportPictogram(sportId));
 
 interface SportPictogramProps {
   sportId: string;
@@ -34,11 +14,9 @@ interface SportPictogramProps {
   className?: string;
 }
 
-/** Pictograma oficial del deporte; sin dibujo (p. ej. goalball), cae al ícono de línea. */
+// El mapa de archivos es el de `sportPictograms` (una sola fuente para toda la landing).
 export const SportPictogram = ({ sportId, name, size = 48, className }: SportPictogramProps) => {
-  const file = FILE_BY_SPORT[sportId];
-  if (!file) return <SportIcon name={name} className={className} style={{ width: size * 0.5, height: size * 0.5 }} />;
-  return (
-    <Image src={`/images/pictogramas/${file}.png`} alt="" width={size} height={size} className={className} />
-  );
+  const src = sportPictogram(sportId);
+  if (!src) return <SportIcon name={name} className={className} style={{ width: size * 0.5, height: size * 0.5 }} />;
+  return <Image src={src} alt="" width={size} height={size} className={className} />;
 };

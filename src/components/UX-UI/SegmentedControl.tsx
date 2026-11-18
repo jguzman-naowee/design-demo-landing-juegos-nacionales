@@ -13,6 +13,8 @@ interface SegmentedControlProps {
   items: SegmentItem[];
   /** Nombre del grupo para lectores de pantalla. */
   label: string;
+  /** Segmento activo en píldora completa, no con el radio de control. */
+  pill?: boolean;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ interface SegmentedControlProps {
 export const SegmentedControl = ({
   items,
   label,
+  pill,
   className,
 }: SegmentedControlProps) => (
   <nav
@@ -49,7 +52,8 @@ export const SegmentedControl = ({
             // Perder la posición al filtrar obliga a volver a bajar cada vez.
             scroll={false}
             className={cn(
-              "flex h-full items-center gap-1 rounded-lg px-3 text-base leading-5 font-semibold",
+              "flex h-full items-center gap-1 px-3 text-base leading-5 font-semibold",
+              pill ? "rounded-full" : "rounded-lg",
               "transition-colors duration-150",
               active
                 ? "bg-green-500 text-white"

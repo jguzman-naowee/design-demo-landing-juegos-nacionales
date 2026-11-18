@@ -69,6 +69,7 @@ export const SportEntryCard = async ({ entry }: { entry: SportEntry }) => {
           </h3>
           <p className="mt-1 text-xs text-neutral-600">
             {await sportMeta(entry)}
+            {!entry.scheduleId && ` · ${t("sportsHub.noSchedule")}`}
           </p>
         </div>
         <SportLinks

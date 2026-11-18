@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { routeHref } from "@/config/routes";
 import { cn } from "@/lib/utils";
 import { getAthlete, getDelegation } from "@/modules/competition/queries";
 import type { SessionResult } from "@/modules/competition/types";
@@ -7,7 +9,16 @@ import { PositionCircle } from "./PositionCircle";
 const delegationName = (id: string) => getDelegation(id)?.name ?? id;
 
 /** Detalle de un resultado: marcador (conjunto) o tabla de posiciones (individual). */
-export const ResultDetail = ({ result, medals = false }: { result: SessionResult; medals?: boolean }) => {
+export const ResultDetail = ({
+  result,
+  medals = false,
+  linkAthletes = false,
+}: {
+  result: SessionResult;
+  medals?: boolean;
+  /** Solo fuera de `SessionItem`, que ya es un enlace: un `<a>` no puede ir dentro de otro. */
+  linkAthletes?: boolean;
+}) => {
   if (result.kind === "match") {
     return (
       <div className="flex flex-wrap items-center justify-center gap-4 py-6 sm:gap-8">
@@ -36,7 +47,13 @@ export const ResultDetail = ({ result, medals = false }: { result: SessionResult
           <PositionCircle position={entry.position} medals={medals} />
           <span className="min-w-0 flex-1">
             <span className={cn("block text-sm font-bold", entry.position === 1 ? "text-brand-primary" : "text-ink")}>
-              {getAthlete(entry.athleteId)?.name ?? entry.athleteId}
+              {linkAthletes && getAthlete(entry.athleteId) ? (
+                <Link href={`${routeHref("athletes")}/${entry.athleteId}`} className="relative after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-[''] hover:underline">
+                  {getAthlete(entry.athleteId)?.name}
+                </Link>
+              ) : (
+                getAthlete(entry.athleteId)?.name ?? entry.athleteId
+              )}
             </span>
             <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted">
               <Flag url={getDelegation(entry.delegationId)?.flagUrl} width={20} />

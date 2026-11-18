@@ -1,6 +1,19 @@
-// Pictograma a color por slug de manual (`public/images/pictogramas/`, 400 px).
-// Donde la modalidad no tiene dibujo propio comparte el de su familia; los nombres
-// de archivo van en minúsculas exactas: un servidor Linux distingue mayúsculas.
+/**
+ * Pictograma a color de cada deporte, para la vista de pictogramas de
+ * `/deportes`. Son los PNG de `public/images/pictogramas/`, exportados de la
+ * carpeta «Pictogramas en alta» y reducidos de 2000 a 400 px: la tarjeta los
+ * pinta a ~100 px y el original pesaba 750 KB cada uno.
+ *
+ * Distinto de `sportIcons`, que son los SVG de una tinta de la lista de manuales.
+ *
+ * La clave es el slug del deporte. Casi todas las modalidades tienen su dibujo
+ * propio; donde no, se comparte el de la familia: ciclismo de ruta usa el de
+ * ciclismo, canotaje velocidad el de canotaje, patinaje de velocidad el de
+ * patinaje, y voleibol de coliseo el de voleibol.
+ *
+ * `futbol-sala` toma el de fútbol de salón porque el pack no distingue las dos
+ * modalidades; si diseño entrega uno propio se cambia la línea.
+ */
 const FILE_BY_SPORT: Record<string, string> = {
   "actividades-subacuaticas": "actividades-subacuaticas",
   ajedrez: "ajedrez",
@@ -56,7 +69,7 @@ const FILE_BY_SPORT: Record<string, string> = {
   "voleibol-playa": "voleibol-playa",
 };
 
-/** Ruta del pictograma de un manual, o `undefined` si no hay. */
+/** Ruta del pictograma de un deporte, o `undefined` si no hay. */
 export const sportPictogram = (slug?: string) => {
   const file = slug && FILE_BY_SPORT[slug];
   return file ? `/images/pictogramas/${file}.png` : undefined;

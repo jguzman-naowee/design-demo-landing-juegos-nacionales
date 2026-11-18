@@ -30,7 +30,11 @@ const apply = () => {
     position: body.style.position,
     top: body.style.top,
     width: body.style.width,
+    paddingRight: body.style.paddingRight,
   };
+  // Ancho de la barra de scroll, que desaparece al bloquear: sin compensarlo, la
+  // página se ensancha esos píxeles y todo se corre de golpe al abrir la capa.
+  const scrollbar = window.innerWidth - document.documentElement.clientWidth;
 
   // No basta `overflow: hidden`: WebKit lo ignora para el desplazamiento táctil.
   // Lo que sí lo detiene es sacar el documento del flujo, porque entonces no hay
@@ -41,12 +45,14 @@ const apply = () => {
   body.style.position = "fixed";
   body.style.top = `-${offset}px`;
   body.style.width = "100%";
+  if (scrollbar > 0) body.style.paddingRight = `${scrollbar}px`;
 
   return () => {
     body.style.overflow = previous.overflow;
     body.style.position = previous.position;
     body.style.top = previous.top;
     body.style.width = previous.width;
+    body.style.paddingRight = previous.paddingRight;
     // `html` lleva `scroll-behavior: smooth`, que aquí animaría la vuelta a la
     // posición y se vería como un salto largo al cerrar.
     window.scrollTo({ top: offset, behavior: "instant" });

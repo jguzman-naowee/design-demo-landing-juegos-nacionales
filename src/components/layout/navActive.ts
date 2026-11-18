@@ -1,21 +1,33 @@
-import type { NavItem } from "./navigation";
+import { type RouteId, toPath } from "@/config/routes";
+import { type NavEntry, type NavItem, NAV_ITEMS } from "./navigation";
 
-// Rutas hijas que cuentan como «estar en» el apartado aunque no cuelguen de su href.
-const EXTRA_PREFIXES: Record<string, string[]> = {
-  "nav.scheduleResults": ["/calendario-resultados", "/resultados"],
-  "nav.sports": ["/deportes", "/calendario"],
+// Rutas que cuentan como «estar en» una entrada aunque no cuelguen de su href.
+const EXTRA_PREFIXES: Partial<Record<RouteId, string[]>> = {
+  scheduleResults: ["/resultados"],
+  // La programación de un deporte vuelve a `/deportes`; `/reglamento` sirve esa vista.
+  sports: ["/calendario", "/reglamento"],
+  venues: ["/escenarios"],
 };
 
 const matches = (pathname: string, prefix: string) =>
   pathname === prefix || pathname.startsWith(`${prefix}/`);
 
-/** Ruta sin query: los hijos del menú pueden llevar `?seccion=`. */
-export const hrefPath = (href: string) => href.split("?")[0];
+const matchesEntry = (pathname: string, entry: NavEntry) =>
+  [toPath(entry.href), ...(EXTRA_PREFIXES[entry.id] ?? [])].some((prefix) => matches(pathname, prefix));
 
-export const isHrefActive = (pathname: string, href: string) => matches(pathname, hrefPath(href));
+// Rutas que comparten hijos distinguidos solo por query (`/soporte` y su `?seccion=`).
+const SHARED_PATHS = new Set(
+  NAV_ITEMS.flatMap((item) => item.children ?? [])
+    .filter((entry) => entry.href.includes("?"))
+    .map((entry) => toPath(entry.href)),
+);
 
-/** El apartado está activo si la ruta es la suya, la de un hijo o una de sus extras. */
+/** El header no lee la query: ahí no marca ningún hijo, para no anunciar el equivocado. */
+export const isEntryActive = (pathname: string, entry: NavEntry) =>
+  !SHARED_PATHS.has(toPath(entry.href)) && matchesEntry(pathname, entry);
+
+/** El apartado está activo si lo está su destino o cualquiera de sus hijos. */
 export const isNavItemActive = (item: NavItem, pathname: string) =>
-  [...(item.children?.map((c) => c.href) ?? [item.href]), ...(EXTRA_PREFIXES[item.labelKey] ?? [])].some(
-    (href) => isHrefActive(pathname, href),
+  [...(item.children ?? []), ...(item.entry ? [item.entry] : [])].some((entry) =>
+    matchesEntry(pathname, entry),
   );

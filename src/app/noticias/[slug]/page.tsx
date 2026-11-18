@@ -6,10 +6,25 @@ import { PostDetailView } from "@/modules/news/views/PostDetailView";
 export const revalidate = 300;
 
 /**
- * Con `false`, un slug no pre-generado se renderiza bajo demanda y se cachea.
- * Es lo que permite que una noticia recién publicada exista sin redeploy.
+ * En `main` esto va en `true`: un slug no pre-generado se renderiza bajo demanda
+ * y se cachea, que es lo que permite publicar una noticia sin redesplegar.
+ *
+ * Aquí va en `false` porque la copia congelada no tiene servidor que renderice
+ * bajo demanda, y Next exige un booleano literal —no acepta leer la variable de
+ * entorno—. Es una de las dos líneas que esta rama NO puede devolver a `main`.
  */
-export const dynamicParams = true;
+export const dynamicParams = false;
+
+/**
+ * Slugs a pre-generar. Solo hace falta para la copia congelada: sin esto, Next
+ * no sabe qué noticias existen y no escribe ninguna página de detalle.
+ */
+export const generateStaticParams = async () => {
+  if (process.env.STATIC_EXPORT !== "1") return [];
+
+  const { items } = await content.listPosts({ page: 1, limit: 500 });
+  return items.map((post) => ({ slug: post.slug }));
+};
 
 interface PageProps {
   params: Promise<{ slug: string }>;

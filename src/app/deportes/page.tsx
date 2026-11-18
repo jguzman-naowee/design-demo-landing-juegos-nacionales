@@ -10,5 +10,5 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
 /** Índice unificado de deportes: pictograma, manual y programación. Parámetros en castellano. */
 export default async function SportsPage({ searchParams }: { searchParams: Promise<SportsRawParams> }) {
-  return <SportsHubView params={await searchParams} />;
+  return <SportsHubView params={process.env.STATIC_EXPORT === "1" ? {} : await searchParams} />;
 }

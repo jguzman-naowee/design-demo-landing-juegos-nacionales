@@ -1,12 +1,13 @@
 import { AccessAside } from "@/components/layout/AccessAside";
-import { Breadcrumb } from "@/components/UX-UI/Breadcrumb";
 import { Container } from "@/components/UX-UI/Container";
 import { Tabs } from "@/components/UX-UI/Tabs";
 import { content } from "@/content/services";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { PageHero } from "@/shared/components/PageHero";
 import { PhotoGrid } from "../components/PhotoGrid";
 import { PHOTOS_PER_PAGE } from "../constants";
 import { getT } from "@/i18n/server";
+import { crumb, ROUTES } from "@/config/routes";
 
 export interface GalleryFilters {
   /** Slug del álbum activo. Sin valor, todas las fotos. */
@@ -41,21 +42,17 @@ export const GalleryView = async ({ albumSlug }: GalleryFilters) => {
     })),
   ];
 
+  const title = t(ROUTES.gallery.labelKey);
+
   return (
-    <Container className="flex gap-6 pt-14 pb-24 md:pt-22 md:pb-32">
+    <>
+    <PageHero
+      crumbs={[crumb(t, "home", "nav.home"), { label: title }]}
+      title={title}
+    />
+    <Container className="flex gap-6 pt-10 pb-24 md:pt-14 md:pb-32">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <Breadcrumb
-          items={[
-            { label: t("breadcrumb.home"), href: "/" },
-            { label: t("gallery.title") },
-          ]}
-        />
-
-        <h1 className="font-display text-display-sm text-neutral-900">
-          {t("gallery.title")}
-        </h1>
-
-        <Tabs items={tabs} label={t("gallery.albums")} className="mt-3" />
+        <Tabs items={tabs} label={t("gallery.albums")} />
 
         {/* Encabezado y pestañas se conservan con la galería vacía: son la forma
             de volver a un álbum que sí tenga fotos. */}
@@ -78,7 +75,8 @@ export const GalleryView = async ({ albumSlug }: GalleryFilters) => {
         </div>
       </div>
 
-      <AccessAside />
+      <AccessAside className="mt-0" />
     </Container>
+    </>
   );
 };
