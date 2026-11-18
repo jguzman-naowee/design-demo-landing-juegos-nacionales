@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vistas de la final nacional</title>
+<style>
+  :root {
+    --verde: #1f8923; --verde-osc: #19701c; --verde-claro: #6ebc32;
+    --azul: #1b4dd8; --azul-50: #eef2fd; --azul-100: #dbe4fb; --gov: #435dcb;
+    --oro: #f0a500; --plata: #9c9ebf; --bronce: #b8733a;
+    --t900: #282834; --t600: #646587; --t400: #9c9ebf; --t300: #b5b9d4;
+    --linea: #e3e5f0; --fondo: #f6f7fb; --blanco: #fff;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--fondo); color: var(--t900);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  a { color: var(--azul); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  header.top { background: var(--blanco); border-bottom: 1px solid var(--linea); padding: 40px 0 28px; }
+  .eyebrow { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--t600); font-weight: 700; }
+  h1 { font-size: 40px; line-height: 1.15; letter-spacing: -1px; margin: 8px 0 12px; }
+  .lead { font-size: 18px; color: var(--t600); max-width: 760px; margin: 0; }
+  .aviso { display: block; max-width: 760px; margin-top: 18px; padding: 10px 16px;
+    background: #fff7e0; border: 1px solid #f3dc9a; border-radius: 12px; font-size: 14px; }
+
+  nav.indice { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.96);
+    border-bottom: 1px solid var(--linea); backdrop-filter: blur(6px); }
+  nav.indice .wrap { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px; }
+  nav.indice a { white-space: nowrap; text-decoration: none; color: var(--t900); font-size: 14px;
+    padding: 6px 12px; border-radius: 999px; border: 1px solid var(--linea); background: var(--blanco); }
+  nav.indice a:hover, nav.indice a:focus-visible { border-color: var(--verde); color: var(--verde); outline: none; }
+
+  section { padding: 44px 0 8px; }
+  h2 { font-size: 28px; line-height: 1.2; letter-spacing: -.5px; margin: 0 0 6px; }
+  .sub { color: var(--t600); margin: 0 0 22px; max-width: 760px; }
+
+  /* Recorrido */
+  .recorrido { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .paso { background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; position: relative; }
+  .paso b { display: block; font-size: 15px; }
+  .paso span { font-size: 13px; color: var(--t600); }
+  .paso small { display: block; margin-top: 8px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 700; }
+  .rutas { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; margin-top: 14px; }
+  .ruta { background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 16px; }
+  .ruta h3 { margin: 0 0 10px; font-size: 14px; color: var(--t600); text-transform: uppercase; letter-spacing: .08em; }
+  .ruta ol { margin: 0; padding-left: 20px; }
+  .ruta li { margin: 4px 0; }
+
+  /* Tarjeta de vista */
+  .vista { background: var(--blanco); border: 1px solid var(--linea); border-radius: 16px; margin: 0 0 26px; overflow: hidden; }
+  .vista-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 18px 22px; border-bottom: 1px solid var(--linea); }
+  .num { width: 34px; height: 34px; border-radius: 50%; background: var(--verde); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .vista-head h3 { margin: 0; font-size: 22px; }
+  .ruta-url { font: 13px ui-monospace, Menlo, monospace; color: var(--t600); background: var(--fondo); padding: 2px 8px; border-radius: 6px; }
+  .estado { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .estado.nueva { background: #e4f4e5; color: var(--verde-osc); }
+  .estado.existe { background: var(--azul-100); color: var(--azul); }
+  .estado.rehace { background: #fdebd5; color: #9a5b00; }
+  .vista-body { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .maqueta { background: var(--fondo); padding: 22px; border-right: 1px solid var(--linea); }
+  .texto { padding: 22px; }
+  .texto h4 { margin: 18px 0 6px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--t600); }
+  .texto h4:first-child { margin-top: 0; }
+  .texto p { margin: 0; }
+  .texto ul { margin: 0; padding-left: 20px; }
+  .texto li { margin: 3px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--azul-50); color: var(--azul); border: 1px solid var(--azul-100); }
+  .vacio { background: #fff7e0; border: 1px dashed #e8c76a; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+
+  /* Maquetas (wireframes) */
+  .pagina { background: var(--blanco); border: 1px solid var(--linea); border-radius: 10px; padding: 14px; font-size: 12px; }
+  .pagina .mini-nav { display: flex; gap: 8px; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--linea); }
+  .logo { width: 54px; height: 14px; border-radius: 4px; background: var(--gov); }
+  .link { width: 34px; height: 7px; border-radius: 4px; background: var(--t300); }
+  .btn-v { margin-left: auto; width: 56px; height: 16px; border-radius: 999px; background: var(--verde); }
+  .mt { font-size: 15px; font-weight: 700; margin: 0 0 8px; }
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sel { border: 1px solid var(--linea); border-radius: 6px; padding: 4px 8px; color: var(--t600); background: var(--blanco); min-width: 70px; }
+  .tabla { width: 100%; border-collapse: collapse; }
+  .tabla th { text-align: left; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--t600); padding: 6px 6px; background: var(--fondo); }
+  .tabla td { padding: 6px; border-top: 1px solid var(--linea); }
+  .tabla td.c, .tabla th.c { text-align: center; }
+  .punto { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--verde); color: #fff; font-size: 10px; font-weight: 700; }
+  .punto.n { background: var(--azul-100); color: var(--azul); }
+  .estado-p { font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; }
+  .ep-prog { background: var(--fondo); color: var(--t600); border: 1px solid var(--linea); }
+  .ep-vivo { background: #fde4e4; color: #b3261e; }
+  .ep-fin { background: #e4f4e5; color: var(--verde-osc); }
+  .podio { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 8px; align-items: end; margin-bottom: 12px; }
+  .podio div { border-radius: 8px; padding: 8px 6px; text-align: center; color: #fff; font-weight: 700; }
+  .podio .o { background: var(--oro); height: 76px; } .podio .p { background: var(--plata); height: 62px; } .podio .b { background: var(--bronce); height: 54px; }
+  .podio small { display: block; font-weight: 400; font-size: 10px; opacity: .95; }
+  .tarjetas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .tarjeta { border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
+  .foto { height: 48px; background: linear-gradient(135deg, var(--azul-100), var(--azul-50)); }
+  .tarjeta .in { padding: 6px 8px; }
+  .barra { height: 7px; border-radius: 4px; background: var(--t300); margin: 4px 0; }
+  .barra.s { width: 55%; } .barra.m { width: 75%; } .barra.l { width: 92%; }
+  .fila { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linea); }
+  .hora { font-weight: 700; color: var(--azul); width: 38px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--azul-100); flex: none; }
+  .bandera { width: 28px; height: 18px; border-radius: 3px; background: linear-gradient(180deg, #f6d44a 50%, #2a50b8 50% 75%, #cf2e2e 75%); flex: none; }
+  .tabs { display: flex; gap: 14px; border-bottom: 1px solid var(--linea); margin: 10px 0; }
+  .tabs span { padding: 4px 0; color: var(--t600); } .tabs .on { color: var(--verde); border-bottom: 2px solid var(--verde); font-weight: 700; }
+  .medallas3 { display: flex; gap: 8px; margin: 8px 0; }
+  .medallas3 div { flex: 1; text-align: center; border: 1px solid var(--linea); border-radius: 8px; padding: 6px; font-size: 18px; font-weight: 700; }
+  .medallas3 small { display: block; font-size: 10px; font-weight: 400; color: var(--t600); }
+  .m-o { color: var(--oro); } .m-p { color: var(--plata); } .m-b { color: var(--bronce); }
+
+  /* Matriz */
+  .matriz-wrap { overflow-x: auto; background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; }
+  .matriz { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px; }
+  .matriz th, .matriz td { padding: 10px 12px; border-bottom: 1px solid var(--linea); text-align: center; }
+  .matriz th:first-child, .matriz td:first-child { text-align: left; position: sticky; left: 0; background: var(--blanco); font-weight: 600; }
+  .matriz thead th { font-size: 12px; background: var(--fondo); }
+  .si { color: var(--verde); font-weight: 700; } .no { color: var(--t300); }
+
+  .preguntas { background: var(--blanco); border: 1px solid var(--linea); border-radius: 12px; padding: 18px 22px; }
+  .preguntas li { margin: 8px 0; }
+  footer { padding: 30px 0 60px; color: var(--t600); font-size: 14px; }
+
+  @media (max-width: 860px) {
+    h1 { font-size: 30px; }
+    .vista-body { grid-template-columns: 1fr; }
+    .maqueta { border-right: 0; border-bottom: 1px solid var(--linea); }
+    .estado { margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Juegos Nacionales y Paranacionales · Final nacional</div>
+    <h1>Las vistas que vamos a diseñar</h1>
+    <p class="lead">La final es una sola cita en Bogotá: no hay fases ni regionales. Las delegaciones (los departamentos) compiten, se juegan partidos y pruebas, y al final hay medallas. Esta página explica cada pantalla que hace falta: para qué sirve, cómo se ve a grandes rasgos y qué información lleva.</p>
+    <span class="aviso"><b>Todo es de ejemplo.</b> Las maquetas son esquemas, no el diseño final; los nombres y cifras son inventados.</span>
+  </div>
+</header>
+
+<nav class="indice" aria-label="Índice de vistas">
+  <div class="wrap">
+    <a href="#recorrido">Recorrido</a>
+    <a href="#v1">1 Calendario</a>
+    <a href="#v2">2 Deporte</a>
+    <a href="#v3">3 Prueba</a>
+    <a href="#v4">4 Resultados</a>
+    <a href="#v5">5 Medallero</a>
+    <a href="#v6">6 Escenarios</a>
+    <a href="#v7">7 Delegación</a>
+    <a href="#v8">8 Deportista</a>
+    <a href="#matriz">Qué información usa cada una</a>
+    <a href="#preguntas">Por decidir</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<section id="recorrido">
+  <h2>Cómo se recorre</h2>
+  <p class="sub">Una persona llega por una de dos puertas: «qué se juega y cuándo» o «cómo va cada delegación». Las dos terminan en la ficha de un deportista.</p>
+  <div class="rutas">
+    <div class="ruta">
+      <h3>Puerta 1 · Qué se juega</h3>
+      <ol>
+        <li><b>Calendario</b>: todos los deportes por día</li>
+        <li><b>Deporte</b>: sus pruebas y partidos</li>
+        <li><b>Prueba</b>: resultado, podio y quiénes compitieron</li>
+        <li><b>Deportista</b></li>
+      </ol>
+    </div>
+    <div class="ruta">
+      <h3>Puerta 2 · Cómo va mi delegación</h3>
+      <ol>
+        <li><b>Medallero</b>: el ranking de delegaciones</li>
+        <li><b>Delegación</b>: sus medallas, deportes y deportistas</li>
+        <li><b>Deportista</b></li>
+      </ol>
+    </div>
+    <div class="ruta">
+      <h3>Apoyo</h3>
+      <ol>
+        <li><b>Resultados</b>: lo último que pasó, en una lista</li>
+        <li><b>Escenarios</b>: dónde se juega cada cosa en Bogotá</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Las 8 vistas</h2>
+  <p class="sub">«Existe» ya está en la landing; «Nueva» hay que diseñarla desde cero; «Se rehace» existe pero no sirve para esto.</p>
+
+  <!-- 1 -->
+  <article class="vista" id="v1">
+    <div class="vista-head"><span class="num">1</span><h3>Calendario de competencia</h3><span class="ruta-url">/cronograma</span><span class="estado rehace">Se rehace</span></div>
+    <div class="vista-body">
+      <div class="maqueta"><div class="pagina">
+        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
+        <p class="mt">Calendario</p>
+        <div class="filtros"><span class="sel">Deporte ▾</span><span class="sel">Categoría ▾</span><span class="sel">Sexo ▾</span></div>
+        <table class="tabla">
+          <tr><th>Deporte</th><th class="c">D1</th><th class="c">D2</th><th class="c">D3</th><th class="c">D4</th><th class="c">D5</th><th class="c">D6</th></tr>
+          <tr><td>Atletismo</td><td class="c"><span class="punto">6</span></td><td class="c"><span class="punto">8</span></td><td class="c"></td><td class="c"><span class="punto">5</span></td><td class="c"><span class="punto">9</span></td><td class="c"></td></tr>
+          <tr><td>Baloncesto</td><td class="c"></td><td class="c"><span class="punto n">4</span></td><td class="c"><span class="punto n">4</span></td><td class="c"></td><td class="c"><span class="punto n">2</span></td><td class="c"><span class="punto n">2</span></td></tr>
+          <tr><td>Natación</td><td class="c"><span class="punto">10</span></td><td class="c"><span class="punto">10</span></td><td class="c"><span class="punto">6</span></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+          <tr><td>Goalball</td><td class="c"></td><td class="c"></td><td class="c"><span class="punto n">3</span></td><td class="c"><span class="punto n">3</span></td><td class="c"><span class="punto n">2</span></td><td class="c"></td></tr>
+        </table>
+      </div></div>
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Ver de un vistazo qué deportes se juegan cada día de la final.</p>
+        <h4>Qué muestra</h4>
+        <ul>
+          <li>Una grilla: un deporte por fila, un día por columna.</li>
+          <li>En cada celda, cuántas pruebas o partidos hay ese día.</li>
+          <li>Clic en un deporte lleva a su vista; clic en una celda, a ese día.</li>
+        </ul>
+        <h4>Filtros</h4>
+        <p>Deporte, categoría y sexo.</p>
+        <h4>Si todavía no hay datos</h4>
+        <p class="vacio">Se mantiene el título y la grilla de días, y dice «Fechas por confirmar». Sin celdas inventadas.</p>
+        <h4>Hoy</h4>
+        <p>Es una imagen con los cierres de inscripción: no sirve como programación.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 2 -->
+  <article class="vista" id="v2">
+    <div class="vista-head"><span class="num">2</span><h3>Deporte</h3><span class="ruta-url">/calendario/[deporte]</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-body">
+      <div class="maqueta"><div class="pagina">
+        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
+        <div class="fila" style="border:0"><span class="avatar" style="border-radius:8px"></span><div><p class="mt" style="margin:0">Atletismo</p><span>Individual · 24 pruebas</span></div></div>
+        <div class="tabs"><span class="on">Día 1</span><span>Día 2</span><span>Día 3</span><span>Día 4</span></div>
+        <div class="fila"><span class="hora">08:30</span><div style="flex:1"><b>800 m Juvenil · Masculino</b><br><span>Estadio · Final</span></div><span class="estado-p ep-fin">Finalizada</span></div>
+        <div class="fila"><span class="hora">09:15</span><div style="flex:1"><b>Salto largo · Femenino</b><br><span>Estadio · Final</span></div><span class="estado-p ep-vivo">En juego</span></div>
+        <div class="fila"><span class="hora">10:40</span><div style="flex:1"><b>100 m · Masculino</b><br><span>Estadio · Semifinal</span></div><span class="estado-p ep-prog">Programada</span></div>
+      </div></div>
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Entrar a un deporte y ver todas sus pruebas o partidos, día por día.</p>
+        <h4>Qué muestra</h4>
+        <ul>
+          <li>Nombre, tipo (individual o de conjunto) y pictograma del deporte.</li>
+          <li>Pestañas por día y, dentro de cada una, la lista por hora.</li>
+          <li>Por prueba: hora, categoría y sexo, escenario, ronda y estado.</li>
+        </ul>
+        <h4>Estados de una prueba</h4>
+        <div class="chips"><span class="chip">Programada</span><span class="chip">En juego</span><span class="chip">Finalizada</span></div>
+        <h4>Si todavía no hay datos</h4>
+        <p class="vacio">Título del deporte visible; el cuerpo dice «Aún no hay pruebas programadas para este deporte».</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 3 -->
+  <article class="vista" id="v3">
+    <div class="vista-head"><span class="num">3</span><h3>Prueba y resultado</h3><span class="ruta-url">/resultados/[prueba]</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-body">
+      <div class="maqueta"><div class="pagina">
+        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
+        <p class="mt">800 m · Juvenil · Masculino</p>
+        <div class="podio"><div class="p">2°<small>Antioquia</small></div><div class="o">1°<small>Valle del Cauca</small></div><div class="b">3°<small>Bogotá D.C.</small></div></div>
+        <table class="tabla">
+          <tr><th class="c">#</th><th>Deportista</th><th>Delegación</th><th class="c">Marca</th></tr>
+          <tr><td class="c">1</td><td>Mateo Ríos</td><td>Valle</td><td class="c">1:52.40</td></tr>
+          <tr><td class="c">2</td><td>Camilo Duque</td><td>Antioquia</td><td class="c">1:53.07</td></tr>
+          <tr><td class="c">3</td><td>Iván Pineda</td><td>Bogotá</td><td class="c">1:53.88</td></tr>
+          <tr><td class="c">4</td><td>Kevin Salas</td><td>Cauca</td><td class="c">1:54.21</td></tr>
+        </table>
+      </div></div>
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Ver cómo terminó una prueba: quién ganó y con qué marca o marcador.</p>
+        <h4>Qué muestra</h4>
+        <ul>
+          <li>Encabezado con la prueba, el deporte, el escenario y la fecha.</li>
+          <li>Podio con las tres medallas, solo si la prueba entrega medalla.</li>
+          <li>Tabla completa: puesto, deportista, delegación y marca (tiempo, distancia, puntos o marcador).</li>
+          <li>En deportes de conjunto, en vez de tabla de marcas, los partidos con su marcador.</li>
+        </ul>
+        <h4>Si todavía no hay datos</h4>
+        <p class="vacio">Antes de jugarse: se ve la prueba con su hora y escenario, y «El resultado se publica al terminar». Sin podio hasta que haya medallas reales.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 4 -->
+  <article class="vista" id="v4">
+    <div class="vista-head"><span class="num">4</span><h3>Resultados</h3><span class="ruta-url">/resultados</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-body">
+      <div class="maqueta"><div class="pagina">
+        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
+        <p class="mt">Resultados</p>
+        <div class="filtros"><span class="sel">Deporte ▾</span><span class="sel">Día ▾</span><span class="sel">Delegación ▾</span><span class="sel">Estado ▾</span></div>
+        <div class="fila"><div style="flex:1"><b>Salto largo · Femenino</b><br><span>Antioquia lidera · Atletismo</span></div><span class="estado-p ep-vivo">En juego</span></div>
+        <div class="fila"><div style="flex:1"><b>Baloncesto · Valle 78 – 71 Bogotá</b><br><span>Coliseo Cubierto · Día 2</span></div><span class="estado-p ep-fin">Finalizada</span></div>
+        <div class="fila"><div style="flex:1"><b>800 m Juvenil · Masculino</b><br><span>Oro: Valle del Cauca</span></div><span class="estado-p ep-fin">Finalizada</span></div>
+      </div></div>
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Enterarse de lo último que pasó sin tener que buscar deporte por deporte.</p>
+        <h4>Qué muestra</h4>
+        <ul>
+          <li>Una lista de tarjetas, de lo más reciente a lo más antiguo.</li>
+          <li>Lo que está en juego aparece primero y marcado.</li>
+          <li>Cada tarjeta lleva a la vista de la prueba.</li>
+        </ul>
+        <h4>Filtros</h4>
+        <p>Deporte, día, delegación y estado. Paginada, como el directorio de deportistas.</p>
+        <h4>Si todavía no hay datos</h4>
+        <p class="vacio">«Aún no hay resultados». Con filtros puestos: «No hay resultados para los filtros seleccionados».</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 5 -->
+  <article class="vista" id="v5">
+    <div class="vista-head"><span class="num">5</span><h3>Medallero</h3><span class="ruta-url">/medallero</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-body">
+      <div class="maqueta"><div class="pagina">
+        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
+        <p class="mt">Medallero</p>
+        <div class="filtros"><span class="sel">Todos los deportes ▾</span></div>
+        <table class="tabla">
+          <tr><th class="c">#</th><th>Delegación</th><th class="c m-o">●</th><th class="c m-p">●</th><th class="c m-b">●</th><th class="c">Total</th></tr>
+          <tr><td class="c">1</td><td>Valle del Cauca</td><td class="c">18</td><td class="c">12</td><td class="c">9</td><td class="c"><b>39</b></td></tr>
+          <tr><td class="c">2</td><td>Antioquia</td><td class="c">16</td><td class="c">14</td><td class="c">11</td><td class="c"><b>41</b></td></tr>
+          <tr><td class="c">3</td><td>Bogotá D.C.</td><td class="c">11</td><td class="c">13</td><td class="c">10</td><td class="c"><b>34</b></td></tr>
+          <tr><td class="c">4</td><td>Atlántico</td><td class="c">7</td><td class="c">6</td><td class="c">9</td><td class="c"><b>22</b></td></tr>
+        </table>
+      </div></div>
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Saber qué delegaciones van arriba en medallas.</p>
+        <h4>Qué muestra</h4>
+        <ul>
+          <li>Ranking de delegaciones con oro, plata, bronce y total.</li>
+          <li>Se ordena por oros; ante empate, plata y luego bronce.</li>
+          <li>Clic en una delegación abre su ficha.</li>
+        </ul>
+        <h4>Filtros</h4>
+        <p>Por deporte: el mismo ranking, pero solo con las medallas de ese deporte.</p>
+        <h4>Si todavía no hay datos</h4>
+        <p class="vacio">Las 33 delegaciones con ceros y la nota «Las medallas aparecen al terminar las primeras pruebas». Nunca cifras inventadas.</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 6 -->
+  <article class="vista" id="v6">
+    <div class="vista-head"><span class="num">6</span><h3>Escenarios</h3><span class="ruta-url">/escenarios</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-body">
+      <div class="maqueta"><div class="pagina">
+        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
+        <p class="mt">Escenarios</p>
+        <div class="tarjetas">
+          <div class="tarjeta"><div class="foto"></div><div class="in"><b>Estadio de Atletismo</b><div class="barra m"></div><div class="barra s"></div></div></div>
+          <div class="tarjeta"><div class="foto"></div><div class="in"><b>Coliseo Cubierto</b><div class="barra m"></div><div class="barra s"></div></div></div>
+          <div class="tarjeta"><div class="foto"></div><div class="in"><b>Complejo Acuático</b><div class="barra m"></div><div class="barra s"></div></div></div>
+          <div class="tarjeta"><div class="foto"></div><div class="in"><b>Velódromo</b><div class="barra m"></div><div class="barra s"></div></div></div>
+        </div>
+      </div></div>
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Saber dónde se juega cada deporte y cómo llegar.</p>
+        <h4>Qué muestra</h4>
+        <ul>
+          <li>Una tarjeta por escenario: foto, nombre, localidad y dirección.</li>
+          <li>Los deportes que se juegan allí, como etiquetas.</li>
+          <li>Un enlace «Cómo llegar» y, si hace falta, la accesibilidad del lugar (importa mucho en los Paranacionales).</li>
+        </ul>
+        <h4>Si todavía no hay datos</h4>
+        <p class="vacio">Hoy no hay escenarios cargados en Bogotá: la vista dice «Los escenarios se publican pronto».</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 7 -->
+  <article class="vista" id="v7">
+    <div class="vista-head"><span class="num">7</span><h3>Delegación</h3><span class="ruta-url">/delegaciones/[departamento]</span><span class="estado nueva">Nueva</span></div>
+    <div class="vista-body">
+      <div class="maqueta"><div class="pagina">
+        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
+        <div class="fila" style="border:0"><span class="bandera"></span><div><p class="mt" style="margin:0">Antioquia</p><span>38 deportistas · 14 deportes</span></div></div>
+        <div class="medallas3"><div class="m-o">16<small>Oro</small></div><div class="m-p">14<small>Plata</small></div><div class="m-b">11<small>Bronce</small></div></div>
+        <div class="tabs"><span class="on">Deportistas</span><span>Resultados</span><span>Deportes</span></div>
+        <div class="fila"><span class="avatar" style="width:26px;height:26px"></span><div style="flex:1"><b>Camilo Duque</b><br><span>Atletismo</span></div></div>
+        <div class="fila"><span class="avatar" style="width:26px;height:26px"></span><div style="flex:1"><b>Valentina Ospina</b><br><span>Natación</span></div></div>
+      </div></div>
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Seguir a una delegación: cómo le va y quiénes la representan.</p>
+        <h4>Qué muestra</h4>
+        <ul>
+          <li>Bandera, nombre, cuántos deportistas y en cuántos deportes compite.</li>
+          <li>Sus medallas de oro, plata y bronce.</li>
+          <li>Tres pestañas: sus deportistas, sus resultados y sus deportes.</li>
+        </ul>
+        <h4>Si todavía no hay datos</h4>
+        <p class="vacio">Se ve la delegación con sus deportistas; las medallas en cero y la pestaña de resultados con «Aún no hay resultados».</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 8 -->
+  <article class="vista" id="v8">
+    <div class="vista-head"><span class="num">8</span><h3>Deportista</h3><span class="ruta-url">/deportistas · /deportistas/[id]</span><span class="estado existe">Existe el listado · falta la ficha</span></div>
+    <div class="vista-body">
+      <div class="maqueta"><div class="pagina">
+        <div class="mini-nav"><span class="logo"></span><span class="link"></span><span class="link"></span><span class="btn-v"></span></div>
+        <div class="fila" style="border:0"><span class="avatar"></span><div><p class="mt" style="margin:0">Camilo Duque Herrera</p><span><span class="bandera" style="display:inline-block;vertical-align:middle"></span> Antioquia · Atletismo</span></div></div>
+        <div class="medallas3"><div class="m-o">1<small>Oro</small></div><div class="m-p">0<small>Plata</small></div><div class="m-b">0<small>Bronce</small></div></div>
+        <p class="mt" style="font-size:12px;margin-top:10px">Sus pruebas</p>
+        <div class="fila"><span class="hora" style="width:auto">Día 1</span><div style="flex:1"><b>800 m Juvenil</b><br><span>Final · 1:53.07</span></div><b>2°</b></div>
+        <div class="fila"><span class="hora" style="width:auto">Día 3</span><div style="flex:1"><b>4×400 m relevos</b><br><span>Final</span></div><span class="estado-p ep-prog">Programada</span></div>
+      </div></div>
+      <div class="texto">
+        <h4>Para qué sirve</h4>
+        <p>Ver a una persona: su delegación, sus pruebas y cómo le fue.</p>
+        <h4>Qué cambia respecto a hoy</h4>
+        <ul>
+          <li><b>El listado ya existe</b> (1.037 deportistas de ejemplo, con filtros y paginación). Se le añade que cada nombre abra su ficha, y que la delegación y el deporte lleven a sus vistas.</li>
+          <li><b>La ficha es nueva</b>: nombre, delegación, deporte, medallas y la lista de sus pruebas con resultado.</li>
+        </ul>
+        <h4>Si todavía no hay datos</h4>
+        <p class="vacio">Ficha con nombre, delegación y deporte; sus pruebas dicen «Fecha por confirmar» hasta que haya programación.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<section id="matriz">
+  <h2>Qué información usa cada vista</h2>
+  <p class="sub">Cada columna es un tipo de dato que hay que tener cargado. Sirve para ver por qué se arma en este orden: sin <b>deportes</b> y <b>delegaciones</b> no se puede mostrar casi nada.</p>
+  <div class="matriz-wrap">
+    <table class="matriz">
+      <thead><tr><th>Vista</th><th>Deportes</th><th>Delegaciones</th><th>Deportistas</th><th>Pruebas</th><th>Escenarios</th><th>Programación</th><th>Resultados</th><th>Medallas</th></tr></thead>
+      <tbody>
+        <tr><td>1 Calendario</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="no">–</td></tr>
+        <tr><td>2 Deporte</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="no">–</td></tr>
+        <tr><td>3 Prueba y resultado</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td></tr>
+        <tr><td>4 Resultados</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="si">●</td><td class="no">–</td></tr>
+        <tr><td>5 Medallero</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td></tr>
+        <tr><td>6 Escenarios</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+        <tr><td>7 Delegación</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="no">–</td><td class="no">–</td><td class="si">●</td><td class="si">●</td></tr>
+        <tr><td>8 Deportista</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="si">●</td><td class="no">–</td><td class="si">●</td><td class="si">●</td><td class="si">●</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="preguntas">
+  <h2>Por decidir con diseño</h2>
+  <p class="sub">Cosas que cambian cómo se ven las pantallas y que no puedo resolver yo.</p>
+  <div class="preguntas">
+    <ol>
+      <li><b>¿Es solo paralímpica o mezcla deportes convencionales y paralímpicos?</b> Cambia los deportes, las categorías y si hay clases funcionales en la ficha del deportista.</li>
+      <li><b>¿Cuántos días dura la final?</b> Define cuántas columnas tiene el calendario. En la maqueta pusimos seis.</li>
+      <li><b>¿El medallero cuenta por delegación o también por institución?</b> En la maqueta es solo por delegación.</li>
+      <li><b>¿Se muestran resultados en vivo?</b> Si sí, hace falta un estado «En juego» que se actualice; si no, solo resultados finales.</li>
+      <li><b>¿Fotos de los deportistas?</b> Hoy es un círculo vacío; con fotos reales hay que pensar en autorización y en el texto alternativo.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Documento de trabajo de diseño · datos y cifras de ejemplo · no publicado.</div></footer>
+</body>
+</html>

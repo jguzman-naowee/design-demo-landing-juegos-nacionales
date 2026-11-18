@@ -1,33 +1,81 @@
+import { makeRandom } from "@/lib/seeded-random";
+import { DELEGATIONS, SPORTS as SPORT_CATALOG } from "@/modules/competition/catalog";
 import type { Athlete } from "./types";
 
-/**
- * Directorio de demostración.
- *
- * Nombres inventados a propósito: publicar datos de personas reales —aunque
- * sean públicos— en un fixture de desarrollo no tiene por qué pasar por aquí.
- * Se reemplazan por la API de la suite en cuanto exista el endpoint público.
- */
-export const ATHLETES: Athlete[] = [
-  { id: "1", name: "Valentina Ospina Ruiz", gender: "Femenino", department: "Antioquia", sport: "Atletismo" },
-  { id: "2", name: "Camilo Andrés Restrepo", gender: "Masculino", department: "Valle del Cauca", sport: "Natación" },
-  { id: "3", name: "Luisa Fernanda Cárdenas", gender: "Femenino", department: "Bogotá D.C.", sport: "Goalball" },
-  { id: "4", name: "Andrés Felipe Mosquera", gender: "Masculino", department: "Chocó", sport: "Levantamiento de pesas" },
-  { id: "5", name: "Daniela Sofía Betancur", gender: "Femenino", department: "Córdoba", sport: "Boccia" },
-  { id: "6", name: "Jhon Édinson Palacios", gender: "Masculino", department: "Sucre", sport: "Atletismo" },
-  { id: "7", name: "María Alejandra Villa", gender: "Femenino", department: "Santander", sport: "Paraciclismo" },
-  { id: "8", name: "Sebastián Duque Herrera", gender: "Masculino", department: "Caldas", sport: "Parataekwondo" },
-  { id: "9", name: "Paula Andrea Guzmán", gender: "Femenino", department: "Atlántico", sport: "Natación" },
-  { id: "10", name: "Iván Darío Contreras", gender: "Masculino", department: "Norte de Santander", sport: "Tenis de mesa" },
-  { id: "11", name: "Sara Lucía Mendoza", gender: "Femenino", department: "Bolívar", sport: "Voleibol sentado" },
-  { id: "12", name: "Óscar Julián Ramírez", gender: "Masculino", department: "Tolima", sport: "Paraciclismo" },
-  { id: "13", name: "Natalia Quintero Arias", gender: "Femenino", department: "Risaralda", sport: "Atletismo" },
-  { id: "14", name: "Miguel Ángel Sarmiento", gender: "Masculino", department: "Cundinamarca", sport: "Goalball" },
-  { id: "15", name: "Laura Camila Peñaranda", gender: "Femenino", department: "Cesar", sport: "Boccia" },
-  { id: "16", name: "Kevin Steven Lozano", gender: "Masculino", department: "Huila", sport: "Levantamiento de pesas" },
-  { id: "17", name: "Ana María Cuadrado", gender: "Femenino", department: "Magdalena", sport: "Tenis de mesa" },
-  { id: "18", name: "Brayan Alexis Torres", gender: "Masculino", department: "Nariño", sport: "Atletismo" },
-  { id: "19", name: "Isabella Moreno Salas", gender: "Femenino", department: "Quindío", sport: "Natación" },
-  { id: "20", name: "Julián Esteban Vargas", gender: "Masculino", department: "Meta", sport: "Parataekwondo" },
-  { id: "21", name: "Mariana Zapata Ocampo", gender: "Femenino", department: "Antioquia", sport: "Voleibol sentado" },
-  { id: "22", name: "Diego Armando Pineda", gender: "Masculino", department: "Boyacá", sport: "Paraciclismo" },
+// Datos 100 % inventados: nombres sintéticos, ninguna persona real. Se generan
+// de forma determinista (sin Math.random) para que SSR e hidratación coincidan.
+// Se reemplazan por la API de la suite cuando exista el endpoint público.
+
+const DEPARTMENTS = DELEGATIONS.map((delegation) => delegation.name);
+
+// Cuántos deportistas por delegación aporta cada deporte (ids del catálogo).
+const PER_DELEGATION: Record<string, number> = {
+  ajedrez: 1, atletismo: 3, "para-atletismo": 2, baloncesto: 4, "baloncesto-3x3": 3,
+  boxeo: 2, ciclismo: 2, futbol: 4, "futbol-sala": 3, goalball: 2, judo: 2,
+  "levantamiento-de-pesas": 2, natacion: 3, "para-natacion": 2, patinaje: 2,
+  "tenis-de-mesa": 2, voleibol: 4, "voleibol-sentado": 2,
+};
+const SPORTS: [sport: string, perDelegation: number][] = SPORT_CATALOG.map(
+  (sport) => [sport.name, PER_DELEGATION[sport.id]],
+);
+
+const FIRST_M = [
+  "Mateo", "Santiago", "Samuel", "Julián", "Emilio", "Andrés", "Nicolás", "Tomás",
+  "Simón", "Camilo", "Daniel", "Felipe", "Sebastián", "Esteban", "Kevin", "Brayan",
+  "Iván", "Óscar", "Miguel Ángel", "Diego", "Jhon Édinson", "Cristian", "Juan David",
+  "Luis Fernando", "Alejandro", "Gabriel", "Mauricio", "Wilmer", "Yeison", "Johan",
 ];
+const FIRST_F = [
+  "Valentina", "Mariana", "Sofía", "Luciana", "Isabela", "Camila", "Daniela", "Salomé",
+  "Antonella", "Gabriela", "Paula Andrea", "Juliana", "Laura Camila", "Natalia",
+  "María Alejandra", "Luisa Fernanda", "Sara Lucía", "Ana María", "Isabella",
+  "Manuela", "Karen", "Yuliana", "Leidy", "Michelle", "Sharon", "Lorena", "Tatiana",
+  "Dayana", "Mónica", "Adriana",
+];
+const SURNAMES = [
+  "Ríos", "Mendoza", "Cárdenas", "Valencia", "Ospina", "Quintero", "Paternina", "Guerra",
+  "Arango", "Lozano", "Barrios", "Cortés", "Tobón", "Urrego", "Salcedo", "Nieto",
+  "Restrepo", "Mosquera", "Betancur", "Palacios", "Villa", "Duque", "Herrera", "Guzmán",
+  "Contreras", "Sarmiento", "Peñaranda", "Cuadrado", "Torres", "Moreno", "Salas",
+  "Vargas", "Zapata", "Ocampo", "Pineda", "Ramírez", "Acosta", "Bedoya", "Camargo", "Durán",
+];
+
+const build = (): Athlete[] => {
+  const next = makeRandom(2027);
+  const athletes: Athlete[] = [];
+  const used = new Set<string>();
+
+  const uniqueName = (gender: string): string => {
+    const firsts = gender === "Femenino" ? FIRST_F : FIRST_M;
+    for (;;) {
+      const name = `${firsts[next(firsts.length)]} ${SURNAMES[next(SURNAMES.length)]} ${SURNAMES[next(SURNAMES.length)]}`;
+      if (!used.has(name)) {
+        used.add(name);
+        return name;
+      }
+    }
+  };
+
+  for (const [sport, perDelegation] of SPORTS) {
+    for (const department of DEPARTMENTS) {
+      // No todas las delegaciones llevan todos los deportes: ~70 % participa.
+      if (next(10) >= 7) continue;
+      for (let i = 0; i < perDelegation; i += 1) {
+        const gender = next(2) === 0 ? "Femenino" : "Masculino";
+        athletes.push({
+          id: String(athletes.length + 1),
+          name: uniqueName(gender),
+          gender,
+          department,
+          sport,
+        });
+      }
+    }
+  }
+  // Alfabético, como un directorio: si no, la página 1 sería solo Ajedrez.
+  return athletes
+    .sort((a, b) => a.name.localeCompare(b.name, "es"))
+    .map((athlete, index) => ({ ...athlete, id: String(index + 1) }));
+};
+
+export const ATHLETES: Athlete[] = build();
