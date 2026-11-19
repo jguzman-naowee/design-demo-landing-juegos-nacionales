@@ -1,39 +1,23 @@
 name: CI
 
-# El nombre del job y la matriz no son decorativos: el ruleset de la
-# organización exige el check `checks (20.x)`, que es exactamente el contexto
-# que produce un job llamado `checks` con `matrix.node-version: [20.x]`.
-# Cambiarlos deja los PR bloqueados esperando un check que nunca aparece.
-
 on:
   pull_request:
-    branches: [develop, main, staging]
   push:
-    branches: [develop, main, staging]
+    branches: [main]
 
 jobs:
   checks:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20.x]
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 22
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Type check
-        run: npm run typecheck
-
-      - name: Build
-        run: npm run build
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run check:routes
+      - run: npm run build
