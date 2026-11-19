@@ -285,7 +285,7 @@ export const DayStripCard = ({ stickyLabel, ...strip }: DayStripCardProps) => {
         <div
           aria-hidden={!stuck}
           className={cn(
-            "absolute inset-x-0 top-0 flex h-day-strip items-center border-y border-border bg-chrome-surface py-4 shadow-sm transition-[opacity,transform,visibility] duration-200",
+            "absolute inset-x-0 top-0 flex h-day-strip items-center border-y border-border bg-surface py-4 shadow-sm transition-[opacity,transform,visibility] duration-200",
             stuck
               ? "visible translate-y-0 opacity-100"
               : "invisible -translate-y-2 opacity-0",
