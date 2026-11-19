@@ -1,6 +1,7 @@
 import { Download } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { publicPath } from "@/lib/publicPath";
+import { DEMO_TODAY } from "@/modules/competition/constants";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { StatusPill } from "@/shared/components/StatusPill";
@@ -37,7 +38,7 @@ export const InscriptionCalendar = async ({
 
   if (stages.length === 0) return <EmptyState message={t("schedule.empty")} />;
 
-  const now = new Date();
+  const now = DEMO_TODAY;
   const statuses = getStageStatuses(stages, now);
   const deadlines = getDeadlines(stages).map((iso) => ({
     iso,
