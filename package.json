@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "check:routes": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/check-routes.mjs",
-    "build:pages": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/design-landing-web-juegos-nacionales next build && touch out/.nojekyll"
+    "build:pages": "STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/design-demo-landing-juegos-nacionales next build && touch out/.nojekyll"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.101.2",

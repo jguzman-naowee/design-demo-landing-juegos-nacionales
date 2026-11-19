@@ -17,7 +17,7 @@ const isStaticExport = process.env.STATIC_EXPORT === "1";
  * que todas las rutas y los recursos tienen que llevar ese prefijo o apuntan a
  * un 404.
  */
-const GITHUB_PAGES_BASE = "/design-landing-web-juegos-nacionales";
+const GITHUB_PAGES_BASE = "/design-demo-landing-juegos-nacionales";
 
 const nextConfig: NextConfig = {
   ...(isStaticExport && {
