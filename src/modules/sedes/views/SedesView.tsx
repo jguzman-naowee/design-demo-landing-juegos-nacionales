@@ -70,6 +70,17 @@ export const SedesView = async () => {
           </h2>
         </Container>
 
+        {/* El arte dice 11; el total real incluye las alternas. */}
+        <Container className="mt-3">
+          <p className="text-center text-sm text-neutral-600">
+            {t("venues.total", {
+              total: VENUES.length,
+              main: VENUES.filter((venue) => venue.level !== "alterna").length,
+              alt: VENUES.filter((venue) => venue.level === "alterna").length,
+            })}
+          </p>
+        </Container>
+
         <Container className="mt-2">
           <Suspense>
             <SedesExplorer
