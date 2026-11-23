@@ -122,7 +122,7 @@ export const Header = () => {
           <Link
             href="/"
             aria-label={t("header.home", { site: siteConfig.name })}
-            // A 375px los tres logos a 52px empujaban el burger 20px fuera de pantalla.
+            // A 375px tres logos a 52px empujaban el burger fuera de pantalla (el COC pasó al pie).
             className="flex min-w-0 shrink items-center gap-3 sm:gap-4"
           >
             <Image
@@ -130,15 +130,6 @@ export const Header = () => {
               alt="XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales"
               width={161}
               height={81}
-              priority
-              className="h-11 w-auto sm:h-[52px] lg:h-11 xl:h-[52px]"
-            />
-            <span aria-hidden className="h-6 w-px shrink-0 bg-dark-blue-100" />
-            <Image
-              src="/Media/Logos/olimpico-colombia.png"
-              alt={t("footer.logo")}
-              width={173}
-              height={143}
               priority
               className="h-11 w-auto sm:h-[52px] lg:h-11 xl:h-[52px]"
             />

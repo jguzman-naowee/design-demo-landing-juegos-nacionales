@@ -13,6 +13,7 @@ import { SupportRequestForm } from "../components/SupportRequestForm";
 import {
   DEFAULT_SUPPORT_SECTION,
   DEFAULT_SUPPORT_TAB,
+  SHOW_DIRECTORY,
   SUPPORT_SECTIONS,
   SUPPORT_TABS,
 } from "../constants";
@@ -59,7 +60,7 @@ export const SupportView = async () => {
                 </>
               }
               tramitesVacio={<EmptyState message={t("support.requestsEmpty")} />}
-              directorio={<SupportDirectory />}
+              directorio={SHOW_DIRECTORY ? <SupportDirectory /> : null}
               preguntas={
                 <div className="flex flex-col gap-8">
                   <div className="flex flex-col">

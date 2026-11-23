@@ -332,17 +332,17 @@ export const EDICION_2027 = {
   identity: {
     title: "Una nueva identidad para una nueva historia",
     paragraphs: [
-      "En agosto de 2025 se abrió una convocatoria nacional para construir la imagen oficial y la mascota de los Juegos Córdoba–Sucre 2027.",
-      "El 22 de octubre de 2025, durante el V Comité Organizador en Montería, se presentaron oficialmente la imagen visual y la mascota de los Juegos Nacionales y Paranacionales Córdoba–Sucre 2027.",
+      "En agosto de 2025 se abrió una convocatoria nacional para construir la imagen oficial y el personaje de los Juegos Córdoba–Sucre 2027.",
+      "El 22 de octubre de 2025, durante el V Comité Organizador en Montería, se presentaron oficialmente la imagen visual y el personaje de los Juegos Nacionales y Paranacionales Córdoba–Sucre 2027.",
       "La identidad utiliza un símbolo compuesto por figuras abstractas en movimiento, acompañado por los colores verde, rojo, amarillo y azul. Visualmente transmite movimiento, encuentro y participación, y conecta la identidad deportiva con la energía del Caribe.",
     ],
   },
   /** Puente a la sección propia de la mascota. */
   mascotLink: {
-    label: "Conoce a la mascota",
+    label: "Conoce el personaje",
     href: "/mascota",
     sentence:
-      "Naki, una garza Agamí del Caribe colombiano, es la mascota oficial de estos Juegos.",
+      "Naki, una garza Agamí del Caribe colombiano, es el personaje oficial de estos Juegos.",
   },
   closing: "Hoy, Colombia ya está en camino a Córdoba y Sucre.",
 } as const;

@@ -41,7 +41,7 @@ export const Cierre2027 = () => (
       <div className="relative aspect-[1798/875] w-full overflow-hidden rounded-container">
         <Image
           src="/images/banner-falta-1-ano.png"
-          alt="Falta 1 año para los Juegos Córdoba–Sucre 2027. Naki, la mascota oficial, posa junto a un monumento de músicos y una bailarina, sobre los escudos del Ministerio del Deporte, las gobernaciones de Córdoba y Sucre y las alcaldías de Montería y Sincelejo."
+          alt="Falta 1 año para los Juegos Córdoba–Sucre 2027. Naki, el personaje oficial, posa junto a un monumento de músicos y una bailarina, sobre los escudos del Ministerio del Deporte, las gobernaciones de Córdoba y Sucre y las alcaldías de Montería y Sincelejo."
           fill
           sizes="(min-width: 1240px) 1240px, 100vw"
           quality={90}

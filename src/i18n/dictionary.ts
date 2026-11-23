@@ -203,8 +203,9 @@ const dictionaries = {
     "footer.logo": "Comité Olímpico Colombiano",
     "footer.social": "{network} (se abre en una pestaña nueva)",
     "footer.copyright":
-      "© {year} Comité Olímpico Colombiano. Todos los derechos reservados.",
+      "© {year} Ministerio del Deporte. Todos los derechos reservados.",
 
+    "footer.ally": "Aliado estratégico",
     // El rótulo del primer nivel de la miga de pan. No usa `nav.home`
     // —"Inicio"— porque el diseño lo escribe así y cambiarlo sería tocar la
     // redacción, no traducirla.
@@ -228,7 +229,7 @@ const dictionaries = {
 
     // ── Portada ─────────────────────────────────────────────────────────────
     "home.cover": "Portada",
-    "home.mascot": "Naki, mascota de los Juegos",
+    "home.mascot": "Naki, el personaje de los Juegos",
     "home.access.title": "Accesos principales",
     "home.access.body":
       "Encuentra aquí la información y herramientas clave de los Juegos.",
@@ -345,7 +346,7 @@ const dictionaries = {
       "Los departamentos y organismos que compiten en los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027.",
     "delegations.countLabel": "Delegaciones participantes",
     "place.openMap": "Ver {place} en el mapa (se abre en una pestaña nueva)",
-    "nav.mascot": "Conoce a la mascota",
+    "nav.mascot": "Conoce el personaje",
     // Rótulo nuevo de `/boletines`. La clave `nav.resolutionsBulletins` se
     // retira: el visual del header no conserva aquel nombre.
     "nav.documentation": "Documentación",
@@ -412,7 +413,7 @@ const dictionaries = {
     "page.history": "Historia de los juegos",
     "page.athletes": "Deportistas",
     "page.results": "Resultados",
-    "page.mascot": "Conoce a la mascota",
+    "page.mascot": "Conoce el personaje",
     "page.gallery": "Galería de fotos",
     "page.bulletins": "Documentación",
     "page.sportsManuals": "Deportes y manuales",
@@ -840,7 +841,7 @@ const dictionaries = {
     "footer.logo": "Colombian Olympic Committee",
     "footer.social": "{network} (opens in a new tab)",
     "footer.copyright":
-      "© {year} Colombian Olympic Committee. All rights reserved.",
+      "© {year} Ministry of Sport. All rights reserved.",
 
     "breadcrumb.home": "Home",
 
@@ -862,10 +863,11 @@ const dictionaries = {
 
     // ── Home ────────────────────────────────────────────────────────────────
     "home.cover": "Cover",
-    "home.mascot": "Naki, the Games mascot",
+    "home.mascot": "Naki, the Games character",
     "home.access.title": "Main sections",
     "home.access.body":
       "Find the key information and tools for the Games here.",
+    "footer.ally": "Strategic ally",
     "home.news.title": "News",
     "home.news.body":
       "Follow what happens throughout the Games in our stories.",
@@ -978,7 +980,7 @@ const dictionaries = {
       "The departments and organisations competing in the XXIII National Games and VII Para National Games 2027.",
     "delegations.countLabel": "Participating delegations",
     "place.openMap": "View {place} on the map (opens in a new tab)",
-    "nav.mascot": "Meet the mascot",
+    "nav.mascot": "Meet the character",
     "nav.documentation": "Documentation",
     "nav.sports": "Sports",
     "nav.sportsAndManuals": "Sports and manuals",
@@ -1034,7 +1036,7 @@ const dictionaries = {
     "page.history": "History of the games",
     "page.athletes": "Athletes",
     "page.results": "Results",
-    "page.mascot": "Meet the mascot",
+    "page.mascot": "Meet the character",
     "page.gallery": "Photo gallery",
     "page.bulletins": "Documentation",
     "page.sportsManuals": "Sports and manuals",

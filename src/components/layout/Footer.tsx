@@ -7,7 +7,7 @@ import { FOOTER_COLUMNS, SOCIAL_LINKS } from "./footerNavigation";
 import { getT } from "@/i18n/server";
 
 /**
- * Pie del sitio: logo del Comité Olímpico Colombiano, columnas de enlaces
+ * Pie del sitio: aliado estratégico (COC), columnas de enlaces
  * institucionales, redes y aviso de derechos.
  *
  * Server Component. Las columnas salen de `footerNavigation.ts`; los `href`, de `config/routes`.
@@ -45,7 +45,9 @@ export const Footer = async () => {
           maquetación: es absoluto, así que no ocupa espacio ni desplaza nada.
           Un `padding` mayor sí movería el logo respecto a las columnas.
         */}
-        <div className="group relative h-auto w-30 shrink-0 self-start after:absolute after:-inset-5 after:content-['']">
+        <div className="flex shrink-0 flex-col gap-2 self-start">
+          <h2 className="text-xl leading-6 font-bold">{t("footer.ally")}</h2>
+        <div className="group relative h-auto w-30 after:absolute after:-inset-5 after:content-['']">
           <Image
             src="/Media/Logos/colombia-olimpico-footer.svg"
             alt={t("footer.logo")}
@@ -61,6 +63,7 @@ export const Footer = async () => {
             height={99}
             className="absolute inset-0 h-auto w-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
           />
+        </div>
         </div>
 
         <div className="flex flex-wrap gap-x-12 gap-y-10">
@@ -108,8 +111,7 @@ export const Footer = async () => {
       </Container>
 
       <Container className="pb-10 text-center text-sm leading-6">
-        © {new Date().getFullYear()} Comité Olímpico Colombiano. Todos los
-        derechos reservados.
+        {t("footer.copyright", { year: new Date().getFullYear() })}
       </Container>
     </div>
   </footer>

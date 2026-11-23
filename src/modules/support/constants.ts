@@ -15,9 +15,14 @@ export interface SupportSection {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
 }
 
+/** Directorio oculto hasta que su contenido esté completo. Un solo valor lo reactiva. */
+export const SHOW_DIRECTORY = false;
+
 export const SUPPORT_SECTIONS: SupportSection[] = [
   { slug: "tecnico", labelKey: "support.section.technical", icon: Info },
-  { slug: "directorio", labelKey: "nav.directory", icon: Phone },
+  ...(SHOW_DIRECTORY
+    ? [{ slug: "directorio", labelKey: "nav.directory" as const, icon: Phone }]
+    : []),
   // Oculto a pedido de diseño (2026-08-10). La sección y sus preguntas
   // frecuentes siguen existiendo; solo se quita el acceso desde la pestaña.
   // { slug: "pqrs", labelKey: "nav.pqrs", icon: BookOpen },

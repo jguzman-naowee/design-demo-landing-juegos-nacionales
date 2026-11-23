@@ -1,5 +1,6 @@
 import { ROUTES, type RouteId } from "@/config/routes";
 import type { TranslationKey } from "@/i18n/dictionary";
+import { SHOW_DIRECTORY } from "@/modules/support/constants";
 
 /**
  * Navegación del sitio (opción A del lienzo de Jorge, 2026-11). Solo dice qué
@@ -46,7 +47,7 @@ export const NAV_ITEMS: NavItem[] = [
   group("competition", "nav.competition", ["scheduleResults", "medals", "sports", "athletes"]),
   { id: "news", labelKey: "nav.news", entry: entry("news") },
   // El Directorio va primero, para orientar hacia la organización antes que al soporte.
-  group("support", "nav.techSupport", ["directory", "support"]),
+  group("support", "nav.techSupport", SHOW_DIRECTORY ? ["directory", "support"] : ["support"]),
 ];
 
 /**

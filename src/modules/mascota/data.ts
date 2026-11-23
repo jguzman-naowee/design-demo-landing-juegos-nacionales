@@ -9,11 +9,11 @@
  * el de historia— hasta que el CMS gestione algo más que noticias y medios.
  */
 export const MASCOTA = {
-  title: "Naki, mascota oficial",
+  title: "Naki, personaje oficial",
   name: "Naki",
   tagline: "La garza que representa al Caribe",
   paragraphs: [
-    "La mascota oficial es Naki, una garza Agamí, especie asociada a los humedales y manglares de Córdoba y Sucre.",
+    "El personaje oficial es Naki, una garza Agamí, especie asociada a los humedales y manglares de Córdoba y Sucre.",
     "Fue seleccionada entre 72 propuestas provenientes de 20 ciudades del país. Su creador es el diseñador monteriano Alfredo Rafael Cejín Oquendo.",
     "Naki nace de un territorio que se mueve entre ríos, ciénagas, manglares y mar: una especie que representa la riqueza natural de Córdoba y Sucre, convertida en símbolo de unos Juegos que buscan unir deporte, territorio y futuro.",
   ],

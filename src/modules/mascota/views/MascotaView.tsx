@@ -6,7 +6,7 @@ import { MASCOTA } from "../data";
 import { crumb, ROUTES } from "@/config/routes";
 
 /**
- * «Conoce a la mascota» (HU-CO-10). Sin `AccessAside`: se retiró a pedido de
+ * «Conoce el personaje» (HU-CO-10). Sin `AccessAside`: se retiró a pedido de
  * diseño, así que la tarjeta ocupa el `Container` entero.
  */
 export const MascotaView = async () => {
@@ -63,7 +63,7 @@ export const MascotaView = async () => {
                 el reencodeado le deja halos en el contorno. */}
             <Image
               src="/images/naki-arquero.png"
-              alt="Naki, la mascota oficial de los Juegos Córdoba–Sucre 2027: una garza Agamí con gorra, camiseta y tenis, que tensa un arco frente a una diana de tiro con arco."
+              alt="Naki, el personaje oficial de los Juegos Córdoba–Sucre 2027: una garza Agamí con gorra, camiseta y tenis, que tensa un arco frente a una diana de tiro con arco."
               width={1343}
               height={1171}
               sizes="(min-width: 1024px) 640px, 85vw"

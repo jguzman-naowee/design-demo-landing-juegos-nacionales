@@ -10,7 +10,7 @@ export const generateMetadata = async (): Promise<Metadata> => ({
   description: MASCOTA.paragraphs[0],
 });
 
-/** «Conoce a la mascota», sección propia dentro de «Los Juegos» (HU-CO-10). */
+/** «Conoce el personaje», sección propia dentro de «Los Juegos» (HU-CO-10). */
 export default function MascotaPage() {
   return <MascotaView />;
 }
