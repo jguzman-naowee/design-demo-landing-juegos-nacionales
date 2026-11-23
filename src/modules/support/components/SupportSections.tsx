@@ -64,15 +64,18 @@ export const SupportSections = ({
 
   return (
     <>
-      <SegmentedControl
-        label={t("support.sections")}
-        items={SUPPORT_SECTIONS.map((item) => ({
-          label: t(item.labelKey),
-          href: sectionHref(item.slug),
-          active: item.slug === section,
-          icon: item.icon,
-        }))}
-      />
+      {/* Con una sola sección el selector no elige nada: reaparece solo cuando hay más. */}
+      {SUPPORT_SECTIONS.length > 1 && (
+        <SegmentedControl
+          label={t("support.sections")}
+          items={SUPPORT_SECTIONS.map((item) => ({
+            label: t(item.labelKey),
+            href: sectionHref(item.slug),
+            active: item.slug === section,
+            icon: item.icon,
+          }))}
+        />
+      )}
 
       {section === DEFAULT_SUPPORT_SECTION ? (
         <>
