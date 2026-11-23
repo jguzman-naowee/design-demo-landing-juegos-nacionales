@@ -68,7 +68,7 @@ export const SessionRow = ({ children, ...props }: SessionRowProps) =>
       <div className="border-t border-border bg-surface">
         {children}
         <p className="px-4 pb-4 text-center sm:px-6">
-          <Link href={props.href} className="text-sm font-bold text-brand-primary hover:underline">
+          <Link href={props.href} className="relative text-sm font-bold text-brand-primary hover:underline after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-['']">
             {props.hrefLabel}
           </Link>
         </p>
@@ -80,7 +80,7 @@ export const SessionRow = ({ children, ...props }: SessionRowProps) =>
       <Link
         href={props.href}
         aria-label={`${props.hrefLabel}: ${props.event}`}
-        className="flex size-5 shrink-0 items-center justify-center self-center text-ink-muted hover:text-brand-primary"
+        className="relative flex size-5 shrink-0 items-center justify-center self-center text-ink-muted hover:text-brand-primary after:absolute after:-inset-3 after:content-['']"
       >
         <ChevronRight aria-hidden className="size-5" />
       </Link>

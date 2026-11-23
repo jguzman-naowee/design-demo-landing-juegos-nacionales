@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { Button } from "@/components/UX-UI/Button";
 import { Lightbox } from "@/components/UX-UI/Lightbox";
 import type { Photo } from "@/content/types";
 import { formatDate } from "@/lib/format";
-import { loadPhotosPage } from "../actions";
+import { photosPage } from "../actions";
 import { PhotoCard } from "./PhotoCard";
 import { useT } from "@/i18n/LocaleProvider";
 
@@ -14,12 +14,8 @@ import { useT } from "@/i18n/LocaleProvider";
 const EAGER_COUNT = 4;
 
 interface PhotoGridProps {
-  /** Primera página, ya resuelta en el servidor. */
-  initialPhotos: Photo[];
-  /** Quedan páginas por traer. */
-  initialHasMore: boolean;
-  /** Álbum activo, para que las páginas siguientes pidan lo mismo. */
-  albumSlug?: string;
+  /** Todas las fotos del álbum activo; la rejilla muestra una página y suma más. */
+  photos: Photo[];
 }
 
 /**
@@ -37,28 +33,16 @@ interface PhotoGridProps {
  * las flechas.
  */
 export const PhotoGrid = ({
-  initialPhotos,
-  initialHasMore,
-  albumSlug,
+  photos: allPhotos,
 }: PhotoGridProps) => {
   const t = useT();
-  const [photos, setPhotos] = useState(initialPhotos);
   const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(initialHasMore);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [isPending, startTransition] = useTransition();
+  const { photos, hasMore } = photosPage(allPhotos, page);
 
   const current = openIndex === null ? undefined : photos[openIndex];
 
-  /** Trae la página siguiente y devuelve cuántas fotos había antes. */
-  const loadMore = async () => {
-    const next = page + 1;
-    const result = await loadPhotosPage(next, albumSlug);
-    setPhotos((previous) => [...previous, ...result.photos]);
-    setPage(next);
-    setHasMore(result.hasMore);
-    return result.photos.length > 0;
-  };
+  const loadMore = () => setPage((current) => current + 1);
 
   const goNext = () => {
     if (openIndex === null) return;
@@ -76,10 +60,8 @@ export const PhotoGrid = ({
       return;
     }
 
-    startTransition(async () => {
-      const added = await loadMore();
-      if (added) setOpenIndex(openIndex + 1);
-    });
+    loadMore();
+    setOpenIndex(openIndex + 1);
   };
 
   const goPrev = () => {
@@ -106,16 +88,9 @@ export const PhotoGrid = ({
             variant="success"
             size="lg"
             className="h-12 px-6 text-sm"
-            disabled={isPending}
-            // El envoltorio descarta el valor de retorno: `startTransition` no
-            // acepta una función que devuelva algo.
-            onClick={() =>
-              startTransition(async () => {
-                await loadMore();
-              })
-            }
+            onClick={loadMore}
           >
-            {isPending ? "Cargando…" : "Ver más fotos"}
+            Ver más fotos
           </Button>
         </div>
       )}

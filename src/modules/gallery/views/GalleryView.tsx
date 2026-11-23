@@ -1,18 +1,11 @@
+import { Suspense } from "react";
 import { AccessAside } from "@/components/layout/AccessAside";
 import { Container } from "@/components/UX-UI/Container";
-import { Tabs } from "@/components/UX-UI/Tabs";
 import { content } from "@/content/services";
-import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHero } from "@/shared/components/PageHero";
-import { PhotoGrid } from "../components/PhotoGrid";
-import { PHOTOS_PER_PAGE } from "../constants";
+import { GalleryAlbums } from "../components/GalleryAlbums";
 import { getT } from "@/i18n/server";
 import { crumb, ROUTES } from "@/config/routes";
-
-export interface GalleryFilters {
-  /** Slug del álbum activo. Sin valor, todas las fotos. */
-  albumSlug?: string;
-}
 
 /**
  * Galería de fotos.
@@ -21,26 +14,14 @@ export interface GalleryFilters {
  * no hay estado de cliente ni JavaScript de datos. Cada álbum es una URL propia,
  * compartible e indexable.
  */
-export const GalleryView = async ({ albumSlug }: GalleryFilters) => {
+export const GalleryView = async () => {
   const t = await getT();
 
-  // Etiqueta de la pestaña que no filtra por álbum. Se resuelve dentro y no en el
-  // módulo: a nivel de módulo se evaluaría una sola vez al importar, con el idioma
-  // que tocara entonces, y se quedaría así para todas las peticiones.
-  const ALL_TAB = t("gallery.allAlbums");
+  // Se piden todas: la copia estática filtra por álbum en el navegador.
   const [result, albums] = await Promise.all([
-    content.listPhotos({ limit: PHOTOS_PER_PAGE, albumSlug }),
+    content.listPhotos({ limit: 1000 }),
     content.listPhotoAlbums(),
   ]);
-
-  const tabs = [
-    { label: ALL_TAB, href: "/galeria", active: !albumSlug },
-    ...albums.map((album) => ({
-      label: album.name,
-      href: `/galeria?album=${album.slug}`,
-      active: album.slug === albumSlug,
-    })),
-  ];
 
   const title = t(ROUTES.gallery.labelKey);
 
@@ -52,27 +33,10 @@ export const GalleryView = async ({ albumSlug }: GalleryFilters) => {
     />
     <Container className="flex gap-6 pt-10 pb-24 md:pt-14 md:pb-32">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <Tabs items={tabs} label={t("gallery.albums")} />
-
-        {/* Encabezado y pestañas se conservan con la galería vacía: son la forma
-            de volver a un álbum que sí tenga fotos. */}
-        <div className="pt-8">
-          {result.items.length === 0 ? (
-            <EmptyState
-              message={
-                albumSlug
-                  ? t("gallery.emptyAlbum")
-                  : t("gallery.empty")
-              }
-            />
-          ) : (
-            <PhotoGrid
-              initialPhotos={result.items}
-              initialHasMore={result.page < result.totalPages}
-              albumSlug={albumSlug}
-            />
-          )}
-        </div>
+        {/* `Suspense` es requisito de Next: `GalleryAlbums` lee la URL. */}
+        <Suspense fallback={<div className="h-64" />}>
+          <GalleryAlbums photos={result.items} albums={albums} />
+        </Suspense>
       </div>
 
       <AccessAside className="mt-0" />

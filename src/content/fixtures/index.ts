@@ -398,8 +398,9 @@ export const fixtureDocuments: DocumentFile[] = [
  * Sin álbumes, la galería se queda con esa única pestaña y todas las fotos dentro.
  */
 const PHOTO_ALBUMS: Taxonomy[] = [
-  // { id: "album-1", name: "General", slug: "general" },
-  // { id: "album-2", name: "Ceremonias", slug: "ceremonias" },
+  { id: "album-1", name: "Escenarios", slug: "escenarios" },
+  // Sin fotos hasta que llegue el material oficial: muestra su estado vacío.
+  { id: "album-2", name: "Implementación deportiva", slug: "implementacion-deportiva" },
 ];
 
 /*
@@ -463,6 +464,7 @@ const GALLERY_SOURCES = [
     id: "media-gallery-6",
     url: "/images/gallery-example.png",
     title: "Recorrido por los escenarios",
+    album: "escenarios",
     alt: "Dos integrantes del comité organizador conversando sobre una cancha de fútbol",
     width: 320,
     height: 216,
@@ -482,11 +484,9 @@ const GALLERY_SOURCES = [
  * honesto es añadir archivos nuevos a `GALLERY_SOURCES`, no clonar los que hay.
  */
 export const fixturePhotos: Photo[] = GALLERY_SOURCES.map((source, index) => {
-    // `length` puede ser cero: sin álbumes definidos el resto da `NaN` y el acceso
-    // devuelve `undefined`, que es justo lo que hay que propagar.
-    const album = PHOTO_ALBUMS[index % PHOTO_ALBUMS.length] as
-      | Taxonomy
-      | undefined;
+    // Cada foto declara su álbum; sin él cae en la pestaña general.
+    const slug = "album" in source ? source.album : undefined;
+    const album = PHOTO_ALBUMS.find((item) => item.slug === slug);
 
     return {
       id: `photo-${index + 1}`,

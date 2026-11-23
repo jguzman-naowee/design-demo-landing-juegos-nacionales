@@ -205,11 +205,11 @@ const dictionaries = {
     "header.menuClose": "Cerrar el menú",
 
     "footer.logo": "Comité Olímpico Colombiano",
+    "footer.ally": "Aliado estratégico",
     "footer.social": "{network} (se abre en una pestaña nueva)",
     "footer.copyright":
       "© {year} Ministerio del Deporte. Todos los derechos reservados.",
 
-    "footer.ally": "Aliado estratégico",
     // El rótulo del primer nivel de la miga de pan. No usa `nav.home`
     // —"Inicio"— porque el diseño lo escribe así y cambiarlo sería tocar la
     // redacción, no traducirla.
@@ -831,6 +831,10 @@ const dictionaries = {
     "stages.sportsTeam": "Team sports",
     "stages.sportsLess": "See less",
     "stages.directions": "Get directions",
+    "stages.address": "Address",
+    "stages.coords": "Coordinates",
+    "stages.pending": "To be confirmed",
+    "stages.viewOnMap": "View on map",
     "delegation.summary": "{athletes} athletes · {sports} sports",
     "delegation.tabs": "Delegation information",
     "delegation.tab.deportistas": "Athletes",
@@ -853,10 +857,6 @@ const dictionaries = {
     "action.retry": "Retry",
 
     "state.empty": "There is no content to show yet.",
-    "stages.address": "Address",
-    "stages.coords": "Coordinates",
-    "stages.pending": "To be confirmed",
-    "stages.viewOnMap": "View on map",
     "state.emptyFiltered": "No results for the selected filters.",
     "state.loading": "Loading…",
     "state.error": "We could not load this section.",
@@ -877,6 +877,7 @@ const dictionaries = {
     "header.menuClose": "Close the menu",
 
     "footer.logo": "Colombian Olympic Committee",
+    "footer.ally": "Strategic ally",
     "footer.social": "{network} (opens in a new tab)",
     "footer.copyright":
       "© {year} Ministry of Sport. All rights reserved.",
@@ -905,7 +906,6 @@ const dictionaries = {
     "home.access.title": "Main sections",
     "home.access.body":
       "Find the key information and tools for the Games here.",
-    "footer.ally": "Strategic ally",
     "home.news.title": "News",
     "home.news.body":
       "Follow what happens throughout the Games in our stories.",
@@ -1008,6 +1008,14 @@ const dictionaries = {
     "venues.show": "Show {place}",
     "venues.stagesCount": "{n} facilities",
     "venues.stagesCountOne": "1 facility",
+    "venues.level.principal": "Main venues",
+    "venues.level.subsede": "Sub-venues",
+    "venues.level.alterna": "Alternate sub-venues",
+    "venues.levelOne.principal": "Main venue",
+    "venues.levelOne.subsede": "Sub-venue",
+    "venues.levelOne.alterna": "Alternate sub-venue",
+    "venues.levelEmpty": "There are no venues at this level yet.",
+    "venues.alternaFor": "For {sports}",
     "venues.stagesSoon": "The facilities in {place} will be published soon.",
     "venues.body":
       "The cities hosting the competitions of the XXIII National Games and VII Para National Games 2027, and the facilities where each sport is played.",
@@ -1030,14 +1038,6 @@ const dictionaries = {
     "nav.competition": "Competition",
     "nav.scheduleResults.hint": "Schedule and scores by day",
     "nav.medals.hint": "Medals by delegation",
-    "venues.level.principal": "Main venues",
-    "venues.level.subsede": "Sub-venues",
-    "venues.level.alterna": "Alternate sub-venues",
-    "venues.levelOne.principal": "Main venue",
-    "venues.levelOne.subsede": "Sub-venue",
-    "venues.levelOne.alterna": "Alternate sub-venue",
-    "venues.levelEmpty": "There are no venues at this level yet.",
-    "venues.alternaFor": "For {sports}",
     "nav.sportsAndManuals.hint": "52 sports with pictogram and manual",
     "nav.athletes.hint": "Search and profiles",
     "sports.manuals": "Sport manuals",

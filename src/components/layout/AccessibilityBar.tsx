@@ -290,6 +290,8 @@ export const AccessibilityBar = () => {
         className={cn(
           "fixed top-1/2 right-0 z-30 -translate-y-1/2",
           "flex w-a11y-notch h-a11y-notch-height cursor-pointer items-center justify-center",
+          // Área táctil de 44px sin ensanchar la pestaña.
+          "after:absolute after:inset-y-0 after:-left-3.5 after:right-0 after:content-['']",
           "rounded-l-control bg-accessibility-surface text-white",
           "shadow-[0_2px_10px_rgba(40,40,52,0.25)]",
           "transition-transform duration-300 ease-out",

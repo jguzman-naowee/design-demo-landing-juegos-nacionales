@@ -75,7 +75,7 @@ export const Footer = async () => {
                   <li key={id}>
                     <Link
                       href={ROUTES[id].href}
-                      className="text-sm leading-6 hover:underline"
+                      className="inline-flex min-h-11 items-center text-sm leading-6 hover:underline"
                     >
                       {t(ROUTES[id].labelKey)}
                     </Link>
@@ -89,7 +89,7 @@ export const Footer = async () => {
             <h2 className="text-xl leading-6 font-bold">
               {t("footer.col.social")}
             </h2>
-            <ul className="flex max-w-32 flex-wrap gap-4">
+            <ul className="flex max-w-44 flex-wrap gap-1">
               {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
                 <li key={name}>
                   <Link
@@ -99,7 +99,7 @@ export const Footer = async () => {
                     // El icono no lleva texto: el nombre de la red es el
                     // nombre accesible del enlace.
                     aria-label={`${name} (se abre en una pestaña nueva)`}
-                    className="flex size-6 items-center justify-center hover:opacity-70"
+                    className="flex size-11 items-center justify-center hover:opacity-70"
                   >
                     <Icon className="size-4" />
                   </Link>

@@ -39,7 +39,7 @@ export const Breadcrumb = async ({ items, className, tone = "default" }: Breadcr
               <Link
                 href={item.href}
                 className={cn(
-                  "text-sm leading-[18px] font-semibold hover:underline",
+                  "relative text-sm leading-[18px] font-semibold hover:underline after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-['']",
                   // El anillo de foco global es azul y sobre el velo no llega a 3:1.
                   inverse ? "text-white focus-visible:outline-white" : "text-neutral-900",
                 )}

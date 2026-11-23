@@ -1,21 +1,13 @@
 import type { Photo } from "@/content/types";
+import { PHOTOS_PER_PAGE } from "./constants";
 
 /**
- * Trae una página más de fotos.
+ * Paginación de la galería, en el navegador.
  *
- * RAMA DE COPIA CONGELADA. En `main` esto es una Server Action que consulta la
- * capa de contenido; aquí no puede serlo, porque Pages no ejecuta nada en
- * servidor y Next rechaza la compilación si encuentra un `"use server"`.
- *
- * Devolver "no hay más" es fiel al comportamiento real de la maqueta: la galería
- * trae seis fotos y `PHOTOS_PER_PAGE` es ocho, así que caben en una sola página y
- * el botón «Ver más fotos» no llega a aparecer. Si algún día entran más fotos,
- * esta variante las dejaría fuera — y ahí habría que traérselas al cliente.
+ * Esta copia se publica como export estático (`output: "export"`): no admite
+ * Server Actions ni leer `?album=` en el servidor. Se reparte la lista ya filtrada.
  */
-export const loadPhotosPage = async (
-  _page: number,
-  _albumSlug?: string,
-): Promise<{ photos: Photo[]; hasMore: boolean }> => ({
-  photos: [],
-  hasMore: false,
+export const photosPage = (photos: Photo[], page: number) => ({
+  photos: photos.slice(0, page * PHOTOS_PER_PAGE),
+  hasMore: photos.length > page * PHOTOS_PER_PAGE,
 });

@@ -122,7 +122,7 @@ export const ExpandableTags = ({
               aria-haspopup="dialog"
               aria-label={t("stages.sportsMore", { n: hidden })}
               onClick={() => setOpen((value) => !value)}
-              className={`${CHIP} cursor-pointer transition-colors hover:bg-neutral-200 ${open ? "bg-neutral-200" : ""}`}
+              className={`${CHIP} relative cursor-pointer transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']  hover:bg-neutral-200 ${open ? "bg-neutral-200" : ""}`}
             >
               +{hidden}
             </button>
@@ -167,7 +167,7 @@ export const ExpandableTags = ({
               type="button"
               onClick={requestClose}
               aria-label={t("action.close")}
-              className="flex size-9 flex-none items-center justify-center rounded-full text-neutral-900 transition-colors hover:bg-surface-muted"
+              className="flex size-11 flex-none items-center justify-center rounded-full text-neutral-900 transition-colors hover:bg-surface-muted"
             >
               <X aria-hidden className="size-5" />
             </button>
