@@ -7,7 +7,7 @@ import { listVenues } from "@/modules/competition/queries";
 import type { Venue as Stage } from "@/modules/competition/types";
 import { EscenarioCard } from "../components/EscenarioCard";
 import { SedesExplorer } from "../components/SedesExplorer";
-import { VENUES } from "../data";
+import { VENUE_LEVELS, VENUES as ALL_VENUES } from "../data";
 import { EXAMPLE_STAGES } from "../stages";
 import { crumb, ROUTES } from "@/config/routes";
 import { PageHero } from "@/shared/components/PageHero";
@@ -23,6 +23,11 @@ import { PageHero } from "@/shared/components/PageHero";
  * tener fila incompleta; el centrado por flex se conserva igual para que las dos
  * secciones se comporten igual cuando cambie el número.
  */
+/** El carrusel y los grupos siguen el orden de los niveles: principales, subsedes, alternas. */
+const VENUES = VENUE_LEVELS.flatMap((level) =>
+  ALL_VENUES.filter((venue) => venue.level === level),
+);
+
 export const SedesView = async () => {
   const t = await getT();
   const title = t(ROUTES.venues.labelKey);
@@ -54,7 +59,9 @@ export const SedesView = async () => {
           <h2 className="flex w-full justify-center">
             <Image
               src="/images/titulo-sedes.png"
-              alt={t("venues.titleAlt", { count: VENUES.length })}
+              alt={t("venues.titleAlt", {
+                count: VENUES.filter((venue) => venue.level !== "alterna").length,
+              })}
               width={987}
               height={331}
               sizes="(min-width: 768px) 360px, 90vw"
@@ -72,6 +79,9 @@ export const SedesView = async () => {
                 initials: venue.initials,
                 mapHref: mapLink(venue.mapQuery),
                 stageCount: stagesBySede.get(venue.slug)?.length ?? 0,
+                level: venue.level,
+                hasFlag: venue.hasFlag,
+                sports: venue.sports,
               }))}
               panels={Object.fromEntries(
                 [...stagesBySede].map(([slug, items]) => [
@@ -88,9 +98,7 @@ export const SedesView = async () => {
                       >
                         <EscenarioCard
                           venue={venue}
-                          place={
-                            VENUES.find((v) => v.slug === slug)?.mapQuery ?? ""
-                          }
+                          city={VENUES.find((v) => v.slug === slug)?.name ?? ""}
                         />
                       </li>
                     ))}

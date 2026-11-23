@@ -1,7 +1,6 @@
 import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { mapLink } from "@/components/UX-UI/mapLink";
 import { getT } from "@/i18n/server";
 import { SportPictogram } from "@/modules/competition/components/SportPictogram";
 import { ExpandableTags } from "./ExpandableTags";
@@ -48,9 +47,12 @@ const photoByHash = (id: string) => {
   return photos[sum % photos.length];
 };
 
+/** Coordenadas PROVISIONALES de los escenarios de Bogotá: el centro de la ciudad. */
+const EXAMPLE_COORDS = { lat: 4.711, lng: -74.0721 };
+
 /** Cómo se agrupan los deportes en la ventana de «Ver más». */
 const LINK =
-  "underline-offset-4 transition-colors hover:text-green-500 hover:underline focus-visible:text-green-500 focus-visible:underline";
+  "relative after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] underline-offset-4 transition-colors hover:text-green-500 hover:underline focus-visible:text-green-500 focus-visible:underline";
 
 const GROUPS = [
   { kind: "individual", label: "stages.sportsIndividual" },
@@ -67,22 +69,27 @@ const GROUPS = [
  */
 export const EscenarioCard = async ({
   venue,
-  place,
+  city,
 }: {
   venue: Venue;
-  /** Sede que lo alberga: da la ciudad para buscar la dirección en el mapa. */
-  place: string;
+  /** Nombre de la sede que lo alberga: es la ciudad de la ficha. */
+  city: string;
 }) => {
   const t = await getT();
   const sports = venue.sportIds.flatMap((id) => getSport(id) ?? []);
   // El catálogo de ejemplo marca los nombres con «(ejemplo)»: en pantalla no.
   const name = venue.name.replace(/\s*\(ejemplo\)$/, "");
   const address = venue.address ?? EXAMPLE_ADDRESSES[venue.id];
-  // «Cómo llegar» lleva a la dirección. Hoy es de prueba; con `mapUrl` del modelo,
-  // manda ese enlace.
-  const directions =
-    venue.mapUrl ??
-    mapLink([name, address, place, "Colombia"].filter(Boolean).join(", "));
+  const coords =
+    venue.lat !== undefined && venue.lng !== undefined
+      ? { lat: venue.lat, lng: venue.lng }
+      : venue.id in EXAMPLE_ADDRESSES
+        ? EXAMPLE_COORDS
+        : null;
+  const mapHref = coords
+    ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}`
+    : null;
+  const pending = t("stages.pending");
   const photo =
     venue.photoUrl ?? EXAMPLE_PHOTOS[venue.id] ?? photoByHash(venue.id);
 
@@ -122,14 +129,19 @@ export const EscenarioCard = async ({
             </h3>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-neutral-600">
               <MapPin aria-hidden className="size-4 flex-none" />
-              <span>
-                {venue.locality}
-                {" · "}
-                {address ?? t("stages.addressPending")}
-              </span>
+              <span>{city}</span>
             </p>
           </div>
         </div>
+
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm text-neutral-600">
+          <dt className="font-semibold">{t("stages.address")}</dt>
+          <dd>{address ?? pending}</dd>
+          <dt className="font-semibold">{t("stages.coords")}</dt>
+          <dd>
+            {coords ? `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}` : pending}
+          </dd>
+        </dl>
 
         <div className="border-t border-border-soft pt-3">
           <p className="text-xs font-semibold tracking-label text-neutral-600 uppercase">
@@ -186,16 +198,18 @@ export const EscenarioCard = async ({
           </ExpandableTags>
         </div>
 
-        <a
-          href={directions}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`${t("stages.directions")} — ${name}`}
-          className="mt-auto inline-flex items-center justify-center gap-2 rounded-full border border-border-soft px-4 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:border-green-500 hover:bg-green-500 hover:text-white"
-        >
-          <MapPin aria-hidden className="size-4" />
-          {t("stages.directions")}
-        </a>
+        {mapHref && (
+          <a
+            href={mapHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${t("stages.viewOnMap")} — ${name} (${t("sportsHub.newTab")})`}
+            className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-soft px-4 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:border-green-500 hover:bg-green-500 hover:text-white"
+          >
+            <MapPin aria-hidden className="size-4" />
+            {t("stages.viewOnMap")}
+          </a>
+        )}
       </div>
     </article>
   );

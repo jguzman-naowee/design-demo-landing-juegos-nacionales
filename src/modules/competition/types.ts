@@ -33,6 +33,11 @@ export interface Venue {
   address?: string;
   /** Enlace de «Cómo llegar». */
   mapUrl?: string;
+  /** Coordenadas del escenario. Sin ellas no hay botón de mapa. */
+  /** Slug de la sede (`modules/sedes`). Sin él se asume Bogotá. */
+  sedeId?: string;
+  lat?: number;
+  lng?: number;
   photoUrl?: string;
   /** Datos de accesibilidad del lugar (importa en los Paranacionales). */
   accessibility: string[];

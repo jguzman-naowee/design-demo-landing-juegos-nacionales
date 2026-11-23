@@ -17,7 +17,27 @@ const stage = (
   sportIds: string[],
 ): Stage => ({ id, name, locality, address, accessibility: [], sportIds });
 
-export const EXAMPLE_STAGES: Record<string, Stage[]> = {
+/**
+ * Coordenadas PROVISIONALES (D3): el centro de cada municipio, no del escenario.
+ * Se reemplazan por las del Ministerio. Tolú queda sin ellas a propósito, para
+ * ver el estado «Por confirmar».
+ */
+// PROVISIONAL: centro de municipio, no del escenario.
+const CENTER: Record<string, [number, number]> = {
+  cali: [3.4516, -76.532],
+  cerete: [8.8853, -75.7919],
+  "cienaga-de-oro": [8.8756, -75.6205],
+  covenas: [9.4033, -75.6847],
+  lorica: [9.2397, -75.8139],
+  monteria: [8.7479, -75.8814],
+  "san-antero": [9.3736, -75.7617],
+  "san-bernardo-del-viento": [9.3544, -75.9506],
+  sincelejo: [9.3047, -75.3978],
+  mosquera: [4.7059, -74.2302],
+  nilo: [4.3058, -74.6244],
+};
+
+const STAGES: Record<string, Stage[]> = {
   cali: [
     stage(
       "cali-coliseo",
@@ -140,7 +160,38 @@ export const EXAMPLE_STAGES: Record<string, Stage[]> = {
       ["voleibol-playa", "vela", "natacion-aguas-abiertas"],
     ),
   ],
+  // PROVISIONAL: direcciones inventadas de Mosquera y Nilo.
+  mosquera: [
+    stage(
+      "mosquera-velodromo",
+      "Velódromo Municipal",
+      "Zona deportiva",
+      "Carrera 3 # 5-20",
+      ["ciclismo-pista"],
+    ),
+  ],
+  nilo: [
+    stage(
+      "nilo-campo-tiro",
+      "Campo de Tiro",
+      "Zona rural",
+      "Vereda El Campo, km 2",
+      ["tiro-deportivo"],
+    ),
+  ],
 };
+
+export const EXAMPLE_STAGES: Record<string, Stage[]> = Object.fromEntries(
+  Object.entries(STAGES).map(([slug, items]) => [
+    slug,
+    items.map((item) => {
+      const center = CENTER[slug];
+      return center && item.id !== "tolu-malecon"
+        ? { ...item, lat: center[0], lng: center[1] }
+        : item;
+    }),
+  ]),
+);
 
 /** Ficha de la sede de un escenario: los del modelo de la final son todos de Bogotá. */
 export const sedeHrefOfStage = (stageId: string) => {

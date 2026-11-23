@@ -12,6 +12,8 @@ import {
 } from "react";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/shared/components/EmptyState";
+import { VENUE_LEVELS, type VenueLevel } from "../data";
 
 export interface SedeItem {
   slug: string;
@@ -20,6 +22,10 @@ export interface SedeItem {
   /** Enlace al mapa de la sede (el departamento). */
   mapHref: string;
   stageCount: number;
+  level: VenueLevel;
+  hasFlag?: boolean;
+  /** Solo en las alternas: el deporte que las justifica. */
+  sports?: string[];
 }
 
 interface SedesExplorerProps {
@@ -208,15 +214,17 @@ export const SedesExplorer = ({
                       )}
                     >
                       {sede.initials}
-                      <Image
-                        src={`/images/sedes/${sede.slug}.png`}
-                        alt=""
-                        width={320}
-                        height={214}
-                        sizes="224px"
-                        draggable={false}
-                        className="absolute inset-0 size-full bg-surface object-cover"
-                      />
+                      {sede.hasFlag !== false && (
+                        <Image
+                          src={`/images/sedes/${sede.slug}.png`}
+                          alt=""
+                          width={320}
+                          height={214}
+                          sizes="224px"
+                          draggable={false}
+                          className="absolute inset-0 size-full bg-surface object-cover"
+                        />
+                      )}
                     </span>
                   );
                   return active ? (
@@ -290,9 +298,17 @@ export const SedesExplorer = ({
         key={current.slug}
         className="animate-fade-up relative z-10 flex flex-col items-center gap-1.5 text-center"
       >
+        <p className="text-xs font-semibold tracking-label text-neutral-600 uppercase">
+          {t(`venues.levelOne.${current.level}`)}
+        </p>
         <h2 className="font-display text-xl leading-6 font-bold text-neutral-900">
           {current.name}
         </h2>
+        {current.sports && (
+          <p className="text-sm text-neutral-600">
+            {t("venues.alternaFor", { sports: current.sports.join(", ") })}
+          </p>
+        )}
         <p className="rounded-full bg-green-500/15 px-3 py-0.5 text-xs font-semibold text-neutral-900">
           {current.stageCount === 0
             ? t("venues.stagesSoon", { place: current.name })
@@ -312,6 +328,51 @@ export const SedesExplorer = ({
           {panels[current.slug]}
         </section>
       )}
+
+      {/* Las sedes por nivel. Cada nivel conserva su encabezado aunque no tenga sedes. */}
+      <div className="mt-14 flex flex-col gap-8">
+        {VENUE_LEVELS.map((level) => {
+          const items = sedes.filter((sede) => sede.level === level);
+          return (
+            <section key={level} aria-labelledby={`nivel-${level}`}>
+              <h2
+                id={`nivel-${level}`}
+                className="font-display text-title-lg font-bold text-neutral-900"
+              >
+                {t(`venues.level.${level}`)}
+              </h2>
+              {items.length === 0 ? (
+                <EmptyState className="mt-4" message={t("venues.levelEmpty")} />
+              ) : (
+                <ul className="mt-4 flex list-none flex-wrap gap-3">
+                  {items.map((sede) => (
+                    <li key={sede.slug}>
+                      <button
+                        type="button"
+                        aria-pressed={sede.slug === current.slug}
+                        onClick={() => go(sedes.indexOf(sede))}
+                        className={cn(
+                          "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:border-green-500",
+                          sede.slug === current.slug
+                            ? "border-green-500 bg-green-500/15"
+                            : "border-border-soft bg-surface",
+                        )}
+                      >
+                        {sede.name}
+                        {sede.sports && (
+                          <span className="font-normal text-neutral-600">
+                            · {sede.sports.join(", ")}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        })}
+      </div>
     </>
   );
 };
@@ -329,7 +390,7 @@ const ArrowButton = ({
     type="button"
     aria-label={label}
     onClick={onClick}
-    className="pointer-events-auto flex size-10 items-center justify-center rounded-full border border-border-soft bg-surface shadow-sm text-neutral-900 transition-all duration-150 hover:border-green-500 hover:bg-green-500 hover:text-white active:scale-95 motion-reduce:active:scale-100"
+    className="pointer-events-auto flex size-11 items-center justify-center rounded-full border border-border-soft bg-surface shadow-sm text-neutral-900 transition-all duration-150 hover:border-green-500 hover:bg-green-500 hover:text-white active:scale-95 motion-reduce:active:scale-100"
   >
     {children}
   </button>
