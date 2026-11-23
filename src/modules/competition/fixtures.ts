@@ -274,7 +274,14 @@ const BUILT = build();
 export const EVENTS: CompetitionEvent[] = BUILT.events;
 export const SESSIONS: Session[] = BUILT.sessions;
 export const REGISTRATIONS: Registration[] = BUILT.registrations;
-export const RESULTS: SessionResult[] = BUILT.results;
+// PROVISIONAL: una planilla de ejemplo en la primera final cerrada.
+const EXAMPLE_PLANILLA = { url: "/planillas/planilla-ejemplo.pdf", nombre: "Planilla oficial (ejemplo)" };
+const withPlanilla = (() => {
+  const finals = new Set(BUILT.sessions.filter((s) => s.round === "Final").map((s) => s.id));
+  const first = BUILT.results.find((r) => !r.provisional && finals.has(r.sessionId));
+  return (result: SessionResult): SessionResult => (result === first ? { ...result, planilla: EXAMPLE_PLANILLA } : result);
+})();
+export const RESULTS: SessionResult[] = BUILT.results.map(withPlanilla);
 
 /** Medallas que salen de las finales y los terceros puestos ya terminados. */
 export const MEDALS: Medal[] = (() => {

@@ -56,7 +56,7 @@ export const SportBody = ({ sportId, hero, header, model }: SportBodyProps & { m
     <CompetitionLayout
       hero={hero}
       header={header}
-      days={buildDayStrip(t, locale, query.day, href, (day) => model.dayCounts[day - 1] ?? 0)}
+      days={buildDayStrip(t, locale, query.day, href, (day) => model.dayCounts[day - 1] ?? 0, (day) => model.finalDays[day - 1] ?? false)}
       filters={
         <CompetitionFilters
           fields={[

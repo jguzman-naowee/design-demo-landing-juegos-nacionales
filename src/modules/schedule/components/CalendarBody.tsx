@@ -34,7 +34,7 @@ export const CalendarBody = ({ hero, model }: { hero: ReactNode; model: Calendar
   return (
     <CompetitionLayout
       hero={hero}
-      days={buildDayStrip(t, locale, query.day, href, (day) => model.dayCounts[day - 1] ?? 0)}
+      days={buildDayStrip(t, locale, query.day, href, (day) => model.dayCounts[day - 1] ?? 0, (day) => model.finalDays[day - 1] ?? false)}
       filters={
         <CompetitionFilters
           fields={[
@@ -58,6 +58,10 @@ export const CalendarBody = ({ hero, model }: { hero: ReactNode; model: Calendar
             {
               param: "delegacion", label: t("competition.label.delegation"), ariaLabel: t("competition.filterDelegation"),
               placeholder: t("competition.allDelegations"), options: options.delegations,
+            },
+            {
+              param: "sede", label: t("competition.label.venue"), ariaLabel: t("competition.filterVenue"),
+              placeholder: t("competition.allVenues"), options: options.sedes,
             },
             {
               param: "estado", label: t("competition.label.status"), ariaLabel: t("competition.filterStatus"),
@@ -102,7 +106,7 @@ export const CalendarBody = ({ hero, model }: { hero: ReactNode; model: Calendar
           ))
         ) : model.filtered && model.dayTotal > 0 ? (
           <EmptyState
-            message={t("state.emptyFiltered")}
+            message={t("calendar.emptyFiltered")}
             action={
               <Link
                 href={`${BASE}?dia=${query.day}`}

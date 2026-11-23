@@ -14,6 +14,7 @@ import {
   competition, getAthlete, getDelegation, getResult, getSport, getVenue, listSessions, registrationsOfEvent,
 } from "@/modules/competition/queries";
 import type { CompetitionEvent } from "@/modules/competition/types";
+import { publicPath } from "@/lib/publicPath";
 import { sedeHrefOfStage } from "@/modules/sedes/stages";
 
 /**
@@ -70,6 +71,19 @@ export const EventView = async ({ event }: { event: CompetitionEvent }) => {
                     <div className="flex flex-col gap-10 [&>*+*]:border-t [&>*+*]:border-border [&>*+*]:pt-10">
                       {podium && <Podium entries={result.entries} />}
                       <ResultDetail result={resolveResult(competition, result)} medals={podium} linkAthletes />
+                      {result.planilla ? (
+                        <a
+                          href={publicPath(result.planilla.url)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${t("event.planilla")}: ${result.planilla.nombre} (${t("sportsHub.newTab")})`}
+                          className="inline-flex min-h-11 w-fit items-center rounded-full border border-border-field px-4 py-2 text-sm font-bold text-ink-soft hover:border-brand-primary hover:text-brand-primary"
+                        >
+                          {t("event.planilla")}
+                        </a>
+                      ) : (
+                        <p className="text-sm text-ink-muted">{t("event.planillaPending")}</p>
+                      )}
                     </div>
                   )}
                 </article>

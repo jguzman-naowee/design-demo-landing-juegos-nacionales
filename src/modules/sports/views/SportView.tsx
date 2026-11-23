@@ -13,6 +13,7 @@ import { buildSportEntries } from "@/modules/documents/sportsCatalog";
 import { PageHero } from "@/shared/components/PageHero";
 import { CompetitionLayoutFallback } from "@/shared/components/competition/CompetitionLayout";
 import { SportBody, SportFromUrl } from "../components/SportBody";
+import { SportExtras } from "../components/SportExtras";
 
 /**
  * Programación de un deporte. Con servidor filtra aquí; en la copia estática
@@ -55,12 +56,17 @@ export const SportView = async ({ sport, params }: { sport: Sport; params: RawPa
     </div>
   );
 
-  if (!params) {
-    return (
-      <Suspense fallback={<CompetitionLayoutFallback hero={hero} header={header} />}>
-        <SportFromUrl sportId={sport.id} hero={hero} header={header} data={competitionSnapshot(sport.id)} />
-      </Suspense>
-    );
-  }
-  return <SportBody sportId={sport.id} hero={hero} header={header} model={buildSportModel(competition, sport.id, params)} />;
+  const body = !params ? (
+    <Suspense fallback={<CompetitionLayoutFallback hero={hero} header={header} />}>
+      <SportFromUrl sportId={sport.id} hero={hero} header={header} data={competitionSnapshot(sport.id)} />
+    </Suspense>
+  ) : (
+    <SportBody sportId={sport.id} hero={hero} header={header} model={buildSportModel(competition, sport.id, params)} />
+  );
+  return (
+    <>
+      {body}
+      <SportExtras sport={sport} />
+    </>
+  );
 };

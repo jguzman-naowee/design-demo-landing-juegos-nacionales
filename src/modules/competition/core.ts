@@ -8,6 +8,7 @@ import type { CompetitionEvent, Delegation, Registration, Session, SessionResult
 export interface VenueRef {
   id: string;
   name: string;
+  sedeId?: string;
 }
 
 export interface AthleteRef {

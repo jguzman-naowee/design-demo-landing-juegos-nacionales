@@ -1,3 +1,4 @@
+import { VENUES as SEDES } from "@/modules/sedes/data";
 import { CURRENT_DAY, FINAL_DAYS } from "./constants";
 import type { CompetitionQueries } from "./core";
 import { groupBySport } from "./grouping";
@@ -102,16 +103,19 @@ interface DayModel {
   query: CompetitionQuery;
   /** Sesiones filtradas de cada día, de 1 a `FINAL_DAYS` (índice = día − 1). */
   dayCounts: number[];
+  /** Días con alguna final que reparte medallas (índice = día − 1). */
+  finalDays: boolean[];
   /** Sesiones del día elegido sin filtros: separa «día vacío» de «filtros sin resultados». */
   dayTotal: number;
   filtered: boolean;
 }
 
 const dayModel = (q: CompetitionQueries, query: CompetitionQuery, fixedSportId?: string): DayModel => {
-  const { filterSessions, countDay } = createSelectors(q);
+  const { filterSessions, countDay, hasFinals } = createSelectors(q);
   return {
     query,
     dayCounts: Array.from({ length: FINAL_DAYS }, (_, i) => filterSessions(query, i + 1).length),
+    finalDays: Array.from({ length: FINAL_DAYS }, (_, i) => hasFinals(filterSessions(query, i + 1))),
     dayTotal: countDay(query.day, fixedSportId),
     filtered: hasFilters(query, fixedSportId),
   };
@@ -129,7 +133,7 @@ export interface SportGroupModel {
 export interface CalendarModel extends DayModel {
   sessionCount: number;
   groups: SportGroupModel[];
-  options: { sports: Option[]; events: Option[]; rounds: Option[]; delegations: Option[] };
+  options: { sports: Option[]; events: Option[]; rounds: Option[]; delegations: Option[]; sedes: Option[] };
 }
 
 export const buildCalendarModel = (q: CompetitionQueries, raw: RawParams): CalendarModel => {
@@ -159,6 +163,7 @@ export const buildCalendarModel = (q: CompetitionQueries, raw: RawParams): Calen
       events: eventOptions(query.sportId),
       rounds: roundOptions(query.sportId),
       delegations: q.listDelegations().map((d) => ({ value: d.id, label: d.name })),
+      sedes: SEDES.map((s) => ({ value: s.slug, label: s.name })),
     },
   };
 };

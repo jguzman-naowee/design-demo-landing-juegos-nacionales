@@ -23,7 +23,7 @@ export const competitionSnapshot = (sportId?: string): CompetitionData => {
   return {
     sports: sportId ? listSports().filter((s) => s.id === sportId) : listSports(),
     delegations: listDelegations(),
-    venues: listVenues().filter((v) => venueIds.has(v.id)).map(({ id, name }) => ({ id, name })),
+    venues: listVenues().filter((v) => venueIds.has(v.id)).map(({ id, name, sedeId }) => ({ id, name, sedeId })),
     athletes: [...athleteIds].flatMap((id) => {
       const athlete = getAthlete(id);
       return athlete ? [{ id, name: athlete.name }] : [];

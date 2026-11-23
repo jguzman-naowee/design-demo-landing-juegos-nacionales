@@ -1,3 +1,4 @@
+import { VENUES as SEDES } from "@/modules/sedes/data";
 import { FINAL_DAYS } from "./constants";
 import type { CompetitionQueries } from "./core";
 import type { CompetitionEvent, MedalType, Session, SessionStatus } from "./types";
@@ -36,9 +37,11 @@ export interface CompetitionQuery {
   round?: string;
   delegationId?: string;
   status?: SessionStatus;
+  /** Slug de la sede. */
+  sedeId?: string;
 }
 
-export type RawParams = Partial<Record<"dia" | "deporte" | "prueba" | "genero" | "ronda" | "delegacion" | "estado", string>>;
+export type RawParams = Partial<Record<"dia" | "deporte" | "prueba" | "genero" | "ronda" | "delegacion" | "estado" | "sede", string>>;
 
 /** Parámetros de la URL a partir de la consulta. `fixedSportId` no se repite: va en la ruta. */
 export const toSearchParams = (query: CompetitionQuery, fixedSportId?: string) => {
@@ -50,6 +53,7 @@ export const toSearchParams = (query: CompetitionQuery, fixedSportId?: string) =
     ["ronda", query.round],
     ["delegacion", query.delegationId],
     ["estado", query.status],
+    ["sede", query.sedeId],
   ];
   for (const [key, value] of entries) if (value) params.set(key, value);
   return params;
@@ -57,7 +61,7 @@ export const toSearchParams = (query: CompetitionQuery, fixedSportId?: string) =
 
 export const hasFilters = (query: CompetitionQuery, fixedSportId?: string) =>
   Boolean(
-    (!fixedSportId && query.sportId) || query.event || query.gender || query.round || query.delegationId || query.status,
+    (!fixedSportId && query.sportId) || query.event || query.gender || query.round || query.delegationId || query.status || query.sedeId,
   );
 
 const eventMatches = (event: CompetitionEvent, value: string, sportFixed: boolean) =>
@@ -68,7 +72,10 @@ export type MedalCount = Record<MedalType, number>;
 const ROUND_ORDER = ["Grupos", "Semifinal", "Tercer puesto", "Final"];
 
 /** Selectores ligados a un juego de datos: el del servidor o el recorte del navegador. */
-export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, listEvents, listSessions, listSports }: CompetitionQueries) => {
+export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, getVenue, listEvents, listSessions, listSports }: CompetitionQueries) => {
+  /** Sede de un escenario; los del modelo de la final son de Bogotá. */
+  const sedeOf = (venueId: string) => getVenue(venueId)?.sedeId ?? "bogota-dc";
+
   /** Pruebas filtrables. Sin deporte elegido, el nombre lleva el deporte: «100 m» existe en dos. */
   const eventOptions = (sportId?: string): Option[] => {
     const seen = new Map<string, Option>();
@@ -100,6 +107,7 @@ export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, 
       round: has(roundOptions(sportId), raw.ronda),
       delegationId: raw.delegacion && getDelegation(raw.delegacion) ? raw.delegacion : undefined,
       status: STATUSES.includes(raw.estado as SessionStatus) ? (raw.estado as SessionStatus) : undefined,
+      sedeId: SEDES.some((sede) => sede.slug === raw.sede) ? raw.sede : undefined,
     };
   };
 
@@ -116,6 +124,7 @@ export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, 
       if (!event) return false;
       if (query.event && !eventMatches(event, query.event, Boolean(query.sportId))) return false;
       if (query.round && slug(session.round) !== query.round) return false;
+      if (query.sedeId && sedeOf(session.venueId) !== query.sedeId) return false;
       return true;
     });
 
@@ -150,5 +159,9 @@ export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, 
     return count;
   };
 
-  return { eventOptions, roundOptions, parseQuery, filterSessions, countDay, medalsOfSessions };
+  /** ¿Alguna sesión reparte medallas en una final? Marca la jornada con la medalla. */
+  const hasFinals = (sessions: Session[]) =>
+    sessions.some((s) => s.round === "Final" && getEvent(s.eventId)?.awardsMedals);
+
+  return { hasFinals, eventOptions, roundOptions, parseQuery, filterSessions, countDay, medalsOfSessions };
 };

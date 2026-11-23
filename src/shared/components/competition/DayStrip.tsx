@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { Container } from "@/components/UX-UI/Container";
 import { cn } from "@/lib/utils";
+import { Medal } from "./Medal";
 
 export interface DayStripItem {
   day: number;
@@ -22,6 +23,8 @@ export interface DayStripItem {
   hasData?: boolean;
   /** Relleno fuera de la final: se ve apagado y no se puede abrir. */
   disabled?: boolean;
+  /** La jornada tiene finales con medalla: se marca con el icono. */
+  hasFinals?: boolean;
   /** «Hoy», si es el día en curso. */
   todayLabel?: string;
 }
@@ -180,7 +183,7 @@ const Strip = ({ items, label, prevLabel, nextLabel, compact }: StripProps) => {
               </>
             );
             return (
-              <li key={day.day} className="flex">
+              <li key={day.day} className="relative flex">
                 {day.disabled ? (
                   <span
                     aria-hidden
@@ -204,6 +207,14 @@ const Strip = ({ items, label, prevLabel, nextLabel, compact }: StripProps) => {
                     )}
                   >
                     {content}
+                    {day.hasFinals && (
+                      <Medal
+                        type="gold"
+                        size={compact ? 12 : 16}
+                        label=""
+                        className="absolute top-1 right-1"
+                      />
+                    )}
                   </Link>
                 )}
               </li>

@@ -33,6 +33,7 @@ export const buildDayStrip = (
   selected: number,
   hrefOf: (day: number) => string,
   countOf: (day: number) => number,
+  hasFinalsOf: (day: number) => boolean = () => false,
 ): DayStripItem[] =>
   Array.from({ length: FINAL_DAYS + PAD_DAYS * 2 }, (_, i) => {
     const day = i + 1 - PAD_DAYS;
@@ -50,6 +51,7 @@ export const buildDayStrip = (
     }
     const count = countOf(day);
     const today = day === CURRENT_DAY;
+    const finals = hasFinalsOf(day);
     const name = `${longDayLabel(locale, day)}${today ? ` (${t("competition.today")})` : ""}`;
     return {
       day,
@@ -58,10 +60,11 @@ export const buildDayStrip = (
       dayNum: part(locale, day, { day: "numeric" }),
       month: part(locale, day, { month: "short" }),
       label: count
-        ? `${name}, ${t(count === 1 ? "competition.events.one" : "competition.events.other", { count })}`
+        ? `${name}, ${t(count === 1 ? "competition.events.one" : "competition.events.other", { count })}${finals ? `, ${t("competition.finalsDay")}` : ""}`
         : `${name}, ${t("competition.noEvents")}`,
       active: day === selected,
       hasData: count > 0,
+      hasFinals: finals,
       todayLabel: today ? t("competition.today") : undefined,
     };
   });

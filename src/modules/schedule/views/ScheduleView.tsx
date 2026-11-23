@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Container } from "@/components/UX-UI/Container";
+import { ProgramSection } from "../components/ProgramSection";
 import { InscriptionCalendar } from "../components/InscriptionCalendar";
 import { ScheduleFilters } from "../components/ScheduleFilters";
 import { SCHEDULE_CATEGORIES, SCHEDULE_SPORTS } from "../data";
@@ -65,6 +66,8 @@ export const ScheduleView = async () => {
           <InscriptionCalendar stages={INSCRIPTION_STAGES} />
         </Container>
       </section>
+
+      <ProgramSection />
     </>
   );
 };

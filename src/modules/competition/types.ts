@@ -98,9 +98,18 @@ export interface MatchSide {
  * Resultado de una sesión: ranking (individual) o marcador (conjunto).
  * `provisional` marca lo que se juega en este momento: puede cambiar.
  */
-export type SessionResult =
+export interface Planilla {
+  url: string;
+  nombre: string;
+}
+
+export type SessionResult = (
   | { kind: "ranking"; sessionId: string; provisional: boolean; entries: RankingEntry[] }
-  | { kind: "match"; sessionId: string; provisional: boolean; home: MatchSide; away: MatchSide };
+  | { kind: "match"; sessionId: string; provisional: boolean; home: MatchSide; away: MatchSide }
+) & {
+  /** Planilla firmada por el juez. Sin ella se muestra «Planilla oficial pendiente». */
+  planilla?: Planilla;
+};
 
 /** Posición de una delegación en la fase de grupos de un deporte de conjunto. */
 export interface StandingRow {
