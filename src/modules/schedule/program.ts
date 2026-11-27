@@ -42,7 +42,7 @@ export const buildProgram = (): ProgramRow[] =>
       modalities: [...new Set(events.map((e) => e.name))],
       dates: [...new Set(sessions.map((s) => s.date))].sort(),
       congresillo: CONGRESILLOS[sport.id],
-      venues: venues.map((v) => v.name.replace(/\s*\(ejemplo\)$/, "")),
+      venues: venues.map((v) => v.name),
       sedes: [...new Set(venues.flatMap((v) => sedeName(v.sedeId) ?? []))],
     }];
   });

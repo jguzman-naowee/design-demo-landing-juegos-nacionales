@@ -34,7 +34,7 @@ export const CalendarBody = ({ hero, model }: { hero: ReactNode; model: Calendar
   return (
     <CompetitionLayout
       hero={hero}
-      days={buildDayStrip(t, locale, query.day, href, (day) => model.dayCounts[day - 1] ?? 0, (day) => model.finalDays[day - 1] ?? false)}
+      days={buildDayStrip(t, locale, query.day, href, (day) => model.dayCounts[day - 1] ?? 0, (day) => model.finalDays[day - 1] ?? 0, !!query.sportId)}
       filters={
         <CompetitionFilters
           fields={[

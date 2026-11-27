@@ -1,10 +1,19 @@
+import { ChevronDown } from "lucide-react";
 import { Container } from "@/components/UX-UI/Container";
+import { SportPictogram } from "@/components/UX-UI/SportIcon/SportPictogram";
+import { TABLE_HEAD_CELL } from "@/components/UX-UI/table";
 import { getLocale, getT } from "@/i18n/server";
+import { cn } from "@/lib/utils";
+import { ScrollRegion } from "@/shared/components/competition/ScrollRegion";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { buildProgram, MILESTONES } from "../program";
 
 const formatDate = (locale: string, date: string) =>
-  new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" })
+  new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
     .format(new Date(`${date}T00:00:00Z`))
     .replace(".", "");
 
@@ -18,15 +27,30 @@ export const ProgramSection = async () => {
   return (
     <section aria-labelledby="program-title" className="py-12 md:py-16">
       <Container className="flex flex-col gap-8">
-        <h2 id="program-title" className="text-2xl font-bold text-brand-primary md:text-3xl">
+        <h2
+          id="program-title"
+          className="text-2xl font-bold text-ink md:text-3xl"
+        >
           {t("program.title")}
         </h2>
 
         <dl className="grid gap-3 sm:grid-cols-2">
           {MILESTONES.map((m) => (
-            <div key={m.id} className="rounded-container border border-border-soft bg-surface px-4 py-3">
-              <dt className="text-sm font-semibold text-ink-muted">{t(`program.${m.id}`)}</dt>
-              <dd className="text-lg font-bold text-ink">{m.date ? formatDate(locale, m.date) : pending}</dd>
+            <div
+              key={m.id}
+              className="flex flex-col gap-1 rounded-container bg-surface-muted px-5 py-4"
+            >
+              <dt className="text-xs font-bold tracking-label text-neutral-600 uppercase">
+                {t(`program.${m.id}`)}
+              </dt>
+              <dd
+                className={cn(
+                  "text-xl font-bold",
+                  m.date ? "text-ink" : "text-ink-muted",
+                )}
+              >
+                {m.date ? formatDate(locale, m.date) : pending}
+              </dd>
             </div>
           ))}
         </dl>
@@ -34,41 +58,173 @@ export const ProgramSection = async () => {
         {rows.length === 0 ? (
           <EmptyState message={t("program.empty")} />
         ) : (
-          <div
-            role="region"
-            aria-label={t("program.title")}
-            tabIndex={0}
-            className="w-full overflow-x-auto rounded-container border border-border-soft bg-surface"
-          >
-            <table className="w-full min-w-[52rem] border-collapse text-left text-sm text-ink">
-              <caption className="sr-only">{t("program.title")}</caption>
-              <thead>
-                <tr className="border-b border-border-soft">
-                  {(["sport", "modalities", "days", "congresillo", "venue", "sede"] as const).map((col) => (
-                    <th key={col} scope="col" className="px-3 py-3 font-bold">
-                      {t(`program.col.${col}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.sportId} className="border-b border-border-soft align-top last:border-b-0">
-                    <th scope="row" className="px-3 py-3 font-bold">{row.name}</th>
-                    <td className="px-3 py-3">{row.modalities.join(", ")}</td>
-                    <td className="px-3 py-3">{row.dates.map((d) => formatDate(locale, d)).join(", ")}</td>
-                    <td className="px-3 py-3">
-                      {row.congresillo
-                        ? `${formatDate(locale, row.congresillo.date)}${row.congresillo.time ? ` · ${row.congresillo.time}` : ""}`
-                        : pending}
-                    </td>
-                    <td className="px-3 py-3">{row.venues.join(", ") || pending}</td>
-                    <td className="px-3 py-3">{row.sedes.join(", ") || pending}</td>
+          <>
+            {/* Debajo de `md`, lista compacta: deporte y modalidades a la vista, el resto en el desplegable. */}
+            <ul className="flex list-none flex-col overflow-hidden rounded-container border border-border-soft bg-surface md:hidden">
+              {rows.map((row) => (
+                <li
+                  key={row.sportId}
+                  className="border-t border-border-soft first:border-t-0"
+                >
+                  <details className="group">
+                    <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-2.5 [&::-webkit-details-marker]:hidden">
+                      <SportPictogram
+                        sportId={row.sportId}
+                        name={row.name}
+                        className="size-8 flex-none text-ink-soft"
+                      />
+                      <span className="flex min-w-0 flex-1 flex-col">
+                        <span className="text-sm font-bold text-ink">
+                          {row.name}
+                        </span>
+                        <span className="text-xs text-ink-soft">
+                          {row.modalities.join(", ")}
+                        </span>
+                      </span>
+                      <ChevronDown
+                        aria-hidden
+                        className="size-5 flex-none text-ink-muted transition-transform group-open:rotate-180"
+                      />
+                    </summary>
+                    <dl className="flex flex-col gap-2.5 bg-surface-muted px-4 py-3 text-sm">
+                      <div>
+                        <dt className="text-xs font-bold tracking-label text-neutral-600 uppercase">
+                          {t("program.col.days")}
+                        </dt>
+                        <dd className="mt-1 flex flex-wrap gap-1.5">
+                          {row.dates.map((d) => (
+                            <span
+                              key={d}
+                              className="rounded-full border border-border-soft bg-surface px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-ink"
+                            >
+                              {formatDate(locale, d)}
+                            </span>
+                          ))}
+                        </dd>
+                      </div>
+                      {(
+                        [
+                          [
+                            "congresillo",
+                            row.congresillo
+                              ? `${formatDate(locale, row.congresillo.date)}${row.congresillo.time ? ` · ${row.congresillo.time}` : ""}`
+                              : "",
+                          ],
+                          ["venue", row.venues.join(", ")],
+                          ["sede", row.sedes.join(", ")],
+                        ] as const
+                      ).map(([col, value]) => (
+                        <div key={col}>
+                          <dt className="text-xs font-bold tracking-label text-neutral-600 uppercase">
+                            {t(`program.col.${col}`)}
+                          </dt>
+                          <dd
+                            className={cn("mt-0.5", !value && "text-ink-muted")}
+                          >
+                            {value || pending}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </details>
+                </li>
+              ))}
+            </ul>
+
+            <ScrollRegion
+              label={t("program.title")}
+              className="hidden w-full rounded-container border border-border-soft bg-surface md:block"
+            >
+              <table className="w-full min-w-[52rem] border-collapse text-left text-sm text-ink">
+                <caption className="sr-only">{t("program.title")}</caption>
+                <thead>
+                  <tr>
+                    {(
+                      [
+                        "sport",
+                        "modalities",
+                        "days",
+                        "congresillo",
+                        "venue",
+                        "sede",
+                      ] as const
+                    ).map((col) => (
+                      <th
+                        key={col}
+                        scope="col"
+                        className={cn(
+                          TABLE_HEAD_CELL,
+                          "px-4 whitespace-nowrap",
+                        )}
+                      >
+                        {t(`program.col.${col}`)}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr
+                      key={row.sportId}
+                      className="align-middle even:bg-surface-muted"
+                    >
+                      <th scope="row" className="px-4 py-3.5 font-bold">
+                        <span className="flex items-center gap-3">
+                          <SportPictogram
+                            sportId={row.sportId}
+                            name={row.name}
+                            className="size-8 flex-none text-ink-soft"
+                          />
+                          {row.name}
+                        </span>
+                      </th>
+                      <td className="px-4 py-3.5 text-ink-soft">
+                        {row.modalities.join(", ")}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="flex flex-wrap gap-1.5">
+                          {row.dates.map((d) => (
+                            <span
+                              key={d}
+                              className="rounded-full border border-border-soft bg-surface px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-ink"
+                            >
+                              {formatDate(locale, d)}
+                            </span>
+                          ))}
+                        </span>
+                      </td>
+                      <td
+                        className={cn(
+                          "px-4 py-3.5",
+                          !row.congresillo && "text-ink-muted",
+                        )}
+                      >
+                        {row.congresillo
+                          ? `${formatDate(locale, row.congresillo.date)}${row.congresillo.time ? ` · ${row.congresillo.time}` : ""}`
+                          : pending}
+                      </td>
+                      <td
+                        className={cn(
+                          "px-4 py-3.5",
+                          !row.venues.length && "text-ink-muted",
+                        )}
+                      >
+                        {row.venues.join(", ") || pending}
+                      </td>
+                      <td
+                        className={cn(
+                          "px-4 py-3.5",
+                          !row.sedes.length && "text-ink-muted",
+                        )}
+                      >
+                        {row.sedes.join(", ") || pending}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollRegion>
+          </>
         )}
       </Container>
     </section>

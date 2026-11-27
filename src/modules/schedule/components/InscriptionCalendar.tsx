@@ -17,6 +17,8 @@ import {
 
 interface InscriptionCalendarProps {
   stages: InscriptionStage[];
+  /** Fecha de corte de los estados; sin ella, el «hoy» de la demo de la final. */
+  now?: Date;
 }
 
 // Cerrada: rayado y borde punteado; el texto «Cerrada» es la señal, no el color.
@@ -33,12 +35,12 @@ const CELL: Record<StageStatus, string> = {
  */
 export const InscriptionCalendar = async ({
   stages,
+  now = DEMO_TODAY,
 }: InscriptionCalendarProps) => {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
 
   if (stages.length === 0) return <EmptyState message={t("schedule.empty")} />;
 
-  const now = DEMO_TODAY;
   const statuses = getStageStatuses(stages, now);
   const deadlines = getDeadlines(stages).map((iso) => ({
     iso,
