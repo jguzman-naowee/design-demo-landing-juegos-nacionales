@@ -194,9 +194,8 @@ export const EXAMPLE_STAGES: Record<string, Stage[]> = Object.fromEntries(
 );
 
 /** Ficha de la sede de un escenario: los del modelo de la final son todos de Bogotá. */
-export const sedeHrefOfStage = (stageId: string) => {
-  const slug =
-    Object.entries(EXAMPLE_STAGES).find(([, stages]) => stages.some((s) => s.id === stageId))?.[0] ??
-    "bogota-dc";
-  return `${routeHref("venues")}?sede=${slug}`;
-};
+export const sedeSlugOfStage = (stageId: string) =>
+  Object.entries(EXAMPLE_STAGES).find(([, stages]) => stages.some((s) => s.id === stageId))?.[0] ??
+  "bogota-dc";
+
+export const sedeHrefOfStage = (stageId: string) => `${routeHref("venues")}/${sedeSlugOfStage(stageId)}`;

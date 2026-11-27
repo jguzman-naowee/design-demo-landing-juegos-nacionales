@@ -33,7 +33,7 @@ export const SportsIndexView = async () => {
               return (
                 <li key={sport.id}>
                   <Link
-                    href={`/calendario/${sport.id}`}
+                    href={`/deportes/${sport.id}#calendario`}
                     className="group flex h-full items-center gap-4 rounded-container border border-border bg-surface-alt p-4 transition-[border-color,background-color,transform] duration-200 hover:border-brand-primary hover:bg-surface motion-safe:hover:-translate-y-0.5 sm:p-5"
                   >
                     <span className="flex size-20 shrink-0 items-center justify-center sm:size-24">

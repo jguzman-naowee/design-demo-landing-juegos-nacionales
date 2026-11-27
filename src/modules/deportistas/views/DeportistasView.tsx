@@ -3,6 +3,7 @@ import { PageHero } from "@/shared/components/PageHero";
 import { Container } from "@/components/UX-UI/Container";
 import { getT } from "@/i18n/server";
 import { AthletesBrowser } from "../components/AthletesBrowser";
+import { DIRECTORY } from "../data";
 import { crumb } from "@/config/routes";
 
 /**
@@ -20,8 +21,13 @@ export const DeportistasView = async () => {
         crumbs={[crumb(t, "home", "nav.home"), { label: t("athletes.crumb") }]}
         title={t("athletes.title")}
         description={t("athletes.body")}
-      />
-      <Container className="pt-2 pb-24 md:pt-6 md:pb-32">
+      >
+        <p className="flex items-baseline gap-2 text-white md:absolute md:right-8 md:bottom-6">
+          <b className="text-5xl leading-none font-black tabular-nums">{DIRECTORY.length.toLocaleString("es-CO")}</b>
+          <span className="text-lg font-light">{t("athletes.totalLabel")}</span>
+        </p>
+      </PageHero>
+      <Container className="pt-10 pb-24 md:pt-14 md:pb-32">
 
         {/* `Suspense` es requisito de Next: el listado lee la URL con
           `useSearchParams` y sin frontera el prerenderizado falla. */}

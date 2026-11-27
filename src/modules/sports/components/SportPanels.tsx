@@ -1,0 +1,185 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { RichText } from "@/components/UX-UI/RichText";
+import type { EntityEditorial } from "@/content/types";
+import { getLocale, getT } from "@/i18n/server";
+import { cn } from "@/lib/utils";
+import { buildMedalTable } from "@/modules/competition/medals";
+import {
+  getAthlete, getDelegation, getEvent, getResult, getVenue, listSessions, type SessionFilter,
+} from "@/modules/competition/queries";
+import type { RankingEntry, Session } from "@/modules/competition/types";
+import { VENUES } from "@/modules/sedes/data";
+import { EmptyState } from "@/shared/components/EmptyState";
+import { longDayLabel } from "@/shared/components/competition/buildDayStrip";
+import { Flag } from "@/shared/components/competition/Flag";
+import { MedalChips } from "@/shared/components/competition/MedalChips";
+import { SessionStatusPill } from "@/shared/components/competition/SessionStatusPill";
+import { EscenarioCard } from "@/modules/sedes/components/EscenarioCard";
+
+/** Tarjeta blanca de la ficha. El título se conserva siempre; con `isEmpty` solo cambia el cuerpo. */
+export const Panel = ({
+  id, title, isEmpty, emptyMessage, className, children,
+}: {
+  id?: string;
+  title: string;
+  isEmpty?: boolean;
+  emptyMessage?: string;
+  className?: string;
+  children?: ReactNode;
+}) => (
+  <section id={id} aria-labelledby={`${id ?? title}-title`} className={cn("flex scroll-mt-24 flex-col gap-3", className)}>
+    <h2 id={`${id ?? title}-title`} className="pl-1 text-xl leading-7 font-extrabold text-ink">{title}</h2>
+    <div className={cn("flex flex-1 flex-col gap-4 rounded-[22px] bg-surface p-6", isEmpty && "p-3 sm:p-6")}>
+      {isEmpty ? <EmptyState message={emptyMessage} className="py-3 sm:py-12" /> : children}
+    </div>
+  </section>
+);
+
+const top3 = (entries: RankingEntry[]) =>
+  [1, 2, 3].flatMap((position) => entries.find((entry) => entry.position === position) ?? []);
+
+/** La sesión que importa ahora: la que está en juego, si no la próxima, si no la última. */
+const pickSession = (sessions: Session[]) =>
+  sessions.find((s) => s.status === "live") ??
+  sessions.find((s) => s.status === "scheduled") ??
+  sessions[sessions.length - 1];
+
+/** Lo que se juega ahora dentro de una ficha; `filter` dice cuál (deporte, delegación o escenario). */
+export const NowCard = async ({
+  filter, title, className,
+}: { filter: SessionFilter; title?: string; className?: string }) => {
+  const t = await getT();
+  const locale = await getLocale();
+  const heading = title ?? t("sportPage.now");
+  const session = pickSession(listSessions(filter));
+  if (!session) {
+    return <Panel title={heading} isEmpty emptyMessage={t("sportPage.nowEmpty")} className={className} />;
+  }
+  const event = getEvent(session.eventId);
+  const result = getResult(session.id);
+  const label = t(session.status === "live" ? "sportPage.nowLive" : session.status === "scheduled" ? "sportPage.nowNext" : "sportPage.nowLast");
+
+  return (
+    <Panel title={heading} className={className}>
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <Link href={`/resultados/${session.eventId}`} className="relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] text-lg font-extrabold text-ink hover:underline">
+            {event?.name}
+          </Link>
+          <SessionStatusPill status={session.status} />
+          <span className="sr-only">{label}</span>
+        </div>
+        <dl className="mt-2 flex flex-col text-sm">
+          {([
+            [t("sportPage.nowRound"), session.round],
+            [
+              t("competition.venue"),
+              <Link key="venue" href={`/escenarios/${session.venueId}`} className="relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] hover:underline">
+                {getVenue(session.venueId)?.name}
+              </Link>,
+            ],
+            [t("sportPage.nowDay"), longDayLabel(locale, session.day)],
+          ] as [string, ReactNode][]).map(([k, v]) => (
+            <div key={k} className="flex items-baseline justify-between gap-3 border-t border-border py-2.5 last:border-b">
+              <dt className="text-neutral-600">{k}</dt>
+              <dd className="text-right font-semibold text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      {result?.kind === "ranking" && (
+        <ol className="flex flex-col text-sm [&>li:nth-child(even)]:bg-surface-soft">
+          {top3(result.entries).map((entry) => (
+            <li key={entry.athleteId} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
+              <b className="w-4 tabular-nums">{entry.position}</b>
+              <Flag url={getDelegation(entry.delegationId)?.flagUrl} width={28} />
+              <span className="min-w-0 flex-1 font-bold">
+                <Link href={`/deportistas/${entry.athleteId}`} className="relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] hover:underline">
+                  {getAthlete(entry.athleteId)?.name ?? entry.athleteId}
+                </Link>
+                <Link href={`/delegaciones/${entry.delegationId}`} className="relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] block text-xs font-normal text-neutral-600 hover:underline">
+                  {getDelegation(entry.delegationId)?.name}
+                </Link>
+              </span>
+              {entry.mark && <b className="tabular-nums">{entry.mark}</b>}
+            </li>
+          ))}
+        </ol>
+      )}
+      {result?.kind === "match" && (
+        <p className="border-t border-border pt-2 text-sm font-bold">
+          {getDelegation(result.home.delegationId)?.name} {result.home.score} – {result.away.score} {getDelegation(result.away.delegationId)?.name}
+        </p>
+      )}
+    </Panel>
+  );
+};
+
+export const SportMedals = async ({ sportId, className }: { sportId: string; className?: string }) => {
+  const t = await getT();
+  const rows = buildMedalTable(sportId).filter((row) => row.total > 0).slice(0, 5);
+  return (
+    <Panel id="medallero" title={t("sportPage.medalsTitle")} isEmpty={rows.length === 0} emptyMessage={t("entity.sport.medalsEmpty")} className={className}>
+      <ul className="flex flex-col">
+        {rows.map((row) => (
+          <li key={row.delegationId} className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-1.5 first:border-t-0">
+            <Link href={`/delegaciones/${row.delegationId}`} className="relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] text-sm font-semibold text-ink hover:underline">
+              {getDelegation(row.delegationId)?.name ?? row.delegationId}
+            </Link>
+            <span className="flex gap-1.5"><MedalChips count={row} /></span>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+};
+
+export const SportRules = async ({ editorial, className }: { editorial: EntityEditorial | null; className?: string }) => {
+  const t = await getT();
+  const system = editorial?.competitionSystem;
+  const rules = editorial?.rulesSummary;
+  return (
+    <Panel id="reglas" title={t("sportPage.rulesTitle")} isEmpty={!system && !rules} emptyMessage={t("entity.sport.systemEmpty")} className={className}>
+      {system && (
+        <div>
+          <h3 className="mb-1 text-sm font-extrabold text-ink">{t("entity.sport.system")}</h3>
+          <RichText value={system} />
+        </div>
+      )}
+      {rules && (
+        <div>
+          <h3 className="mb-1 text-sm font-extrabold text-ink">{t("entity.sport.rules")}</h3>
+          <RichText value={rules} />
+        </div>
+      )}
+    </Panel>
+  );
+};
+
+/** Escenarios donde hay sesiones del deporte. Con uno solo, la tarjeta va horizontal a todo el ancho. */
+export const SportSedes = async ({ sportId, className }: { sportId: string; className?: string }) => {
+  const t = await getT();
+  const venues = [...new Set(listSessions({ sportId }).map((s) => s.venueId))].flatMap((id) => getVenue(id) ?? []);
+  const single = venues.length === 1;
+  return (
+    <section id="sedes" aria-labelledby="sedes-title" className={cn("flex scroll-mt-24 flex-col gap-3", className)}>
+      <h2 id="sedes-title" className="pl-1 text-xl font-extrabold text-ink">{t("sportPage.venuesTitle")}</h2>
+      {venues.length === 0 ? (
+        <EmptyState message={t("entity.sport.venuesEmpty")} />
+      ) : (
+        <ul className={cn("grid gap-4", !single && "sm:grid-cols-2")}>
+          {venues.map((venue) => (
+            <li key={venue.id}>
+              <EscenarioCard
+                venue={venue}
+                city={VENUES.find((v) => v.slug === (venue.sedeId ?? "bogota-dc"))?.name ?? ""}
+                horizontal={single}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+};

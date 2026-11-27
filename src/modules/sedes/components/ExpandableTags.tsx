@@ -15,7 +15,7 @@ import { lockBodyScroll } from "@/lib/scrollLock";
 const GAP = 8;
 
 const CHIP =
-  "flex h-7 flex-none items-center rounded-full bg-surface-muted px-2.5 text-2xs font-semibold text-neutral-900";
+  "flex h-8 flex-none items-center rounded-full bg-surface-muted px-2.5 text-xs font-semibold text-neutral-900";
 
 /**
  * Etiquetas en una sola línea. Las que no caben se esconden y en su lugar sale
@@ -122,7 +122,7 @@ export const ExpandableTags = ({
               aria-haspopup="dialog"
               aria-label={t("stages.sportsMore", { n: hidden })}
               onClick={() => setOpen((value) => !value)}
-              className={`${CHIP} relative cursor-pointer transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']  hover:bg-neutral-200 ${open ? "bg-neutral-200" : ""}`}
+              className={`${CHIP} relative min-w-11 cursor-pointer justify-center transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] hover:bg-neutral-200 ${open ? "bg-neutral-200" : ""}`}
             >
               +{hidden}
             </button>

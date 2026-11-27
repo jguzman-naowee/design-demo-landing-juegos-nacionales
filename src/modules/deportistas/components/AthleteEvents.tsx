@@ -4,6 +4,7 @@ import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { MedalDot } from "@/modules/competition/components/MedalDot";
+import { Medal } from "@/shared/components/competition/Medal";
 import {
   getFinalDelegation,
   standingsOfEvent,
@@ -11,6 +12,7 @@ import {
 } from "@/modules/competition/lookups";
 import { getEvent } from "@/modules/competition/queries";
 import type { SessionStatus } from "@/modules/competition/types";
+import { StandingsTable } from "@/modules/competition/components/StandingsTable";
 import { StatusBadge } from "./StatusBadge";
 
 // UTC y `es-CO` fijos: la fecha es de calendario, no de zona horaria, y así el
@@ -203,7 +205,17 @@ export const AthleteEvents = async ({
                         ` · ${t("athletes.profile.provisional")}`}
                     </span>
                     {summary && (
-                      <span className="text-base font-semibold text-neutral-900">
+                      <span className="flex items-center gap-2 text-base font-semibold text-neutral-900">
+                        {/* Solo la final terminada da medalla: el texto ya dice el puesto. */}
+                        {!team && item.medal && (
+                          <Medal
+                            type={item.medal}
+                            variant="position"
+                            size={24}
+                            label={t(`medals.type.${item.medal}`)}
+                            className="shrink-0"
+                          />
+                        )}
                         {summary}
                       </span>
                     )}
@@ -243,7 +255,7 @@ export const AthleteEvents = async ({
                           {t("athletes.profile.when")}
                         </dt>
                         <dd className="text-base font-semibold text-neutral-900">
-                          {formatDate(item.date)} · {item.time}
+                          {formatDate(item.date)}
                         </dd>
                         <dd className="text-sm text-neutral-600">
                           {t("final.day", { day: item.day })}
@@ -296,15 +308,6 @@ const Flag = ({ slug }: { slug: string }) => (
   />
 );
 
-const COLUMNS = [
-  { key: "played", short: "athletes.team.played" },
-  { key: "won", short: "athletes.team.won" },
-  { key: "lost", short: "athletes.team.lost" },
-  { key: "scoreFor", short: "athletes.team.scoreFor" },
-  { key: "scoreAgainst", short: "athletes.team.scoreAgainst" },
-  { key: "diff", short: "athletes.team.diff" },
-] as const;
-
 /**
  * Detalle de una prueba de conjunto: la tabla de posiciones de la fase de grupos
  * (con la delegación del deportista resaltada) y sus partidos, uno por línea.
@@ -328,75 +331,8 @@ const TeamDetail = ({
           <h3 className="font-display text-base font-bold text-neutral-900">
             {t("athletes.team.standings")}
           </h3>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[32rem] text-sm">
-              <thead>
-                <tr className={cn(LABEL, "text-left")}>
-                  <th scope="col" className="w-10 py-2 font-semibold">
-                    #
-                  </th>
-                  <th scope="col" className="py-2 font-semibold">
-                    {t("athletes.team.team")}
-                  </th>
-                  {COLUMNS.map((column) => (
-                    <th
-                      key={column.key}
-                      scope="col"
-                      title={t(`${column.short}.full`)}
-                      className="w-14 py-2 text-center font-semibold"
-                    >
-                      {t(column.short)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {standings.map((row, index) => {
-                  const delegation = getFinalDelegation(row.delegationId);
-                  const own = row.delegationId === delegationId;
-                  const values = {
-                    played: row.played,
-                    won: row.won,
-                    lost: row.lost,
-                    scoreFor: row.scoreFor,
-                    scoreAgainst: row.scoreAgainst,
-                    diff: row.scoreFor - row.scoreAgainst,
-                  };
-                  return (
-                    <tr
-                      key={row.delegationId}
-                      aria-current={own ? "true" : undefined}
-                      className={cn(
-                        "border-t border-border-soft",
-                        own && "bg-green-500/10 font-semibold",
-                      )}
-                    >
-                      <td className="py-2.5 pl-1">
-                        <span className="flex size-7 items-center justify-center rounded-full bg-surface-muted text-xs font-semibold text-neutral-900">
-                          {index + 1}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-3 text-neutral-900">
-                        <span className="flex items-center gap-2.5">
-                          {delegation && <Flag slug={delegation.slug} />}
-                          {delegation?.name ?? row.delegationId}
-                        </span>
-                      </td>
-                      {COLUMNS.map((column) => (
-                        <td
-                          key={column.key}
-                          className="py-2.5 text-center text-neutral-900 tabular-nums"
-                        >
-                          {column.key === "diff" && values.diff > 0
-                            ? `+${values.diff}`
-                            : values[column.key]}
-                        </td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="mt-3">
+            <StandingsTable rows={standings} highlight={[delegationId]} />
           </div>
         </section>
       )}

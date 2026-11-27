@@ -2,6 +2,7 @@ import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
+import { cn } from "@/lib/utils";
 import { SportPictogram } from "@/modules/competition/components/SportPictogram";
 import { ExpandableTags } from "./ExpandableTags";
 import { getSport } from "@/modules/competition/queries";
@@ -36,6 +37,10 @@ const EXAMPLE_PHOTOS: Record<string, string> = {
   "parque-deportivo": "/images/escenarios/prueba-estadio.jpg",
 };
 
+/** Dirección del escenario: la del modelo o, mientras no la haya, una DE PRUEBA. */
+export const stageAddress = (venue: Venue): string | undefined =>
+  venue.address ?? EXAMPLE_ADDRESSES[venue.id];
+
 /** Para los escenarios sin foto asignada: una de las tres, según su id. */
 const photoByHash = (id: string) => {
   const photos = [
@@ -46,6 +51,10 @@ const photoByHash = (id: string) => {
   const sum = [...id].reduce((total, char) => total + char.charCodeAt(0), 0);
   return photos[sum % photos.length];
 };
+
+/** Foto del escenario: la del modelo o, mientras no la haya, una de PRUEBA. */
+export const stagePhoto = (venue: Venue) =>
+  venue.photoUrl ?? EXAMPLE_PHOTOS[venue.id] ?? photoByHash(venue.id);
 
 /** Coordenadas PROVISIONALES de los escenarios de Bogotá: el centro de la ciudad. */
 const EXAMPLE_COORDS = { lat: 4.711, lng: -74.0721 };
@@ -70,15 +79,17 @@ const GROUPS = [
 export const EscenarioCard = async ({
   venue,
   city,
+  horizontal = false,
 }: {
   venue: Venue;
+  /** Foto a la izquierda y datos a la derecha: para cuando es el único escenario. */
+  horizontal?: boolean;
   /** Nombre de la sede que lo alberga: es la ciudad de la ficha. */
   city: string;
 }) => {
   const t = await getT();
   const sports = venue.sportIds.flatMap((id) => getSport(id) ?? []);
-  // El catálogo de ejemplo marca los nombres con «(ejemplo)»: en pantalla no.
-  const name = venue.name.replace(/\s*\(ejemplo\)$/, "");
+  const name = venue.name;
   const address = venue.address ?? EXAMPLE_ADDRESSES[venue.id];
   const coords =
     venue.lat !== undefined && venue.lng !== undefined
@@ -90,14 +101,13 @@ export const EscenarioCard = async ({
     ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}`
     : null;
   const pending = t("stages.pending");
-  const photo =
-    venue.photoUrl ?? EXAMPLE_PHOTOS[venue.id] ?? photoByHash(venue.id);
+  const photo = stagePhoto(venue);
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-container border border-border-soft bg-surface transition-shadow duration-300 hover:shadow-[0_16px_40px_rgba(40,40,52,0.14)] motion-reduce:transition-none">
+    <article className={cn("group flex h-full flex-col overflow-hidden rounded-container border border-border-soft bg-surface transition-shadow duration-300 hover:shadow-[0_16px_40px_rgba(40,40,52,0.14)] motion-reduce:transition-none", horizontal && "sm:flex-row")}>
       {/* Con foto del modelo (`photoUrl`) o, mientras no la haya, una de PRUEBA. */}
       {photo ? (
-        <div className="relative aspect-[16/8] w-full overflow-hidden bg-surface-muted">
+        <div className={cn("relative aspect-[16/8] w-full overflow-hidden bg-surface-muted", horizontal && "sm:aspect-auto sm:min-h-64 sm:w-2/5 sm:flex-none")}>
           <Image
             src={photo}
             alt=""
@@ -120,12 +130,14 @@ export const EscenarioCard = async ({
         </div>
       )}
 
-      {/* Panel flotante: sube sobre la imagen. */}
-      <div className="relative z-10 -mt-10 mx-3 mb-3 flex flex-1 flex-col gap-3 rounded-[18px] border border-border-soft bg-surface p-4 shadow-[0_8px_24px_rgba(40,40,52,0.12)]">
+      {/* Una sola tarjeta: el contenido va bajo la foto, sin panel flotante. */}
+      <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="font-display text-title-lg font-bold text-neutral-900">
-              {name}
+              <Link href={`/escenarios/${venue.id}`} className={LINK}>
+                {name}
+              </Link>
             </h3>
             <p className="mt-1 flex items-center gap-1.5 text-sm text-neutral-600">
               <MapPin aria-hidden className="size-4 flex-none" />
@@ -143,7 +155,20 @@ export const EscenarioCard = async ({
           </dd>
         </dl>
 
-        <div className="border-t border-border-soft pt-3">
+        {mapHref && (
+          <a
+            href={mapHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${t("stages.viewOnMap")} — ${name} (${t("sportsHub.newTab")})`}
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-soft px-4 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:border-green-500 hover:bg-green-500 hover:text-white"
+          >
+            <MapPin aria-hidden className="size-4" />
+            {t("stages.viewOnMap")}
+          </a>
+        )}
+
+        <div className="mt-4">
           <p className="text-xs font-semibold tracking-label text-neutral-600 uppercase">
             {t("stages.sports")}
           </p>
@@ -153,10 +178,10 @@ export const EscenarioCard = async ({
             items={sports.map((sport) => (
               <li
                 key={sport.id}
-                className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted py-1 pr-2.5 pl-1.5 text-2xs font-semibold text-neutral-900"
+                className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted py-1 pr-2.5 pl-1.5 text-xs font-semibold text-neutral-900"
               >
                 <SportPictogram sportId={sport.id} className="size-5" />
-                <Link href={`/calendario/${sport.id}`} className={LINK}>
+                <Link href={`/deportes/${sport.id}#calendario`} className={LINK}>
                   {sport.name}
                 </Link>
               </li>
@@ -184,7 +209,7 @@ export const EscenarioCard = async ({
                           className="size-7 flex-none"
                         />
                         <Link
-                          href={`/calendario/${sport.id}`}
+                          href={`/deportes/${sport.id}#calendario`}
                           className={`font-display text-sm font-semibold ${LINK}`}
                         >
                           {sport.name}
@@ -197,19 +222,6 @@ export const EscenarioCard = async ({
             })}
           </ExpandableTags>
         </div>
-
-        {mapHref && (
-          <a
-            href={mapHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${t("stages.viewOnMap")} — ${name} (${t("sportsHub.newTab")})`}
-            className="mt-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-border-soft px-4 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:border-green-500 hover:bg-green-500 hover:text-white"
-          >
-            <MapPin aria-hidden className="size-4" />
-            {t("stages.viewOnMap")}
-          </a>
-        )}
       </div>
     </article>
   );

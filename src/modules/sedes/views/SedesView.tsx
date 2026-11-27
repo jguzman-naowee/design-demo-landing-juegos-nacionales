@@ -1,48 +1,30 @@
 import Image from "next/image";
-import { Suspense } from "react";
 import { Container } from "@/components/UX-UI/Container";
-import { mapLink } from "@/components/UX-UI/mapLink";
-import { getT } from "@/i18n/server";
-import { listVenues } from "@/modules/competition/queries";
-import type { Venue as Stage } from "@/modules/competition/types";
-import { EscenarioCard } from "../components/EscenarioCard";
-import { SedesExplorer } from "../components/SedesExplorer";
-import { VENUE_LEVELS, VENUES as ALL_VENUES } from "../data";
-import { EXAMPLE_STAGES } from "../stages";
 import { crumb, ROUTES } from "@/config/routes";
+import { getT } from "@/i18n/server";
+import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHero } from "@/shared/components/PageHero";
+import { SedeCard } from "../components/SedeCard";
+import { VENUE_LEVELS, VENUES, type VenueLevel } from "../data";
+
+const GRID: Record<VenueLevel, string> = {
+  principal: "grid-cols-1 lg:grid-cols-2",
+  subsede: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+  alterna: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+};
 
 /**
- * Sedes de los Juegos.
- *
- * Misma pieza que «Delegaciones»: hero común, rótulo de diseño como `h2` y un
- * mosaico de banderas con el nombre debajo. Son once nombres cortos y de un
- * vistazo se busca el propio, así que en cuadrícula y no en lista.
- *
- * Las once caben en una sola fila desde `lg`, así que aquí el mosaico no llega a
- * tener fila incompleta; el centrado por flex se conserva igual para que las dos
- * secciones se comporten igual cuando cambie el número.
+ * Sedes de los Juegos, por jerarquía: principales, subsedes y alternas, cada una
+ * con su tarjeta y un resumen en píldoras que salta a su sección. Cada tarjeta
+ * lleva a la ficha de la sede (`/sedes/[slug]`).
  */
-/** El carrusel y los grupos siguen el orden de los niveles: principales, subsedes, alternas. */
-const VENUES = VENUE_LEVELS.flatMap((level) =>
-  ALL_VENUES.filter((venue) => venue.level === level),
-);
-
 export const SedesView = async () => {
   const t = await getT();
   const title = t(ROUTES.venues.labelKey);
-
-  // Escenarios por sede. Bogotá sale del modelo de la final (todos sus
-  // escenarios están ahí); las demás sedes llevan escenarios DE PRUEBA de
-  // `stages.ts`, porque el modelo no los tiene. Cuando exista el dato de sede en
-  // el modelo, aquí se agrupa por él.
-  const stagesBySede = new Map<string, Stage[]>(
-    VENUES.flatMap((venue): [string, Stage[]][] => {
-      const items =
-        venue.slug === "bogota-dc" ? listVenues() : EXAMPLE_STAGES[venue.slug];
-      return items?.length ? [[venue.slug, items]] : [];
-    }),
-  );
+  const groups = VENUE_LEVELS.map((level) => ({
+    level,
+    sedes: VENUES.filter((venue) => venue.level === level),
+  })).filter((group) => group.sedes.length > 0);
 
   return (
     <>
@@ -52,75 +34,66 @@ export const SedesView = async () => {
         description={t("venues.body")}
       />
 
-      <section className="pt-10 pb-12 md:pt-14 md:pb-16">
-        {/* `h2` (el `h1` es del hero). OJO: el 11 va quemado en el arte; si cambia
-            `VENUES`, hay que reexportarlo. El nombre accesible sale del `alt`. */}
-        <Container className="flex justify-center">
-          <h2 className="flex w-full justify-center">
-            <Image
-              src="/images/titulo-sedes.png"
-              alt={t("venues.titleAlt", {
-                count: VENUES.filter((venue) => venue.level !== "alterna").length,
-              })}
-              width={987}
-              height={331}
-              sizes="(min-width: 768px) 360px, 90vw"
-              className="h-auto w-full max-w-[360px]"
-            />
-          </h2>
-        </Container>
-
-        {/* El arte dice 11; el total real incluye las alternas. */}
-        <Container className="mt-3">
-          <p className="text-center text-sm text-neutral-600">
-            {t("venues.total", {
-              total: VENUES.length,
-              main: VENUES.filter((venue) => venue.level !== "alterna").length,
-              alt: VENUES.filter((venue) => venue.level === "alterna").length,
-            })}
-          </p>
-        </Container>
-
-        <Container className="mt-2">
-          <Suspense>
-            <SedesExplorer
-              sedes={VENUES.map((venue) => ({
-                slug: venue.slug,
-                name: venue.name,
-                initials: venue.initials,
-                mapHref: mapLink(venue.mapQuery),
-                stageCount: stagesBySede.get(venue.slug)?.length ?? 0,
-                level: venue.level,
-                hasFlag: venue.hasFlag,
-                sports: venue.sports,
-              }))}
-              panels={Object.fromEntries(
-                [...stagesBySede].map(([slug, items]) => [
-                  slug,
-                  <ul
-                    key={slug}
-                    className="flex list-none flex-wrap justify-center gap-6"
+      <Container className="flex flex-col gap-14 pb-20">
+        {groups.length === 0 ? (
+          <EmptyState message={t("venues.empty")} className="mt-10" />
+        ) : (
+          <>
+            {/* Apiladas en móvil: en fila la segunda quedaba cortada y la tercera sola en otra línea. */}
+            <ul className="mt-9 -mb-6 grid list-none grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:justify-center">
+              {groups.map(({ level, sedes }) => (
+                <li key={level}>
+                  <a
+                    href={`#sedes-${level}`}
+                    className="flex min-h-14 items-center justify-center gap-3 rounded-full border border-border-soft bg-surface px-5 py-2 text-neutral-900 shadow-[0_8px_22px_rgba(24,30,71,0.14)]"
                   >
-                    {items.map((venue, index) => (
-                      <li
-                        key={venue.id}
-                        className="animate-fade-up w-full sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)]"
-                        style={{ animationDelay: `${index * 70}ms` }}
-                      >
-                        <EscenarioCard
-                          venue={venue}
-                          city={VENUES.find((v) => v.slug === slug)?.name ?? ""}
-                        />
-                      </li>
-                    ))}
-                  </ul>,
-                ]),
-              )}
-              defaultSlug={[...stagesBySede.keys()][0] ?? VENUES[0].slug}
-            />
-          </Suspense>
-        </Container>
-      </section>
+                    <span className="text-[22px] font-black text-ink">{sedes.length}</span>
+                    <span className="text-[15px] font-semibold">{t(`venues.level.${level}`)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            {groups.map(({ level, sedes }) => (
+              <section
+                key={level}
+                id={`sedes-${level}`}
+                aria-labelledby={`sedes-${level}-title`}
+                className={
+                  level === "alterna"
+                    ? "relative flex scroll-mt-24 flex-col gap-5 overflow-hidden sm:rounded-[28px] sm:border sm:border-border-soft sm:bg-surface-soft sm:p-6 md:p-9"
+                    : "flex scroll-mt-24 flex-col gap-5"
+                }
+              >
+                {level === "alterna" && (
+                  // Naki de fondo, suavizado: decorativo y detrás del contenido.
+                  <Image
+                    src="/images/naki-arquero.png"
+                    alt=""
+                    width={1343}
+                    height={1171}
+                    className="pointer-events-none absolute -right-8 -bottom-10 w-72 opacity-[0.1] select-none md:w-96"
+                  />
+                )}
+                <div className="relative">
+                  <h2 id={`sedes-${level}-title`} className="text-3xl leading-9.5 tracking-tight text-neutral-900">
+                    <span className="font-black">{t(`sedes.group.${level}.bold`, { count: sedes.length })}</span>{" "}
+                    <span className="font-light">{t(`sedes.group.${level}.light`)}</span>
+                  </h2>
+                  <p className="mt-1 text-[15px] text-neutral-600">{t(`sedes.group.${level}.hint`)}</p>
+                </div>
+                <ul className={`relative grid list-none gap-5 ${GRID[level]}`}>
+                  {sedes.map((sede) => (
+                    <li key={sede.slug}>
+                      <SedeCard sede={sede} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
+      </Container>
     </>
   );
 };

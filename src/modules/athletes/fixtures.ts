@@ -28,20 +28,20 @@ const CLASSIFICATIONS: Record<string, string[]> = {
   "voleibol-sentado": ["VS1", "VS2"],
 };
 
-const FIRST_M = [
+export const FIRST_M = [
   "Mateo", "Santiago", "Samuel", "Julián", "Emilio", "Andrés", "Nicolás", "Tomás",
   "Simón", "Camilo", "Daniel", "Felipe", "Sebastián", "Esteban", "Kevin", "Brayan",
   "Iván", "Óscar", "Miguel Ángel", "Diego", "Jhon Édinson", "Cristian", "Juan David",
   "Luis Fernando", "Alejandro", "Gabriel", "Mauricio", "Wilmer", "Yeison", "Johan",
 ];
-const FIRST_F = [
+export const FIRST_F = [
   "Valentina", "Mariana", "Sofía", "Luciana", "Isabela", "Camila", "Daniela", "Salomé",
   "Antonella", "Gabriela", "Paula Andrea", "Juliana", "Laura Camila", "Natalia",
   "María Alejandra", "Luisa Fernanda", "Sara Lucía", "Ana María", "Isabella",
   "Manuela", "Karen", "Yuliana", "Leidy", "Michelle", "Sharon", "Lorena", "Tatiana",
   "Dayana", "Mónica", "Adriana",
 ];
-const SURNAMES = [
+export const SURNAMES = [
   "Ríos", "Mendoza", "Cárdenas", "Valencia", "Ospina", "Quintero", "Paternina", "Guerra",
   "Arango", "Lozano", "Barrios", "Cortés", "Tobón", "Urrego", "Salcedo", "Nieto",
   "Restrepo", "Mosquera", "Betancur", "Palacios", "Villa", "Duque", "Herrera", "Guzmán",

@@ -1,10 +1,11 @@
 import Image from "next/image";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/UX-UI/Container";
 import { getT } from "@/i18n/server";
 import { PageHero } from "@/shared/components/PageHero";
 import { DELEGATIONS } from "../data";
-import { crumb, ROUTES } from "@/config/routes";
+import { crumb, ROUTES, routeHref } from "@/config/routes";
 
 /**
  * Delegaciones participantes.
@@ -41,25 +42,18 @@ export const DelegacionesView = async () => {
           una franja blanca cortándolo. Cerrando en blanco el margen vuelve a ser
           invisible, que es para lo que estaba pensado. */}
       <section className="pt-10 pb-16 md:pt-14 md:pb-24">
-        {/* `h2` (el `h1` es del hero). OJO: el 34 va quemado en el arte; si cambia
-            `DELEGATIONS`, hay que reexportarlo. El nombre accesible sale del `alt`. */}
+        {/* El número sale de la lista: si cambia `DELEGATIONS`, el título no miente. */}
         <Container className="flex justify-center">
-          <h2 className="flex w-full justify-center">
-            <Image
-              src="/images/titulo-delegaciones.png"
-              alt="34 delegaciones participantes"
-              width={1198}
-              height={268}
-              sizes="(min-width: 768px) 520px, 90vw"
-              className="h-auto w-full max-w-[520px]"
-            />
+          <h2 className="text-3xl leading-9.5 tracking-tight text-brand-primary-dark">
+            <span className="font-black">{DELEGATIONS.length}</span>{" "}
+            <span className="font-light">{t("delegations.headingLight")}</span>
           </h2>
         </Container>
 
         {/* `list-none`: es una lista de verdad —importa que el lector de pantalla
             anuncie cuántas son— pero sin viñetas. */}
         <Container className="mt-10">
-          <ul className="flex list-none flex-wrap justify-center gap-x-6 gap-y-10">
+          <ul className="flex list-none flex-wrap justify-center gap-x-3 gap-y-8 sm:gap-x-6 sm:gap-y-10">
             {DELEGATIONS.map((delegation) => {
               const ficha = (
                 <>
@@ -84,7 +78,7 @@ export const DelegacionesView = async () => {
                       alt=""
                       width={240}
                       height={160}
-                      sizes="(min-width: 1024px) 180px, (min-width: 640px) 25vw, 45vw"
+                      sizes="(min-width: 1024px) 180px, (min-width: 640px) 25vw, 30vw"
                       className="absolute inset-0 size-full bg-surface object-cover"
                     />
                   </span>
@@ -105,15 +99,20 @@ export const DelegacionesView = async () => {
                     // repartido entre N. Es flex y no `grid` justamente para que una
                     // última fila incompleta quede centrada; `grid` la alinea
                     // siempre a la izquierda.
-                    "basis-[calc((100%-24px)/2)]",
+                    "basis-[calc((100%-12px)/2)]",
+                    "min-[360px]:basis-[calc((100%-24px)/3)]",
                     "sm:basis-[calc((100%-72px)/4)]",
                     "md:basis-[calc((100%-96px)/5)]",
                     "lg:basis-[calc((100%-168px)/8)]",
                   )}
                 >
-                  <div className="flex flex-col items-center gap-2.5">
+                  {/* Cada delegación enlaza a su ficha (`/delegaciones/[slug]`). */}
+                  <Link
+                    href={`${routeHref("delegations")}/${delegation.slug}`}
+                    className="flex flex-col items-center gap-2.5 rounded-control focus-visible:outline-2 focus-visible:outline-offset-4 [&:hover_span:last-child]:underline"
+                  >
                     {ficha}
-                  </div>
+                  </Link>
                 </li>
               );
             })}

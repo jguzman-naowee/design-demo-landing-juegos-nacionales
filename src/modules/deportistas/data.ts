@@ -1,5 +1,6 @@
 import { ATHLETES } from "@/modules/athletes/fixtures";
 import type { Athlete } from "@/modules/athletes/types";
+import { countMedalsOfAthlete, type MedalCount } from "@/modules/competition/lookups";
 import { listSports } from "@/modules/competition/queries";
 
 /**
@@ -24,6 +25,7 @@ export interface DirectoryAthlete {
   sport: string;
   /** Clase funcional, solo en deportes paralímpicos. */
   classification?: string;
+  medals: MedalCount;
 }
 
 export const DIRECTORY: DirectoryAthlete[] = ATHLETES.map((athlete) => ({
@@ -35,6 +37,7 @@ export const DIRECTORY: DirectoryAthlete[] = ATHLETES.map((athlete) => ({
   delegationName: athlete.department,
   sport: athlete.sport,
   classification: athlete.classification,
+  medals: countMedalsOfAthlete(athlete.id),
 }));
 
 /**

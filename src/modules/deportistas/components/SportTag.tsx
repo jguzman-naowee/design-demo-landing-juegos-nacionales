@@ -11,12 +11,12 @@ interface SportTagProps {
   /** `md` en la tabla; `lg` en el perfil. */
   size?: "md" | "lg";
   className?: string;
-  /** Enlaza el nombre al calendario del deporte, si éste existe. */
+  /** Enlaza el nombre a la ficha del deporte, si éste existe. */
   link?: boolean;
 }
 
 const SIZES = {
-  md: { box: "size-9", text: "text-xs", initial: "text-sm" },
+  md: { box: "size-9", text: "text-sm", initial: "text-sm" },
   lg: {
     box: "size-20",
     text: "font-display text-3xl leading-9 font-bold",
@@ -65,7 +65,7 @@ export const SportTag = ({ sport, size = "md", className, link }: SportTagProps)
       <span className={cn("font-semibold text-neutral-900", text)}>
         {link && sportId ? (
           <Link
-            href={`/calendario/${sportId}`}
+            href={`/deportes/${sportId}`}
             className="underline-offset-4 transition-colors hover:text-green-500 hover:underline focus-visible:text-green-500 focus-visible:underline"
           >
             {sport}

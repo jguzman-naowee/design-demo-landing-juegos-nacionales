@@ -12,8 +12,7 @@ import {
 } from "react";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
-import { EmptyState } from "@/shared/components/EmptyState";
-import { VENUE_LEVELS, type VenueLevel } from "../data";
+import type { VenueLevel } from "../data";
 
 export interface SedeItem {
   slug: string;
@@ -328,51 +327,6 @@ export const SedesExplorer = ({
           {panels[current.slug]}
         </section>
       )}
-
-      {/* Las sedes por nivel. Cada nivel conserva su encabezado aunque no tenga sedes. */}
-      <div className="mt-14 flex flex-col gap-8">
-        {VENUE_LEVELS.map((level) => {
-          const items = sedes.filter((sede) => sede.level === level);
-          return (
-            <section key={level} aria-labelledby={`nivel-${level}`}>
-              <h2
-                id={`nivel-${level}`}
-                className="font-display text-title-lg font-bold text-neutral-900"
-              >
-                {t(`venues.level.${level}`)}
-              </h2>
-              {items.length === 0 ? (
-                <EmptyState className="mt-4" message={t("venues.levelEmpty")} />
-              ) : (
-                <ul className="mt-4 flex list-none flex-wrap gap-3">
-                  {items.map((sede) => (
-                    <li key={sede.slug}>
-                      <button
-                        type="button"
-                        aria-pressed={sede.slug === current.slug}
-                        onClick={() => go(sedes.indexOf(sede))}
-                        className={cn(
-                          "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold text-neutral-900 transition-colors hover:border-green-500",
-                          sede.slug === current.slug
-                            ? "border-green-500 bg-green-500/15"
-                            : "border-border-soft bg-surface",
-                        )}
-                      >
-                        {sede.name}
-                        {sede.sports && (
-                          <span className="font-normal text-neutral-600">
-                            · {sede.sports.join(", ")}
-                          </span>
-                        )}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          );
-        })}
-      </div>
     </>
   );
 };
