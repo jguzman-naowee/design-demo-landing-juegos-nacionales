@@ -26,7 +26,7 @@ export const MascotaView = async () => {
       <section className="-mb-4 bg-surface-alt pt-10 pb-14 md:pt-14 md:pb-20">
         {/* Texto a la izquierda y Naki a la derecha; el `h2` cuelga del `h1` del hero. */}
         <Container>
-          <article className="grid items-center gap-8 rounded-container border border-border-soft bg-surface p-7 md:p-12 lg:grid-cols-2 lg:gap-12">
+          <article className="grid items-center gap-8 rounded-container border-0 bg-transparent p-0 sm:border sm:border-border-soft sm:bg-surface sm:p-7 md:p-12 lg:grid-cols-2 lg:gap-12">
             <div className="flex flex-col gap-5">
               <h2 className="text-[28px] leading-[34px] font-bold text-balance text-neutral-900">
                 {MASCOTA.title}
@@ -41,7 +41,7 @@ export const MascotaView = async () => {
                 {MASCOTA.values.map((value) => (
                   <li
                     key={value}
-                    className="inline-flex items-center rounded-full bg-green-500 px-4 py-1.5 text-sm font-semibold text-white"
+                    className="inline-flex items-center rounded-full bg-brand-primary-50 px-4 py-1.5 text-sm font-semibold text-brand-primary"
                   >
                     {value}
                   </li>

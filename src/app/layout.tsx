@@ -3,6 +3,7 @@ import { ViewTransitions } from "next-view-transitions";
 import { Mulish } from "next/font/google";
 import Script from "next/script";
 import {
+  A11Y_ROOMY_QUERY,
   A11Y_STORAGE_KEY,
   AccessibilityBar,
 } from "@/components/layout/AccessibilityBar";
@@ -11,6 +12,8 @@ import { Header } from "@/components/layout/Header";
 import { siteConfig } from "@/config/site";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { getLocale } from "@/i18n/server";
+import { NavigationProgress } from "@/shared/components/NavigationProgress";
+import { Suspense } from "react";
 import "./globals.css";
 
 /**
@@ -53,7 +56,8 @@ export default async function RootLayout({
     // `document.startViewTransition`. Sin este proveedor, el `Link` de
     // next-view-transitions se comporta como el normal y no hay animación.
     <ViewTransitions>
-      <html lang={locale} className={mulish.variable}>
+      {/* El script de abajo escribe atributos en <html> antes de hidratar: es esperado. */}
+      <html lang={locale} className={mulish.variable} suppressHydrationWarning>
         {/*
           El `<head>` se declara a mano solo por esto. Un script suelto entre
           `<html>` y `<body>` es marcado inválido, y el navegador lo reubica al
@@ -71,6 +75,9 @@ export default async function RootLayout({
             saber qué le toca a esta persona. Con cookie sí podría, pero leerla
             volvería dinámicas todas las páginas, incluida la portada estática.
 
+            También decide si la barra nace recogida: sin sitio, siempre; con sitio, según
+            lo guardado. Va aquí para que no se vea abierta un instante en móvil.
+
             Falla en silencio a propósito. Si el almacenamiento está bloqueado o el
             JSON quedó corrupto, la página se sirve con sus valores normales y la
             barra sigue funcionando para el resto de la visita.
@@ -78,7 +85,9 @@ export default async function RootLayout({
           <Script id="a11y-preferences" strategy="beforeInteractive">
             {`(()=>{try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(
               A11Y_STORAGE_KEY,
-            )})||"{}");var r=document.documentElement;if(typeof p.scale==="number"&&p.scale>0&&p.scale<=2)r.style.setProperty("--text-scale",String(p.scale));if(p.contrast===true)r.dataset.contrast="high"}catch(e){}})()`}
+            )})||"{}");var r=document.documentElement;if(typeof p.scale==="number"&&p.scale>0&&p.scale<=2)r.style.setProperty("--text-scale",String(p.scale));if(p.contrast===true)r.dataset.contrast="high";if(!matchMedia(${JSON.stringify(
+              A11Y_ROOMY_QUERY,
+            )}).matches||p.collapsed===true)r.setAttribute("data-a11y-collapsed","")}catch(e){}})()`}
           </Script>
         </head>
 
@@ -101,11 +110,16 @@ export default async function RootLayout({
         */}
           <a
             href="#contenido"
+            data-site-chrome
             className="sr-only-focusable absolute top-2 left-2 z-50 rounded-md bg-brand-primary px-4 py-2 text-sm font-semibold text-white"
           >
             Saltar al contenido
           </a>
           <LocaleProvider locale={locale}>
+            {/* `useSearchParams` exige su propio Suspense para no volver cliente todo el árbol. */}
+            <Suspense fallback={null}>
+              <NavigationProgress />
+            </Suspense>
             <Header />
             <main id="contenido" className="flex-1">
               {children}

@@ -29,13 +29,13 @@ export const NewsListCard = ({ post, priority }: NewsListCardProps) => (
   <article>
     <Link
       href={`/noticias/${post.slug}`}
-      className="group flex flex-col gap-0 rounded-container border border-border-soft bg-surface-muted p-4 transition-colors hover:border-neutral-400 sm:flex-row sm:items-center"
+      className="group flex flex-col gap-0 overflow-hidden rounded-container border border-border-soft bg-surface-muted p-0 transition-colors hover:border-neutral-400 sm:flex-row sm:items-center sm:p-4"
     >
       {/* Mismo `viewTransitionName` que la foto del detalle: es lo que empareja
           los dos elementos para que uno se transforme en el otro. */}
       <div
         style={{ viewTransitionName: postImageTransitionName(post.slug) }}
-        className="relative aspect-[383/256] w-full shrink-0 overflow-hidden rounded-control bg-surface sm:aspect-auto sm:h-64 sm:w-[383px]"
+        className="relative aspect-[383/256] w-full shrink-0 overflow-hidden rounded-none bg-surface sm:rounded-control sm:aspect-auto sm:h-64 sm:w-[383px]"
       >
         {post.hero ? (
           <Image
@@ -57,7 +57,7 @@ export const NewsListCard = ({ post, priority }: NewsListCardProps) => (
           {formatLongDate(post.publishedAt, post.locale)}
         </time>
 
-        <h3 className="line-clamp-3 text-xl leading-6 font-bold text-neutral-900 group-hover:underline">
+        <h3 className="line-clamp-none text-xl lg:line-clamp-3 leading-6 font-bold text-neutral-900 group-hover:underline">
           {post.title}
         </h3>
 

@@ -86,6 +86,9 @@ export const NewsListView = async ({
 
         {/* El encabezado y los filtros se conservan con el listado vacío: sin
             ellos no habría forma de deshacer el filtro que lo dejó así. */}
+        {/* Encabezado de sección: las tarjetas no deben saltar de h1 a h3. */}
+        <h2 className="sr-only">{t("news.listHeading")}</h2>
+
         {result.items.length === 0 ? (
           <EmptyState
             className="mt-8"

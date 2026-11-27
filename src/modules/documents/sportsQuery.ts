@@ -2,7 +2,7 @@ import type { DocumentFile } from "@/content/types";
 
 // Parte pura de `/deportes` (sin `node:fs` ni el modelo): la importa también el navegador.
 
-/** Una tarjeta de `/deportes`: uno de los 52 deportes del catálogo. */
+/** Una fila de `/deportes`: uno de los 52 deportes del catálogo. */
 export interface SportEntry {
   key: string;
   name: string;
@@ -12,6 +12,8 @@ export interface SportEntry {
   pictogram?: string;
   /** Solo si el deporte tiene pruebas cargadas: sin datos el enlace abriría vacío. */
   scheduleId?: string;
+  /** Delegaciones con deportistas inscritos en alguna de sus pruebas. */
+  delegationIds?: string[];
   /** Id de competencia para el pictograma de respaldo. */
   competitionId?: string;
   manual?: Pick<DocumentFile, "url" | "publishedAt" | "locale"> & { pending: boolean };
@@ -21,13 +23,11 @@ export interface SportEntry {
 
 export const SPORT_KINDS = ["individuales", "conjunto"] as const;
 export type SportKindParam = (typeof SPORT_KINDS)[number];
-export const VIEWS = ["deportes", "manuales"] as const;
-export type SportsView = (typeof VIEWS)[number];
 
 export interface SportsQuery {
   q: string;
   tipo?: SportKindParam;
-  vista: SportsView;
+  delegacion?: string;
   programacion: boolean;
   paralimpico: boolean;
 }
@@ -39,11 +39,10 @@ const one = (value?: string | string[]) => (Array.isArray(value) ? value[0] : va
 /** Un valor desconocido se ignora: equivale a no filtrar. */
 export const parseSportsQuery = (params: SportsRawParams): SportsQuery => {
   const tipo = one(params.tipo);
-  const vista = one(params.vista);
   return {
     q: one(params.q).trim(),
     tipo: (SPORT_KINDS as readonly string[]).includes(tipo) ? (tipo as SportKindParam) : undefined,
-    vista: (VIEWS as readonly string[]).includes(vista) ? (vista as SportsView) : "deportes",
+    delegacion: one(params.delegacion) || undefined,
     programacion: one(params.programacion) === "si",
     paralimpico: one(params.paralimpico) === "si",
   };
@@ -59,6 +58,7 @@ export const filterSportEntries = (entries: SportEntry[], query: SportsQuery) =>
     (entry) =>
       (!search || normalize(entry.name).includes(search)) &&
       (!kind || entry.kind === kind) &&
+      (!query.delegacion || entry.delegationIds?.includes(query.delegacion)) &&
       (!query.programacion || entry.scheduleId) &&
       (!query.paralimpico || entry.paralympic),
   );
@@ -68,13 +68,13 @@ export const filterSportEntries = (entries: SportEntry[], query: SportsQuery) =>
 export const sportsHref = (query: SportsQuery, changes: Partial<SportsQuery> = {}) => {
   const next = { ...query, ...changes };
   const params = new URLSearchParams();
-  // En la copia de Pages un enlace a `/deportes` pelado no navega tras entrar con
-  // parámetros (ver `SportsBrowser`): allí la vista viaja siempre explícita.
-  if (next.vista !== "deportes" || process.env.NEXT_PUBLIC_BASE_PATH) params.set("vista", next.vista);
   if (next.q) params.set("q", next.q);
   if (next.tipo) params.set("tipo", next.tipo);
+  if (next.delegacion) params.set("delegacion", next.delegacion);
   if (next.programacion) params.set("programacion", "si");
   if (next.paralimpico) params.set("paralimpico", "si");
   const search = params.toString();
+  // En Pages un enlace a `/deportes` pelado no navega tras entrar con parámetros.
+  if (!search && process.env.NEXT_PUBLIC_BASE_PATH) return "/deportes?q=";
   return search ? `/deportes?${search}` : "/deportes";
 };

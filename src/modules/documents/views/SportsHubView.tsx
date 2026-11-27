@@ -3,34 +3,31 @@ import { Suspense } from "react";
 import { content } from "@/content/services";
 import { getT } from "@/i18n/server";
 import { PageHero } from "@/shared/components/PageHero";
-import { ManualRow } from "../components/ManualRow";
-import { SportEntryCard } from "../components/SportEntryCard";
+import { ManualCard, ManualRow } from "../components/ManualRow";
 import { SportsHubBody, type SportsHubData, SportsHubFromUrl } from "../components/SportsHubBody";
 import { buildSportEntries, parseSportsQuery, type SportsRawParams } from "../sportsCatalog";
 import { crumb } from "@/config/routes";
+import { listDelegations } from "@/modules/competition/queries";
 
 // Tope holgado: la vista filtra en memoria todos los instructivos, no una página.
 const ALL_MANUALS = 500;
 
 /**
- * `/deportes`: pictogramas, manuales y programación de cada deporte en una sola
- * página, con la organización de Ciclo Olímpico. Con servidor filtra con los
- * parámetros de la petición; en la copia estática (`params` nulo), el navegador.
+ * `/deportes`: tabla (tarjetas por debajo de `lg`) con pictograma, manual y programación de cada deporte.
+ * Con servidor filtra con los parámetros de la petición; en la copia estática (`params` nulo), el navegador.
  */
 export const SportsHubView = async ({ params }: { params: SportsRawParams | null }) => {
   const t = await getT();
   const manuals = await content.listDocuments({ group: "instructivos", limit: ALL_MANUALS });
   const entries = buildSportEntries(manuals.items);
-  const withManual = entries.filter((entry) => entry.manual);
-
-  // Las tarjetas sin foto ni pictograma oficial se ocultan (DC-036); la lista de manuales no.
+  // Los deportes sin foto ni pictograma oficial se ocultan (DC-036).
   const sports = entries.filter((entry) => entry.pictogram || hasSportPictogram(entry.competitionId ?? entry.key));
   const data: SportsHubData = {
     sports,
-    manuals: withManual,
-    cards: Object.fromEntries(sports.map((entry) => [entry.key, <SportEntryCard key={entry.key} entry={entry} />])),
-    rows: Object.fromEntries(withManual.map((entry) => [entry.key, <ManualRow key={entry.key} entry={entry} />])),
+    rows: Object.fromEntries(sports.map((entry) => [entry.key, <ManualRow key={entry.key} entry={entry} />])),
+    cards: Object.fromEntries(sports.map((entry) => [entry.key, <ManualCard key={entry.key} entry={entry} />])),
     paralympic: entries.some((entry) => entry.paralympic),
+    delegations: listDelegations().map((d) => ({ value: d.id, label: d.name })),
   };
 
   return (

@@ -220,6 +220,14 @@ export const MILESTONES: Milestone[] = [
     title: "Córdoba y Sucre, elegidos sede",
     body: "El 22 de agosto de 2024, el presidente de la República anunció oficialmente a Córdoba y Sucre como sedes conjuntas de los XXIII Juegos Nacionales, los VII Juegos Paranacionales y los II Juegos Nacionales Juveniles de 2028.",
   },
+  {
+    id: "hito-2027",
+    year: "2027",
+    place: "Córdoba y Sucre",
+    kind: "hito",
+    title: "Estamos listos",
+    body: "Córdoba y Sucre están listos para recibir a Colombia: los XXIII Juegos Nacionales y los VII Juegos Paranacionales abren sus puertas en 2027.",
+  },
 ];
 
 /**
@@ -341,8 +349,6 @@ export const EDICION_2027 = {
   mascotLink: {
     label: "Conoce el personaje",
     href: "/mascota",
-    sentence:
-      "Naki, una garza Agamí del Caribe colombiano, es el personaje oficial de estos Juegos.",
   },
   closing: "Hoy, Colombia ya está en camino a Córdoba y Sucre.",
 } as const;

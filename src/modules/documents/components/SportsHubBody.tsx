@@ -3,51 +3,46 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
+import { withSportIcons } from "@/shared/components/competition/sportOptions";
 import { Container } from "@/components/UX-UI/Container";
-import { SegmentedControl } from "@/components/UX-UI/SegmentedControl";
-import { StickyBar } from "@/components/UX-UI/StickyBar";
+import { TABLE_HEAD_CELL } from "@/components/UX-UI/table";
 import { useT } from "@/i18n/LocaleProvider";
+import { cn } from "@/lib/utils";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { filterSportEntries, parseSportsQuery, type SportEntry, sportsHref, type SportsQuery } from "../sportsQuery";
 import { SportsFilters } from "./SportsFilters";
 
 export interface SportsHubData {
-  /** Tarjetas con foto o pictograma oficial (DC-036). */
+  /** Deportes con foto o pictograma oficial (DC-036). */
   sports: SportEntry[];
-  /** Deportes con manual, para la pestaña Manuales. */
-  manuals: SportEntry[];
-  /** Tarjeta y fila de cada deporte, pintadas en el servidor y elegidas aquí por clave. */
-  cards: Record<string, ReactNode>;
+  /** Fila de cada deporte, pintada en el servidor y elegida aquí por clave. */
   rows: Record<string, ReactNode>;
+  /** Tarjeta de cada deporte, para pantallas por debajo de `lg`. */
+  cards: Record<string, ReactNode>;
   paralympic: boolean;
+  /** Opciones del filtro de delegación. */
+  delegations: { value: string; label: string }[];
 }
 
 /**
- * Cuerpo de `/deportes`: filtros a la izquierda y tarjetas o manuales a la derecha.
+ * Cuerpo de `/deportes`: filtros arriba y la tabla de deportes debajo.
  * Filtra con la consulta que le llega: del servidor o, en la copia estática, de la URL.
  */
 export const SportsHubBody = ({ query, data }: { query: SportsQuery; data: SportsHubData }) => {
   const t = useT();
-  const isManuals = query.vista === "manuales";
-  const pool = isManuals ? data.manuals : data.sports;
+  const pool = data.sports;
   const shown = filterSportEntries(pool, query);
-  const countKey = isManuals ? "sportsHub.manualsCount" : "sportsHub.count";
-  const count = t(`${countKey}.${pool.length === 1 ? "one" : "other"}` as const, {
-    shown: shown.length,
-    total: pool.length,
-  });
-
   const empty =
     pool.length === 0 ? (
-      <EmptyState message={t(isManuals ? "sportsHub.emptyManuals" : "sportsHub.empty")} />
+      <EmptyState message={t("sportsHub.empty")} />
     ) : (
       <EmptyState
         message={t("state.emptyFiltered")}
         action={
           <Link
-            href={sportsHref(query, { q: "", tipo: undefined, programacion: false, paralimpico: false })}
+            href={sportsHref(query, { q: "", tipo: undefined, delegacion: undefined, programacion: false, paralimpico: false })}
             scroll={false}
-            className="rounded-full border border-border-field px-4 py-2 text-sm font-bold text-ink-soft hover:border-brand-primary hover:text-brand-primary"
+            className="inline-flex min-h-11 items-center rounded-full border border-border-field px-4 text-sm font-bold text-ink-soft hover:border-brand-primary hover:text-brand-primary"
           >
             {t("sportsHub.clearFilters")}
           </Link>
@@ -56,42 +51,55 @@ export const SportsHubBody = ({ query, data }: { query: SportsQuery; data: Sport
     );
 
   return (
-    <Container className="mt-10 grid items-start gap-6 pb-24 md:mt-14 md:pb-32 lg:grid-cols-[var(--spacing-filters)_minmax(0,1fr)] lg:gap-8">
-      <aside className="lg:sticky lg:top-[calc(var(--spacing-header)+1.5rem)]">
-        <Suspense fallback={null}>
-          <SportsFilters paralympic={data.paralympic} />
-        </Suspense>
-      </aside>
+    <Container className="mt-10 flex flex-col gap-6 pb-0 md:mt-14">
+      <Suspense fallback={null}>
+        <SportsFilters paralympic={data.paralympic} delegations={data.delegations} sportNames={withSportIcons(pool.map((entry) => ({ value: entry.competitionId ?? entry.key, label: entry.name })))} />
+      </Suspense>
 
       <div className="min-w-0">
-        {/* Barra pegada bajo el header: la vista y el conteo siguen a mano al bajar por 50 tarjetas. */}
-        <StickyBar className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface py-3">
-          <SegmentedControl
-            label={t("sportsHub.view")}
-            items={[
-              { label: t("sportsHub.view.sports"), href: sportsHref(query, { vista: "deportes" }), active: !isManuals },
-              { label: t("sportsHub.view.manuals"), href: sportsHref(query, { vista: "manuales" }), active: isManuals },
-            ]}
-          />
-          <p aria-live="polite" className="text-sm text-neutral-600 tabular-nums">
-            {count}
-          </p>
-        </StickyBar>
-
         {shown.length === 0 ? (
           <div className="mt-6">{empty}</div>
-        ) : isManuals ? (
-          <ul className="mt-2 divide-y divide-border">
-            {shown.map((entry) => (
-              <li key={entry.key}>{data.rows[entry.key]}</li>
-            ))}
-          </ul>
         ) : (
-          <ul className="mt-6 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
-            {shown.map((entry) => (
-              <li key={entry.key}>{data.cards[entry.key]}</li>
-            ))}
-          </ul>
+          <>
+            {/* Por debajo de `lg` la tabla no cabe: cada deporte es una tarjeta. */}
+            <ul aria-label={t("sportsHub.tableCaption")} className="flex list-none flex-col gap-3 lg:hidden">
+              {shown.map((entry) => data.cards[entry.key])}
+            </ul>
+
+            {/* Misma piel que la tabla de /calendario-resultados, sin la franja de días.
+                `relative`: sin él los `sr-only` absolutos ensanchan la página entera. */}
+            <div
+              role="region"
+              tabIndex={0}
+              aria-label={t("sportsHub.tableCaption")}
+              className="relative hidden overflow-x-auto rounded-container border border-border-soft lg:block"
+            >
+              <table className="w-full border-collapse">
+                <caption className="sr-only">{t("sportsHub.tableCaption")}</caption>
+                <thead>
+                  <tr>
+                    {(["sport", "type", "documents", "schedule"] as const).map((col) => (
+                      <th
+                        key={col}
+                        scope="col"
+                        className={cn(
+                          TABLE_HEAD_CELL,
+                          "px-4 xl:px-6",
+                          col === "sport" && "w-[34%]",
+                          col === "schedule" && "text-right",
+                        )}
+                      >
+                        {t(`sportsHub.col.${col}`)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="[&>tr:last-child>*]:border-b-0">
+                  {shown.map((entry) => data.rows[entry.key])}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </Container>

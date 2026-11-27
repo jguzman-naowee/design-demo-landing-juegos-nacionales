@@ -93,7 +93,7 @@ export const DocumentsBrowser = ({
       {categories && categories.length > 0 && (
         <Tabs
           label={categoriesLabel}
-          className="mt-8"
+          className="mt-4 md:mt-8"
           items={[
             { label: allLabel, href: categoryHref(), active: !category },
             ...categories.map((item) => ({
@@ -105,13 +105,15 @@ export const DocumentsBrowser = ({
         />
       )}
 
-      <div className="pt-6">
-        <DocumentsFilters
-          page={current}
-          totalPages={totalPages}
-          searchable={searchable}
-        />
-      </div>
+      {(searchable || totalPages > 1) && (
+        <div className="pt-6">
+          <DocumentsFilters
+            page={current}
+            totalPages={totalPages}
+            searchable={searchable}
+          />
+        </div>
+      )}
 
       {/* Encabezado, pestañas y filtros se conservan con la lista vacía: son la
           única forma de deshacer el filtro que la dejó así. */}

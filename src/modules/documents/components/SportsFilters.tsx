@@ -1,29 +1,34 @@
 "use client";
 
-import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
-import { useId, useState } from "react";
+import { X } from "lucide-react";
+import { useState } from "react";
 import { SearchBox } from "@/components/UX-UI/SearchBox";
+import { SelectField, type SelectOption } from "@/components/UX-UI/SelectField";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { FilterSheet } from "@/shared/components/FilterSheet";
 import { useUrlFilters } from "@/shared/hooks/useUrlFilters";
 
-const PARAMS = ["q", "tipo", "programacion", "paralimpico"] as const;
+const PARAMS = ["q", "tipo", "delegacion", "programacion", "paralimpico"] as const;
 
-const LABEL = "mb-2 text-2xs font-extrabold tracking-eyebrow text-neutral-600 uppercase";
-const OPTION =
-  "flex min-h-10 cursor-pointer items-center gap-3 rounded-control px-2 text-sm text-ink hover:bg-surface-muted has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand-primary";
+/** Un filtro aplicado se ve igual que los demás, solo resaltado: la barra no cambia de forma. */
+const ACTIVE = "[&_[role=combobox]]:border-2 [&_[role=combobox]]:border-brand-primary [&_[role=combobox]]:bg-brand-primary-50 [&_[role=combobox]]:font-bold";
+
+interface Props {
+  paralympic: boolean;
+  /** Nombres de deporte para elegir al escribir. */
+  sportNames: SelectOption[];
+  delegations: { value: string; label: string }[];
+}
 
 /**
- * Lateral de filtros de `/deportes`, con la organización de Ciclo Olímpico. Solo
- * escribe en la URL (filtra el servidor o, en Pages, el navegador); en móvil se pliega.
+ * Barra de filtros de `/deportes`, como la del calendario: buscador y desplegables en una fila.
+ * Solo escribe en la URL (filtra el servidor o, en Pages, el navegador).
  */
-export const SportsFilters = ({ paralympic }: { paralympic: boolean }) => {
+export const SportsFilters = ({ paralympic, delegations, sportNames }: Props) => {
   const t = useT();
-  const panelId = useId();
   const { get, set } = useUrlFilters();
-  const [open, setOpen] = useState(false);
   const active = PARAMS.filter((param) => get(param)).length;
-  const kind = get("tipo");
   // `q` cambiado desde fuera (limpiar, estado vacío, atrás) reinicia el buscador;
   // el que escribe el propio buscador no, o perdería el foco a media palabra.
   const q = get("q");
@@ -35,105 +40,84 @@ export const SportsFilters = ({ paralympic }: { paralympic: boolean }) => {
     if (q !== sent) setSearchKey(searchKey + 1);
   }
 
-  const kinds = [
-    { value: "", label: t("sportsHub.kind.all") },
-    { value: "individuales", label: t("sportsHub.kind.individual") },
-    { value: "conjunto", label: t("sportsHub.kind.team") },
+  const show = get("programacion") === "si" ? "programacion" : get("paralimpico") === "si" ? "paralimpico" : "";
+  const showOptions = [
+    { value: "programacion", label: t("sportsHub.withSchedule") },
+    ...(paralympic ? [{ value: "paralimpico", label: t("sportsHub.paralympicOnly") }] : []),
   ];
-  // Sin deportes paralímpicos en el catálogo el filtro siempre daría vacío.
-  const toggles = [
-    { param: "programacion", label: t("sportsHub.withSchedule") },
-    ...(paralympic ? [{ param: "paralimpico", label: t("sportsHub.paralympicOnly") }] : []),
-  ] as const;
+
+  const clearAll = () => set(Object.fromEntries(PARAMS.map((param) => [param, ""])));
+  // En la hoja solo viven los desplegables; el buscador se queda a la vista.
+  const sheetActive = [get("tipo"), get("delegacion"), show].filter(Boolean).length;
+
+  const selects = (
+    <>
+      <SelectField
+        size="md"
+        label={t("sportsHub.label.kind")}
+        placeholder={`${t("sportsHub.label.kind")}: ${t("explorer.allM")}`}
+        value={get("tipo")}
+        options={[
+          { value: "individuales", label: t("sportsHub.kind.individual") },
+          { value: "conjunto", label: t("sportsHub.kind.team") },
+        ]}
+        onChange={(value) => set({ tipo: value })}
+        clearLabel={t("sportsHub.clearFilters")}
+        className={cn(get("tipo") && ACTIVE)}
+      />
+      <SelectField
+        size="md"
+        label={t("explorer.filter.delegation")}
+        placeholder={`${t("explorer.filter.delegation")}: ${t("explorer.allF")}`}
+        value={get("delegacion")}
+        options={delegations}
+        onChange={(value) => set({ delegacion: value })}
+        clearLabel={t("sportsHub.clearFilters")}
+        className={cn(get("delegacion") && ACTIVE)}
+      />
+      <SelectField
+        size="md"
+        label={t("sportsHub.label.show")}
+        placeholder={`${t("sportsHub.label.show")}: ${t("explorer.allM")}`}
+        value={show}
+        options={showOptions}
+        onChange={(value) => set({ programacion: value === "programacion" ? "si" : "", paralimpico: value === "paralimpico" ? "si" : "" })}
+        clearLabel={t("sportsHub.clearFilters")}
+        className={cn(show && ACTIVE)}
+      />
+    </>
+  );
 
   return (
-    <search aria-label={t("sportsHub.filters")}>
+    // Por debajo de `lg`: buscador + botón «Filtros». Desde `lg`, todo en una fila.
+    <search aria-label={t("sportsHub.filters")} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2.5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,1.1fr)_minmax(0,1.5fr)_auto] lg:items-center">
+      <SearchBox
+        key={searchKey}
+        size="md"
+        label={t("sportsHub.search")}
+        placeholder={t("sportsHub.search")}
+        defaultValue={q}
+        suggestions={sportNames}
+        onSearch={(value) => {
+          setSent(value);
+          set({ q: value });
+        }}
+        className="w-full"
+      />
+      <FilterSheet className="lg:hidden" active={sheetActive} canClear={active > 0} onClear={clearAll}>
+        {selects}
+      </FilterSheet>
+      <div className="hidden lg:contents">{selects}</div>
       <button
         type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen(!open)}
-        className="flex w-full items-center gap-3 rounded-container border border-border bg-surface px-4 py-3 text-left text-sm font-bold text-ink lg:hidden"
+        disabled={active === 0}
+        onClick={clearAll}
+        aria-label={t("sportsHub.clearFilters")}
+        title={t("sportsHub.clearFilters")}
+        className="hidden size-11 items-center lg:inline-flex justify-center justify-self-start rounded-full border border-border-field text-ink-soft transition-colors hover:border-brand-primary hover:text-brand-primary disabled:cursor-default disabled:border-border disabled:text-neutral-400"
       >
-        <SlidersHorizontal aria-hidden className="size-4 text-brand-primary" />
-        <span className="flex-1">{t("sportsHub.filtersTitle")}</span>
-        {active > 0 && (
-          <span className="rounded-full bg-brand-primary px-2 py-0.5 text-2xs font-extrabold text-white">
-            {t(active === 1 ? "sportsHub.activeFilters.one" : "sportsHub.activeFilters.other", { count: active })}
-          </span>
-        )}
-        <ChevronDown aria-hidden className={cn("size-5 text-ink-muted motion-safe:transition-transform", open && "rotate-180")} />
+        <X aria-hidden className="size-4" />
       </button>
-
-      <div
-        id={panelId}
-        className={cn("mt-2 rounded-container border border-border bg-surface p-5 lg:mt-0 lg:block", open ? "block" : "hidden")}
-      >
-        <div className="divide-y divide-border">
-          <div className="pb-4">
-            <p aria-hidden className={LABEL}>{t("sportsHub.label.search")}</p>
-            <SearchBox
-              key={searchKey}
-              size="md"
-              label={t("sportsHub.search")}
-              placeholder={t("sportsHub.search")}
-              defaultValue={q}
-              onSearch={(value) => {
-                setSent(value);
-                set({ q: value });
-              }}
-              className="w-full"
-            />
-          </div>
-
-          {/* No controlados y con clave en la URL: marcan al instante y se reinician al limpiar. */}
-          <fieldset key={`tipo-${kind}`} className="py-4">
-            <legend className={cn(LABEL, "float-left w-full")}>{t("sportsHub.label.kind")}</legend>
-            <div className="clear-both flex flex-col gap-0.5">
-              {kinds.map((option) => (
-                <label key={option.value || "todos"} className={OPTION}>
-                  <input
-                    type="radio"
-                    name="tipo"
-                    value={option.value}
-                    defaultChecked={kind === option.value}
-                    onChange={() => set({ tipo: option.value })}
-                    className="size-4 accent-brand-primary"
-                  />
-                  {option.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <fieldset key={toggles.map((toggle) => get(toggle.param)).join("-")} className="py-4">
-            <legend className={cn(LABEL, "float-left w-full")}>{t("sportsHub.label.show")}</legend>
-            <div className="clear-both flex flex-col gap-0.5">
-              {toggles.map((toggle) => (
-                <label key={toggle.param} className={OPTION}>
-                  <input
-                    type="checkbox"
-                    defaultChecked={get(toggle.param) === "si"}
-                    onChange={(event) => set({ [toggle.param]: event.target.checked ? "si" : "" })}
-                    className="size-4 accent-brand-primary"
-                  />
-                  {toggle.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-
-        <button
-          type="button"
-          disabled={active === 0}
-          onClick={() => set(Object.fromEntries(PARAMS.map((param) => [param, ""])))}
-          className="mt-2 inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-border-field text-sm font-bold text-ink-soft transition-colors hover:border-brand-primary hover:text-brand-primary disabled:cursor-default disabled:border-border disabled:text-neutral-400"
-        >
-          <X aria-hidden className="size-4" />
-          {t("sportsHub.clearFilters")}
-        </button>
-      </div>
     </search>
   );
 };

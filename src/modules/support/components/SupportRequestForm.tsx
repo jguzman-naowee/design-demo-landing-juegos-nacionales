@@ -54,7 +54,7 @@ export const SupportRequestForm = () => {
   };
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6 pt-6">
+    <form onSubmit={onSubmit} className="flex max-w-180 flex-col gap-6 pt-6">
       <div className="flex flex-col gap-6">
         <Field label={t("form.requestType")} htmlFor="requestType" required>
           <Select
@@ -163,7 +163,7 @@ export const SupportRequestForm = () => {
             id="message"
             name="message"
             required
-            rows={4}
+            rows={5}
             placeholder={t("form.helpPlaceholder")}
           />
         </Field>

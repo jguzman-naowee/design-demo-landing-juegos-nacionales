@@ -43,7 +43,7 @@ export const DocumentRow = ({
   const t = useT();
   const pending = isUnpublishedAsset(document.url);
 
-  const frame = "group flex items-center gap-4 rounded-control p-2";
+  const frame = "group flex min-h-11 items-center gap-4 rounded-control p-2";
 
   const body = (
     <>
@@ -64,13 +64,21 @@ export const DocumentRow = ({
         )}
       </span>
 
-      <span
-        className={cn(
-          "flex-1 text-base leading-6",
-          pending ? "text-neutral-600" : "text-neutral-900",
-        )}
-      >
-        {document.title} – {formatDate(document.publishedAt, document.locale)}
+      <span className="flex flex-1 flex-col gap-1">
+        <span
+          className={cn(
+            "text-base leading-6",
+            pending ? "text-neutral-600" : "text-neutral-900",
+          )}
+        >
+          {document.title}
+        </span>
+        <time
+          dateTime={document.publishedAt}
+          className="text-sm leading-[18px] text-neutral-600"
+        >
+          {formatDate(document.publishedAt, document.locale)}
+        </time>
       </span>
 
       {pending ? (

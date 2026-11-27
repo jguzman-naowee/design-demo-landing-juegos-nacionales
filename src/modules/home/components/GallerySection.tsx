@@ -22,12 +22,12 @@ export const GallerySection = async () => {
   const { items } = await content.listPhotos({ limit: SLIDE_LIMIT });
 
   return (
-    <section aria-labelledby="galeria" className="bg-surface py-16">
+    <section aria-labelledby="galeria" className="bg-surface py-8">
       <Container className="flex flex-wrap items-center justify-between gap-10">
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-0">
           <h2
             id="galeria"
-            className="font-display text-display-xs text-neutral-900"
+            className="text-xl leading-7 font-extrabold text-ink"
           >
             {t("home.gallery.title")}
           </h2>
@@ -57,8 +57,9 @@ export const GallerySection = async () => {
         /* A sangre: el carrusel se corta contra el borde del viewport para que se
            vea que hay más contenido a los lados. */
         <Carousel
+          aligned
           label={t("home.gallery.title")}
-          className="mt-14"
+          className="mt-8"
           slides={items.map((photo, index) => (
             <div
               key={photo.id}

@@ -26,12 +26,16 @@ const MENSAJE =
  * De ahí `object-contain` y el fondo de marca en las bandas que sobran, que en
  * móvil son grandes porque la pantalla es vertical y la pieza horizontal.
  *
- * No usa el layout con header y footer: durante el bloqueo no debe haber
- * navegación a ninguna parte.
+ * Sin header, footer ni barra: `data-lock-screen` los oculta (ver `globals.css`).
+ * Un grupo de rutas no basta; haría falta mover todas las demás. El `<main>` ya lo
+ * pone el layout raíz.
  */
 export default function BloqueoPage() {
   return (
-    <main className="relative flex min-h-dvh items-center justify-center bg-footer-surface">
+    <div
+      data-lock-screen
+      className="relative flex min-h-dvh items-center justify-center bg-hero-veil"
+    >
       <h1 className="sr-only">{MENSAJE}</h1>
 
       <Image
@@ -42,6 +46,6 @@ export default function BloqueoPage() {
         sizes="100vw"
         className="object-contain"
       />
-    </main>
+    </div>
   );
 }

@@ -63,11 +63,16 @@ export const PostDetailView = async ({ post }: { post: Post }) => {
         ]}
         title={post.title}
         description={
-          <time dateTime={post.publishedAt}>
-            {formatLongDate(post.publishedAt, post.locale)}
-          </time>
+          <span className="flex flex-wrap gap-x-3">
+            <time dateTime={post.publishedAt}>
+              {formatLongDate(post.publishedAt, post.locale)}
+            </time>
+            {post.author && (
+              <span>{`Autoría: ${post.author.role ? `${post.author.role} ` : ""}${post.author.name}`}</span>
+            )}
+          </span>
         }
-        className="[&_h1]:text-[1.75rem] [&_h1]:leading-tight [&_h1]:break-words [&_h1]:hyphens-auto md:[&_h1]:text-[2.5rem] xl:[&_h1]:text-[3rem]"
+        className="[&_h1]:text-[1.75rem] [&_h1]:leading-tight [&_h1]:text-balance [&_h1]:break-words [&_h1]:hyphens-auto md:[&_h1]:text-[2.5rem] xl:[&_h1]:text-[3rem] [&_nav_li:first-child]:max-sm:hidden [&_nav_li:nth-child(2)_svg]:max-sm:hidden [&_nav_li:nth-child(n+3)]:max-sm:hidden"
       />
       <Container className="flex gap-6 pt-10 pb-24 md:pt-14 md:pb-32">
         <article className="flex min-w-0 flex-1 flex-col gap-3">
@@ -89,10 +94,9 @@ export const PostDetailView = async ({ post }: { post: Post }) => {
 
               {/* Autoría y pie de foto comparten sitio: los dos explican la
                   imagen. */}
-              {(post.author || post.hero.caption) && (
+              {post.hero.caption && (
                 <figcaption className="text-sm leading-5 tracking-[0.25px] text-neutral-600">
-                  {post.hero.caption ??
-                    `Autoría: ${post.author?.role ? `${post.author.role} ` : ""}${post.author?.name}`}
+                  {post.hero.caption}
                 </figcaption>
               )}
             </figure>
@@ -101,7 +105,7 @@ export const PostDetailView = async ({ post }: { post: Post }) => {
           <RichText
             value={post.content}
             tone="strong"
-            className="gap-6 py-8"
+            className="max-w-prose gap-6 py-8 [&_p]:lg:text-lg"
             // El cuerpo empieza donde termina la portada.
             imageIndexOffset={post.hero ? 1 : 0}
           />

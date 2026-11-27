@@ -66,7 +66,7 @@ export const NewsFeature = async ({
             ) : null}
 
             <div className="flex flex-col gap-2">
-              <h3 className="line-clamp-2 font-display text-2xl leading-7 font-bold text-neutral-900">
+              <h3 className="line-clamp-3 font-display text-2xl lg:line-clamp-none leading-7 font-bold text-neutral-900">
                 {post.title}
               </h3>
               <p className="line-clamp-4 text-base leading-6 text-neutral-600">

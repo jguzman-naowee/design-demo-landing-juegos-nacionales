@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import NextImage from "next/image";
 import { useRef, useState } from "react";
+import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import {
   KIND_META,
@@ -24,6 +25,7 @@ import {
  * quede alineada a la izquierda.
  */
 export const TimelineRail = () => {
+  const t = useT();
   const [active, setActive] = useState(0);
   const railRef = useRef<HTMLOListElement>(null);
   const railViewportRef = useRef<HTMLDivElement>(null);
@@ -108,8 +110,8 @@ export const TimelineRail = () => {
       {/*
         `px-14` desde `md` reserva la calle donde viven las flechas: quedan
         fuera de la tarjeta, no encima. En móvil no hay calle que reservar —la
-        tarjeta ocupa el ancho completo— así que las flechas se ocultan y se
-        navega deslizando o desde el riel.
+        tarjeta ocupa el ancho completo— así que en móvil van en una fila bajo ella,
+        y el riel sirve de índice.
       */}
       <div className="relative md:px-14">
         {/* `snap-x` con `snap-start` alinea cada tarjeta a la izquierda; la barra
@@ -117,6 +119,9 @@ export const TimelineRail = () => {
         <div
           ref={trackRef}
           onScroll={onScroll}
+          role="region"
+          aria-label={t("historia.timeline.cards")}
+          tabIndex={0}
           className={cn(
             "flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth py-3",
             "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
@@ -127,13 +132,14 @@ export const TimelineRail = () => {
           ))}
         </div>
 
-        {/* Controles a los costados. */}
+        {/* Flechas: a los costados en escritorio, en fila bajo la tarjeta en móvil. */}
+        <div className="mt-4 flex justify-between md:contents">
         <button
           type="button"
           onClick={() => go(-1)}
           disabled={active === 0}
           aria-label="Hito anterior"
-          className="absolute top-1/2 left-0 z-20 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center md:flex rounded-full border border-border-soft bg-surface text-neutral-600 shadow-md transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border-soft bg-surface text-neutral-600 shadow-md transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40 md:absolute md:top-1/2 md:left-0 md:z-20 md:-translate-y-1/2"
         >
           <ChevronLeft aria-hidden className="size-5" />
         </button>
@@ -142,10 +148,11 @@ export const TimelineRail = () => {
           onClick={() => go(1)}
           disabled={active === MILESTONES.length - 1}
           aria-label="Hito siguiente"
-          className="absolute top-1/2 right-0 z-20 hidden size-11 -translate-y-1/2 cursor-pointer items-center justify-center md:flex rounded-full border border-border-soft bg-surface text-neutral-600 shadow-md transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border-soft bg-surface text-neutral-600 shadow-md transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40 md:absolute md:top-1/2 md:right-0 md:z-20 md:-translate-y-1/2"
         >
           <ChevronRight aria-hidden className="size-5" />
         </button>
+        </div>
       </div>
 
       {/* ── Riel de estaciones ───────────────────────────────────────────── */}
@@ -158,6 +165,9 @@ export const TimelineRail = () => {
       <div
         ref={railViewportRef}
         className="-mx-5 overflow-x-auto px-5 pt-1 md:mx-0 md:px-0"
+        role="region"
+        aria-label={t("historia.timeline.years")}
+        tabIndex={0}
       >
         {/* `justify-between`: el sobrante se reparte entre las estaciones, así el
             primer y el último punto caen justo en los bordes de la tarjeta (antes
@@ -249,7 +259,7 @@ const TimelineCard = ({ milestone }: { milestone: Milestone }) => {
               <div className="mb-4">
                 <span
                   className={cn(
-                    "inline-flex items-center rounded-full px-3 py-1 text-2xs font-semibold tracking-label uppercase",
+                    "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold tracking-label uppercase",
                     meta.soft,
                   )}
                 >
@@ -280,11 +290,8 @@ const TimelineCard = ({ milestone }: { milestone: Milestone }) => {
             </p>
 
             {milestone.facts && (
-              /* La placa mide lo que miden sus cifras (`w-max`): estirarla dejaba
-                 un vacío a la derecha. `max-w-full` + envolver la salvan en
-                 móvil, donde tres cifras en una fila no caben en 375 px y se
-                 salían de la tarjeta; desde `md` van siempre en una sola fila. */
-              <dl className="relative z-10 mt-6 flex w-max max-w-full flex-wrap gap-x-10 gap-y-3 rounded-control bg-surface-alt px-6 py-4 shadow-sm md:flex-nowrap">
+              /* Móvil: tres columnas iguales; desde md, una fila que mide lo que miden sus cifras. */
+              <dl className="relative z-10 mt-6 grid w-full grid-cols-3 gap-x-4 rounded-control bg-surface-alt px-6 py-4 shadow-sm md:flex md:w-max md:gap-x-10">
                 {milestone.facts.map((fact) => (
                   <div
                     key={fact.label}
@@ -350,7 +357,7 @@ const TimelineCard = ({ milestone }: { milestone: Milestone }) => {
  */
 const ImageSlot = ({ src }: { src?: string }) => (
   <div className="flex h-full min-h-55 flex-col items-center justify-center gap-1.5 bg-surface-muted text-neutral-400">
-    <span className="text-2xs font-semibold tracking-label uppercase">
+    <span className="text-xs font-semibold tracking-label uppercase">
       Imagen
     </span>
     <span className="rounded-full bg-surface px-3 py-1 font-mono text-xs text-neutral-600">

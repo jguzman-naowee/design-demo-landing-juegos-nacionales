@@ -49,7 +49,7 @@ export const SupportView = async () => {
             <SupportSections
               tramites={
                 <>
-                  <div className="flex flex-col gap-4 text-justify text-base leading-6 tracking-[0.5px] text-neutral-900">
+                  <div className="flex max-w-prose flex-col gap-4 text-base leading-6 tracking-[0.5px] text-neutral-900">
                     <p>{t("support.intro")}</p>
                     <p>{t("support.requiredNote")}</p>
                   </div>

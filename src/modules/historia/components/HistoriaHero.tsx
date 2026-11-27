@@ -29,7 +29,7 @@ export const HistoriaHero = async () => {
             {HISTORIA_INTRO.title}
           </h2>
 
-          <div className="mt-1 flex flex-col gap-4 text-base leading-7 text-neutral-600">
+          <div className="mt-1 flex max-w-prose flex-col gap-4 text-base leading-7 text-neutral-600">
             {HISTORIA_INTRO.paragraphs.map((paragraph) => (
               <p key={paragraph.slice(0, 24)}>{paragraph}</p>
             ))}

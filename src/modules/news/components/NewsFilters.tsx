@@ -37,14 +37,15 @@ export const NewsFilters = ({
 
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Móvil: una columna; desde sm, grilla de dos. Desde lg vuelve a una fila. */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:min-w-0 lg:flex-1 lg:flex-nowrap lg:items-center">
         <SearchBox
           size="md"
           label={t("news.search")}
           placeholder={t("search.placeholder")}
           defaultValue={get("q")}
           onSearch={(value) => filter("q", value)}
-          className="w-full lg:w-96"
+          className="w-full sm:col-span-2 lg:min-w-0 lg:flex-[1.4]"
         />
 
         <SelectField
@@ -57,7 +58,7 @@ export const NewsFilters = ({
             { value: "antiguas", label: t("news.oldest") },
           ]}
           size="md"
-          className="w-full sm:w-48"
+          className="w-full lg:min-w-0 lg:flex-1"
         />
 
         <SelectField
@@ -67,7 +68,7 @@ export const NewsFilters = ({
           onChange={(value) => filter("autor", value)}
           options={authors}
           size="md"
-          className="w-full sm:w-48"
+          className="w-full lg:min-w-0 lg:flex-1"
         />
 
         <SelectField
@@ -77,7 +78,7 @@ export const NewsFilters = ({
           onChange={(value) => filter("categoria", value)}
           options={categories}
           size="md"
-          className="w-full sm:w-48"
+          className="w-full sm:col-span-2 lg:min-w-0 lg:flex-1"
         />
       </div>
 

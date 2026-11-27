@@ -2,14 +2,17 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { isUnpublishedAsset } from "@/config/routes";
 import type { DocumentFile } from "@/content/types";
-import { listEvents, listSports } from "@/modules/competition/queries";
+import { listEvents, listSports, registrationsOfEvent } from "@/modules/competition/queries";
 import { sportPictogram } from "./sportPictograms";
 import type { SportEntry } from "./sportsQuery";
 
 export * from "./sportsQuery";
 
 /** Convención: `/instructivos/x.pdf` → `/instructivos/x-modificaciones.pdf`, si está en `public/`. */
-const amendmentOf = (manualUrl: string) => {
+const amendmentOf = (manualUrl: string, sportSlug: string) => {
+  // Los cinco con modificación: el base es `instructivo-competencia-jdn-2027-<slug>` y ella, `<slug>`.
+  const own = `/instructivos/${sportSlug}.pdf`;
+  if (manualUrl.includes("instructivo-competencia-jdn-2027-")) return existsSync(join(process.cwd(), "public", own)) ? { url: own } : undefined;
   const url = manualUrl.replace(/\.pdf$/i, "-modificaciones.pdf");
   return url !== manualUrl && existsSync(join(process.cwd(), "public", url)) ? { url } : undefined;
 };
@@ -29,6 +32,7 @@ export const buildSportEntries = (manuals: DocumentFile[]): SportEntry[] => {
         pictogram: sportPictogram(sport.id),
         competitionId: sport.id,
         scheduleId: listEvents({ sportId: sport.id }).length > 0 ? sport.id : undefined,
+        delegationIds: [...new Set(listEvents({ sportId: sport.id }).flatMap((e) => registrationsOfEvent(e.id).map((r) => r.delegationId)))],
         ...(document && {
           manual: {
             url: document.url,
@@ -36,7 +40,7 @@ export const buildSportEntries = (manuals: DocumentFile[]): SportEntry[] => {
             locale: document.locale,
             pending: isUnpublishedAsset(document.url),
           },
-          amendment: amendmentOf(document.url),
+          amendment: amendmentOf(document.url, sport.id),
         }),
       };
     })

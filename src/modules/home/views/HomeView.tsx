@@ -1,5 +1,7 @@
 import { Banner } from "@/components/UX-UI/Banner";
 import { GallerySection } from "../components/GallerySection";
+import { HeroFlagMarquee } from "../components/HeroFlagMarquee";
+import { HeroLayers } from "../components/HeroLayers";
 import { MainAccessSection } from "../components/MainAccessSection";
 import { NewsSection } from "../components/NewsSection";
 import { getT } from "@/i18n/server";
@@ -20,39 +22,22 @@ export const HomeView = async () => {
       {/* El h1 va oculto mientras el título viva dentro del arte del banner. */}
       <h1 className="sr-only">{t("home.title")}</h1>
 
-      {/*
-        Portada. Sube bajo el header con un margen negativo que escala con el
-        viewport, para que el borde redondeado de la fila blanca se recorte sobre
-        la imagen y no sobre el fondo de la página. El header tiene `z-40`, así
-        que queda encima sin que el banner necesite z-index propio.
-        `priority` porque es el LCP.
-
-        De `md` en adelante el alto sale de la proporción del arte (1798×875), no
-        de un número fijo: con alturas fijas la caja quedaba más panorámica que la
-        imagen y `object-cover` recortaba por arriba y por abajo — de ahí que se
-        perdiera la franja de logos del pie. Por debajo de `md` sí interesa
-        recortar: a proporción nativa el banner mediría ~210px y el arte no se
-        leería.
-
-        La proporción tiene que seguir a la del archivo: al cambiar el arte se
-        quedó declarada la del anterior (1440×800) y `object-cover` empezó a
-        recortar por los lados, que es donde están el árbol y la farola.
-
-        El nombre describe el arte y no una posición ("temporal-1") a propósito: la
-        clave de caché de `next/image` es la URL, no el contenido, así que sustituir
-        el archivo manteniendo el nombre deja a los navegadores y a la CDN sirviendo
-        la versión anterior hasta que expire. Cambiando el arte se cambia el nombre y
-        la caché se rompe sola.
-      */}
-      <Banner
-        src="/images/banner-hero-principal.png"
-        alt=""
-        label={t("home.cover")}
-        rounded
-        priority
-        quality={90}
-        className="-mt-3 h-95 sm:-mt-8 sm:h-115 md:h-auto md:aspect-[3839/1765] lg:-mt-14 xl:-mt-20"
-      />
+      {/* Portada por capas, pegada al header y de alto acotado (DC-139); el fondo es el LCP. */}
+      <section
+        aria-label={t("home.cover")}
+        className="relative -mt-3 h-72 w-full overflow-clip sm:-mt-8 sm:h-112 md:-mt-3 md:h-124 lg:h-140"
+      >
+        <HeroLayers
+          alts={{
+            titulo: t("home.hero.title"),
+            deportes: t("home.hero.sports"),
+            subtitulo: t("home.hero.subtitle"),
+          }}
+          mascotLabel={t("home.hero.mascot")}
+        >
+          <HeroFlagMarquee />
+        </HeroLayers>
+      </section>
 
       <MainAccessSection />
       <NewsSection />
@@ -64,8 +49,10 @@ export const HomeView = async () => {
       */}
       <Banner
         src="/images/banner-naki-full.png"
-        alt=""
+        alt={t("home.mascot.alt")}
         label={t("home.mascot")}
+        // El texto del arte está a la derecha: en móvil el centrado le comía el final de cada línea.
+        objectPosition="object-[70%_50%] sm:object-center"
         className="h-60 sm:h-80 lg:h-116.5"
       />
 

@@ -69,7 +69,7 @@ export const DocumentsView = async ({
         description={description}
       />
 
-      <Container className="flex gap-6 pt-10 pb-24 md:pt-14 md:pb-32">
+      <Container className="flex gap-6 pt-6 pb-24 md:pt-14 md:pb-32">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           {/* `Suspense` es requisito de Next: `DocumentsBrowser` lee la URL con
               `useSearchParams` y sin frontera el prerenderizado falla. */}
