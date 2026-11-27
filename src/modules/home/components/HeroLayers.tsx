@@ -123,6 +123,9 @@ export const HeroLayers = ({ alts, mascotLabel, children }: HeroLayersProps) => 
         />
       </div>
 
+      {/* Cinta de banderas por detrás de la mascota y del texto, sobre el fondo. */}
+      {children}
+
       <div className="hero-stage">
         {LAYERS.map((l) => (
           <div
@@ -162,8 +165,6 @@ export const HeroLayers = ({ alts, mascotLabel, children }: HeroLayersProps) => 
         ))}
       </div>
 
-      {/* Cinta de banderas por delante: detrás, la mascota tapaba varias. */}
-      {children}
     </div>
   );
 };

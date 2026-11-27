@@ -2,8 +2,8 @@ import Image from "next/image";
 import { DELEGATIONS } from "@/modules/delegaciones/data";
 
 /**
- * Banderas de las 34 delegaciones pasando de derecha a izquierda por delante de la
- * mascota, en el borde inferior para no tapar el rótulo. La lista va dos veces y con margen (no `gap`): así -50% es justo una vuelta.
+ * Banderas de las 34 delegaciones pasando de derecha a izquierda por detrás de la
+ * mascota, en el borde inferior. La lista va dos veces y con margen (no `gap`): así -50% es justo una vuelta.
  * Al pasar el cursor la cinta se detiene y la bandera crece con su nombre encima.
  */
 export const HeroFlagMarquee = () => (
