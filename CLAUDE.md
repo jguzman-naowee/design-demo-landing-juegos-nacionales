@@ -62,6 +62,17 @@ arranca con `localization` en `es`/`en` y activarlo después es una migración
 cara. Cuando entre `en`: añadir el segmento `[locale]` en `app/` y pasar
 `params.locale` donde hoy va `DEFAULT_LOCALE`.
 
+### 6. Las galerías de la demo nunca se muestran vacías
+
+Mientras la landing sea demo, toda galería de fotos (delegación, deporte, escenario…)
+se llena con fotos de stock de Pexels (`public/images/galeria/`) cuando no tiene
+propias, vía `dummyPhotosFor(key)` en `content/services/dummyPhotos.ts`. La cantidad
+(2 a 7) y el orden salen de la clave, para que haya fichas con más y con menos fotos.
+Sin miedo: es relleno declarado, no contenido real.
+
+*Excepción a la regla 2:* en galerías no hay `EmptyState`. Cuando entre contenido real
+del CMS, `dummyPhotosFor` se retira de las vistas.
+
 ## Añadir un bloque de página
 
 Cuatro pasos, siempre los mismos:

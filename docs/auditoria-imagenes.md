@@ -14,22 +14,14 @@ Estado: PROVISIONAL. Inventario automático de `public/images` y `public/Media` 
 | `/Media/Logos/deporte-ministerio.svg` | components/layout/Header.tsx | sin documentar | Confirmar origen |
 | `/Media/Logos/english-language-square.svg` | components/layout/LocaleSwitch.tsx | sin documentar | Confirmar origen |
 | `/Media/Logos/gov-co.png` | components/layout/Header.tsx | sin documentar | Confirmar origen |
-| `/Media/Logos/logo-landing.png` | **sin uso** | sin documentar | Quitar o confirmar |
-| `/Media/Logos/olimpico-colombia.png` | **sin uso** desde que el COC pasó al pie (1.1) | sin documentar | Quitar o confirmar |
 | `/Media/Logos/spanish-language-square.svg` | components/layout/LocaleSwitch.tsx | sin documentar | Confirmar origen |
 | `/Media/Noticias/noticia-1.png` | content/fixtures/index.ts | sin documentar | Confirmar origen |
 | `/Media/Noticias/noticia-2.png` | content/fixtures/index.ts | sin documentar | Confirmar origen |
 | `/images/Calendario.png` | modules/schedule/inscriptionCalendar.ts | sin documentar | Confirmar origen |
-| `/images/banner-boletines-tecnicos.png` | **sin uso** | sin documentar | Quitar o confirmar |
 | `/images/banner-encabezado.png` | shared/components/PageHero.tsx | sin documentar | Confirmar origen |
 | `/images/banner-falta-1-ano.png` | modules/historia/components/Cierre2027.tsx | sin documentar | Confirmar origen |
-| `/images/banner-hero-principal.png` | modules/home/views/HomeView.tsx | sin documentar | Confirmar origen |
-| `/images/banner-instructivos-competencia.png` | **sin uso** | sin documentar | Quitar o confirmar |
+| `/images/banner-hero-principal.jpg` | modules/home/views/HomeView.tsx | arte de Naki entregado por el negocio (Descargas, 27-nov) | Confirmar origen |
 | `/images/banner-naki-full.png` | modules/home/views/HomeView.tsx | sin documentar | Confirmar origen |
-| `/images/banner-naki-v2.png` | **sin uso** | sin documentar | Quitar o confirmar |
-| `/images/banner-reglamento-responsive.png` | **sin uso** | sin documentar | Quitar o confirmar |
-| `/images/banner-reglamento.png` | **sin uso** | sin documentar | Quitar o confirmar |
-| `/images/banner-soporte-tecnico.png` | **sin uso** | sin documentar | Quitar o confirmar |
 | `/images/deportistas/perfil-hombre.png` | por sexo (`modules/deportistas`) | sin documentar | Confirmar origen |
 | `/images/deportistas/perfil-mujer.png` | por sexo (`modules/deportistas`) | sin documentar | Confirmar origen |
 | `/images/escenarios/prueba-cancha.jpg` | modules/sedes/components/EscenarioCard.tsx | sin documentar | Confirmar origen |
@@ -114,7 +106,9 @@ Estado: PROVISIONAL. Inventario automático de `public/images` y `public/Media` 
 ## Pendiente
 
 - Pedir fotos oficiales recientes a Comunicaciones del Ministerio y confirmar autoría o licencia de cada archivo.
-- Archivos con «sin uso» y «Quitar o confirmar»: candidatos a borrar; no se borraron para no perder material que el Ministerio entregó.
+- Quedan con «sin uso» los dos `mapa-directorio*.png`: candidatos a borrar, se conservan hasta confirmar que el Ministerio no los necesita.
+- Retirados el 25-nov-2026 (sin referencias en `src`, `docs`, `public` ni config): `banner-boletines-tecnicos.png`, `banner-instructivos-competencia.png`, `banner-naki-v2.png`, `banner-reglamento-responsive.png`, `banner-reglamento.png`, `banner-soporte-tecnico.png` (en `/images`) y `logo-landing.png`, `olimpico-colombia.png` (en `/Media/Logos`). Si hacen falta, siguen en el historial de git.
 - Fotos de `public/images/historia/` y `public/Media/Noticias/`: revisar que no muestren figuras públicas cuestionadas ni estén desactualizadas (spec 4.2). Revisión visual pendiente.
 - `alt`: el audit de código sigue en `grep -rn "alt=\"\"" src`; las vacías son decorativas.
 - `public/images/escenarios/prueba-*.jpg`: fotos de muestra que no son de los recintos (ya marcadas así en `EscenarioCard.tsx`). Reemplazar por las oficiales.
+- `/Media/Noticias/noticia-1.png` salió de la galería (comentario DC-010); sigue en noticias.
