@@ -80,6 +80,9 @@ const venueOf = (sportId: string) =>
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** PROVISIONAL: deportes cuyas pruebas dan medalla sin color, hasta que el Ministerio los defina. */
+const PLAIN_MEDAL_SPORTS = new Set(["hapkido", "tejo"]);
+
 const build = () => {
   const next = makeRandom(1622);
   const events: CompetitionEvent[] = [];
@@ -197,7 +200,7 @@ const build = () => {
             name,
             gender,
             category: CATEGORIES[events.length % 2],
-            awardsMedals: true,
+            awardsMedals: !PLAIN_MEDAL_SPORTS.has(sport.id),
           };
           events.push(event);
           for (const athlete of registered) {
@@ -231,7 +234,7 @@ const build = () => {
           name: "Torneo",
           gender,
           category: CATEGORIES[events.length % 2],
-          awardsMedals: true,
+          awardsMedals: !PLAIN_MEDAL_SPORTS.has(sport.id),
         };
         events.push(event);
         for (const athlete of pool.filter((a) => teams.includes(a.delegationId))) {
@@ -275,7 +278,7 @@ export const EVENTS: CompetitionEvent[] = BUILT.events;
 export const SESSIONS: Session[] = BUILT.sessions;
 export const REGISTRATIONS: Registration[] = BUILT.registrations;
 // PROVISIONAL: una planilla de ejemplo en la primera final cerrada.
-const EXAMPLE_PLANILLA = { url: "/planillas/planilla-ejemplo.pdf", nombre: "Planilla oficial (ejemplo)" };
+const EXAMPLE_PLANILLA = { url: "/planillas/planilla-ejemplo.pdf", nombre: "Planilla oficial" };
 const withPlanilla = (() => {
   const finals = new Set(BUILT.sessions.filter((s) => s.round === "Final").map((s) => s.id));
   const first = BUILT.results.find((r) => !r.provisional && finals.has(r.sessionId));

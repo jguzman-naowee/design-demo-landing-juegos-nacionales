@@ -45,6 +45,8 @@ export interface Venue {
 }
 
 /** Una prueba: lo que se juega y puede dar medalla (p. ej. «800 m · Masculino»). */
+/** `plain`: da medalla, pero no la de un color específico. */
+
 export interface CompetitionEvent {
   id: string;
   sportId: string;
@@ -53,6 +55,7 @@ export interface CompetitionEvent {
   /** Categoría de edad (p. ej. «Juvenil»). */
   category: string;
   awardsMedals: boolean;
+  /** Qué medalla da: de oro, plata y bronce, «sin color» (una sola, sin puesto) o ninguna. */
 }
 
 export type SessionStatus = "scheduled" | "live" | "finished";
@@ -110,6 +113,26 @@ export type SessionResult = (
   /** Planilla firmada por el juez. Sin ella se muestra «Planilla oficial pendiente». */
   planilla?: Planilla;
 };
+
+/** Un jugador en la nómina de un partido. Sin `athleteId` no tiene ficha en el directorio. */
+export interface LineupPlayer {
+  number: number;
+  name: string;
+  athleteId?: string;
+  /** Dónde juega. Vacío en deportes sin posiciones (tejo, porrismo…). */
+  position?: string;
+  starter: boolean;
+}
+
+export type PeriodKind = "half" | "quarter";
+
+/** Marcador parcial de un tiempo o cuarto; los parciales suman el marcador final. */
+export interface MatchPeriod {
+  kind: PeriodKind;
+  n: number;
+  home: number;
+  away: number;
+}
 
 /** Posición de una delegación en la fase de grupos de un deporte de conjunto. */
 export interface StandingRow {

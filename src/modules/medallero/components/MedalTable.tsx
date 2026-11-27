@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Mars, Venus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { SearchBox } from "@/components/UX-UI/SearchBox";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { SelectField } from "@/components/UX-UI/SelectField";
+import { TABLE_HEAD_CELL } from "@/components/UX-UI/table";
 import { routeHref } from "@/config/routes";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
@@ -44,6 +45,8 @@ export interface MedalSport {
     gold: number;
     silver: number;
     bronze: number;
+    /** Quién ganó cada medalla; sin nombre, la ganó el conjunto. */
+    winners: { type: MedalType; name?: string; athleteId?: string }[];
   }[];
 }
 
@@ -67,6 +70,7 @@ const stripeLayout = (
   rows: MedalRow[],
   open: Set<string>,
   openSports: Set<string>,
+  openEvents: Set<string>,
 ) => {
   let next = 0;
   return rows.map((row) => {
@@ -77,7 +81,12 @@ const stripeLayout = (
         sportLines.push(next);
         next += 1;
         if (openSports.has(`${row.slug}|${item.id}`)) {
-          next += item.events.length;
+          for (const event of item.events) {
+            next += 1;
+            if (openEvents.has(`${row.slug}|${item.id}|${event.id}`)) {
+              next += event.winners.length;
+            }
+          }
         }
       }
     }
@@ -105,11 +114,17 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
   const [open, setOpen] = useState<Set<string>>(new Set());
   /** Deportes abiertos, como `delegación|deporte`. */
   const [openSports, setOpenSports] = useState<Set<string>>(new Set());
+  /** Pruebas abiertas, como `delegación|deporte|prueba`: muestran quién ganó. */
+  const [openEvents, setOpenEvents] = useState<Set<string>>(new Set());
 
   const search = get("q").trim();
-  const rows = search
-    ? all.filter((row) => normalize(row.name).includes(normalize(search)))
-    : all;
+  // Con el desplegable llega un nombre exacto; un `?q=` suelto sigue buscando por texto.
+  const exact = search ? all.filter((row) => normalize(row.name) === normalize(search)) : [];
+  const rows = !search
+    ? all
+    : exact.length
+      ? exact
+      : all.filter((row) => normalize(row.name).includes(normalize(search)));
   const labels = {
     gold: t("medals.type.gold"),
     silver: t("medals.type.silver"),
@@ -138,7 +153,25 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
             ),
           ),
     );
+    // Hasta el nivel deportista: también se abren las pruebas con sus ganadores.
+    setOpenEvents(
+      allOpen
+        ? new Set()
+        : new Set(
+            rows.flatMap((row) =>
+              row.sports.flatMap((item) =>
+                item.events.map((event) => `${row.slug}|${item.id}|${event.id}`),
+              ),
+            ),
+          ),
+    );
   };
+  const toggleEvent = (key: string) =>
+    setOpenEvents((current) => {
+      const next = new Set(current);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
   const toggleSport = (key: string) =>
     setOpenSports((current) => {
       const next = new Set(current);
@@ -152,7 +185,7 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
       return next;
     });
 
-  const layout = stripeLayout(rows, open, openSports);
+  const layout = stripeLayout(rows, open, openSports, openEvents);
 
   const table = useRef<HTMLTableElement>(null);
   useEffect(() => {
@@ -179,7 +212,7 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [open, openSports]);
+  }, [open, openSports, openEvents]);
 
   return (
     <>
@@ -193,10 +226,10 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
         {METALS.map((type) => (
           <div
             key={type}
-            className="flex items-center gap-4 rounded-container border border-border-soft bg-surface p-4 sm:p-5"
+            className="flex items-center gap-2 rounded-container border border-border-soft bg-surface p-3 sm:gap-4 sm:p-5"
           >
-            <MedalIcon type={type} size={56} />
-            <div>
+            <MedalIcon type={type} size={56} className="w-10 sm:w-14" />
+            <div className="min-w-0">
               <dt className="text-xs font-semibold tracking-label text-neutral-600 uppercase">
                 {labels[type]}
               </dt>
@@ -206,7 +239,7 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
             </div>
           </div>
         ))}
-        <div className="flex items-center gap-4 rounded-container bg-surface-muted p-4 sm:p-5">
+        <div className="flex items-center gap-4 rounded-container bg-surface-muted p-3 sm:p-5">
           <div>
             <dt className="text-xs font-semibold tracking-label text-neutral-600 uppercase">
               {t("medals.col.total")}
@@ -221,12 +254,14 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
       {/* El buscador ocupa todo el ancho que deja «Expandir todo». */}
       <div className="mt-5 flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <SearchBox
+          <SelectField
             size="md"
             label={t("medals.search")}
-            placeholder={t("medals.search")}
-            defaultValue={get("q")}
-            onSearch={(value) => set({ q: value })}
+            placeholder={`${t("medals.col.delegation")}: ${t("explorer.allF")}`}
+            value={exact[0]?.name ?? ""}
+            options={all.map((row) => ({ value: row.name, label: row.name }))}
+            onChange={(value) => set({ q: value })}
+            clearLabel={t("explorer.clear")}
             className="w-full"
           />
         </div>
@@ -252,22 +287,24 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
               con el `sticky` y el encabezado dejaría de fijarse al bajar. */}
           <table ref={table} className="w-full border-collapse text-left">
             <caption className="sr-only">{t("medals.table")}</caption>
-            <thead className="text-xs tracking-label text-neutral-600 uppercase [&_th]:sticky [&_th]:top-header [&_th]:z-30 [&_th]:h-12 [&_th]:border-b [&_th]:border-border-soft [&_th]:bg-surface">
+            {/* Alto fijo (h-16 = 4rem): la fila fija de la delegación abierta se coloca justo debajo. */}
+            <thead className="[&_th]:sticky [&_th]:top-header [&_th]:z-30 [&_th]:h-16">
               <tr>
                 <th
                   scope="col"
-                  className="w-10 px-1.5 py-3.5 font-semibold md:w-16 md:px-5"
+                  className={cn(TABLE_HEAD_CELL, "w-10 px-1.5 md:w-16 md:px-5")}
                 >
                   #
                 </th>
-                <th scope="col" className="px-1.5 py-3.5 font-semibold md:px-2">
-                  {t("medals.col.delegation")}
+                <th scope="col" className={cn(TABLE_HEAD_CELL, "px-1.5 md:px-2")}>
+                  {/* A 320 la palabra sola mide más que la columna y empuja el desplegable fuera de la tarjeta. */}
+                  <span className="sr-only sm:not-sr-only">{t("medals.col.delegation")}</span>
                 </th>
                 {METALS.map((type) => (
                   <th
                     key={type}
                     scope="col"
-                    className="px-1 py-3.5 text-center font-semibold md:px-2"
+                    className={cn(TABLE_HEAD_CELL, "px-1 text-center md:px-2")}
                   >
                     {/* En móvil la columna es solo la medalla: el nombre queda para lectores. */}
                     <span className="inline-flex items-center justify-center gap-2">
@@ -280,18 +317,19 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
                 ))}
                 <th
                   scope="col"
-                  className="px-1 py-3.5 text-center font-semibold md:px-2"
+                  className={cn(TABLE_HEAD_CELL, "px-0 text-center md:px-2")}
                 >
                   <span className="inline-flex items-center justify-center gap-2">
-                    <span aria-hidden className="hidden -space-x-2 md:flex">
+                    {/* Las tres medallas juntas hacen de ícono de total: a 320 la palabra no cabe. */}
+                    <span aria-hidden className="flex -space-x-2">
                       {METALS.map((type) => (
                         <MedalIcon key={type} type={type} size={16} />
                       ))}
                     </span>
-                    {t("medals.col.total")}
+                    <span className="sr-only sm:not-sr-only">{t("medals.col.total")}</span>
                   </span>
                 </th>
-                <th scope="col" className="w-10 px-0.5 py-3.5 md:w-14 md:px-4">
+                <th scope="col" className={cn(TABLE_HEAD_CELL, "w-10 px-0.5 md:w-14 md:px-4")}>
                   <span className="sr-only">{t("medals.bySport")}</span>
                 </th>
               </tr>
@@ -300,7 +338,7 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
               const expanded = open.has(row.slug);
               const { rowLine, sportLines } = layout[rowIndex];
               const stuck = expanded
-                ? "sticky top-[min(calc(var(--spacing-header)+3rem),var(--release,9999px))] z-20 bg-surface-muted [&>*]:bg-surface-muted"
+                ? "sticky top-[min(calc(var(--spacing-header)+4rem),var(--release,9999px))] z-20 bg-surface-muted [&>*]:bg-surface-muted"
                 : "";
               return (
                 // Un `tbody` por delegación: el `sticky` de su fila se acota a su
@@ -332,15 +370,12 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
                     </th>
                     <td className="px-1.5 py-3 [overflow-wrap:anywhere] hyphens-auto md:px-2">
                       <Link
-                        href={`${routeHref("athletes")}?delegacion=${row.slug}`}
-                        aria-label={t("athletes.ofDelegation", {
-                          name: row.name,
-                        })}
+                        href={`${routeHref("delegations")}/${row.slug}`}
                         className="relative after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-[''] inline-flex flex-col items-start gap-1 font-medium hover:underline md:flex-row md:items-center md:gap-3"
                       >
                         <DelegationFlag
                           delegation={row}
-                          className="w-6 md:w-8"
+                          className="w-6 text-xs md:w-8"
                         />
                         {row.name}
                       </Link>
@@ -380,6 +415,9 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
                             index={index}
                             open={sportOpen}
                             onToggle={() => toggleSport(key)}
+                            openEvents={openEvents}
+                            eventKey={(eventId) => `${key}|${eventId}`}
+                            onToggleEvent={toggleEvent}
                             label={t("medals.expandRow", { name: item.name })}
                           />
                         );
@@ -443,7 +481,7 @@ const ToggleButton = ({
     aria-controls={controls}
     aria-label={label}
     onClick={onClick}
-    className="flex size-9 items-center justify-center rounded-full text-neutral-900 transition-colors hover:bg-surface-muted"
+    className="-mx-0.5 ml-auto flex size-11 items-center justify-center rounded-full text-neutral-900 transition-colors hover:bg-surface-muted md:mx-0"
   >
     <ChevronDown
       aria-hidden
@@ -464,6 +502,9 @@ const SportRows = ({
   open,
   onToggle,
   label,
+  openEvents,
+  eventKey,
+  onToggleEvent,
 }: {
   id?: string;
   item: MedalSport;
@@ -473,7 +514,14 @@ const SportRows = ({
   open: boolean;
   onToggle: () => void;
   label: string;
-}) => (
+  openEvents: Set<string>;
+  eventKey: (eventId: string) => string;
+  onToggleEvent: (key: string) => void;
+}) => {
+  const t = useT();
+  // Posición corrida de cada fila visible tras el deporte, para la cebra.
+  let nextLine = line + 1;
+  return (
   <>
     <tr
       id={id}
@@ -495,7 +543,12 @@ const SportRows = ({
               className="size-6 flex-none object-contain md:size-7"
             />
           )}
-          {item.name}
+          <Link
+            href={`/deportes/${item.id}`}
+            className="underline-offset-4 hover:text-green-500 hover:underline focus-visible:underline"
+          >
+            {item.name}
+          </Link>
         </span>
       </td>
       <Counts item={item} />
@@ -505,38 +558,97 @@ const SportRows = ({
     </tr>
 
     {open &&
-      item.events.map((event, eventIndex) => (
-        <tr
-          key={event.id}
-          className={cn(
-            "animate-fade-up text-sm text-neutral-900",
-            (line + 1 + eventIndex) % 2 === 1
-              ? "bg-surface-muted"
-              : "bg-surface",
-          )}
-          style={{ animationDelay: `${eventIndex * 30}ms` }}
-        >
-          <td />
-          <td className="px-1.5 py-3 [overflow-wrap:anywhere] hyphens-auto md:px-2">
-            <div className="pl-2 md:pl-14">
-              <p className="font-medium tracking-label uppercase">
-                {event.name}
-              </p>
-              <p className="mt-1.5 flex flex-wrap gap-1.5">
-                {event.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded-full border border-border-soft bg-surface px-2.5 py-0.5 text-xs"
+      item.events.map((event, eventIndex) => {
+        const key = eventKey(event.id);
+        const eventOpen = openEvents.has(key);
+        const eventLine = nextLine++;
+        return (
+          <Fragment key={event.id}>
+            <tr
+              className={cn(
+                "animate-fade-up text-sm text-neutral-900",
+                eventLine % 2 === 1 ? "bg-surface-muted" : "bg-surface",
+              )}
+              style={{ animationDelay: `${eventIndex * 30}ms` }}
+            >
+              <td />
+              <td className="px-1.5 py-3 [overflow-wrap:anywhere] hyphens-auto md:px-2">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pl-2 md:pl-14">
+                  <Link
+                    href={`/resultados/${event.id}`}
+                    className="font-bold underline-offset-4 hover:text-green-500 hover:underline focus-visible:underline"
                   >
-                    {tag}
-                  </span>
-                ))}
-              </p>
-            </div>
-          </td>
-          <Counts item={event} muted />
-          <td />
-        </tr>
-      ))}
+                    {event.name}
+                  </Link>
+                  <p className="flex flex-wrap gap-1.5">
+                    {event.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-border-soft bg-surface px-2.5 py-0.5 text-xs"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </p>
+                </div>
+              </td>
+              <Counts item={event} muted />
+              <td className="px-0.5 py-3 text-right md:px-4">
+                <ToggleButton
+                  expanded={eventOpen}
+                  label={t("medals.expandEvent", { name: event.name })}
+                  onClick={() => onToggleEvent(key)}
+                />
+              </td>
+            </tr>
+
+            {eventOpen &&
+              event.winners.map((winner, winnerIndex) => {
+                const winnerLine = nextLine++;
+                return (
+                  <tr
+                    key={winnerIndex}
+                    className={cn(
+                      "animate-fade-up text-sm text-neutral-900",
+                      winnerLine % 2 === 1 ? "bg-surface-muted" : "bg-surface",
+                    )}
+                  >
+                    <td />
+                    <td className="px-1.5 py-3 [overflow-wrap:anywhere] hyphens-auto md:px-2">
+                      <div className="flex min-h-9 items-center gap-2 pl-4 md:pl-20">
+                        {event.tags[0] === "Femenino" ? (
+                          <Venus aria-hidden className="size-4 flex-none text-neutral-600" />
+                        ) : (
+                          <Mars aria-hidden className="size-4 flex-none text-neutral-600" />
+                        )}
+                        <span className="sr-only">{event.tags[0]}</span>
+                        {winner.athleteId ? (
+                          <Link
+                            href={`${routeHref("athletes")}/${winner.athleteId}`}
+                            className="relative after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-[''] hover:underline"
+                          >
+                            {winner.name}
+                          </Link>
+                        ) : (
+                          <span>{t("medals.team")}</span>
+                        )}
+                      </div>
+                    </td>
+                    <Counts
+                      item={{
+                        gold: winner.type === "gold" ? 1 : 0,
+                        silver: winner.type === "silver" ? 1 : 0,
+                        bronze: winner.type === "bronze" ? 1 : 0,
+                      }}
+                      muted
+                    />
+                    <td />
+                  </tr>
+                );
+              })}
+          </Fragment>
+        );
+      })}
   </>
-);
+  );
+};

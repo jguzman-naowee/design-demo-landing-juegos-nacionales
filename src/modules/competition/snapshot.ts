@@ -1,14 +1,18 @@
 import type { CompetitionData } from "./core";
+import type { Scope } from "./selectors";
 import { getAthlete, getResult, listDelegations, listEvents, listSessions, listSports, listVenues, registrationsOfEvent } from "./queries";
 
 /**
  * Recorte del modelo que viaja al navegador en la copia estática, donde no hay
  * servidor que filtre. Solo lo que leen los selectores y las filas: sin fichas
- * de deportistas ni medallero. Solo se importa desde el servidor.
+ * de deportistas ni medallero. Con `scope`, solo lo de esa ficha. Solo se importa desde el servidor.
  */
-export const competitionSnapshot = (sportId?: string): CompetitionData => {
-  const events = listEvents({ sportId });
-  const sessions = listSessions({ sportId });
+export const competitionSnapshot = (scope: Scope = {}): CompetitionData => {
+  const sessions = listSessions(scope);
+  const eventIds = new Set(sessions.map((s) => s.eventId));
+  const narrowed = Boolean(scope.delegationId || scope.venueId);
+  const events = listEvents({ sportId: scope.sportId }).filter((e) => !narrowed || eventIds.has(e.id));
+  const sportIds = new Set(events.map((e) => e.sportId));
   const results = sessions.flatMap((session) => getResult(session.id) ?? []);
   const athleteIds = new Set(results.flatMap((r) => (r.kind === "ranking" ? r.entries.map((e) => e.athleteId) : [])));
   const venueIds = new Set(sessions.map((s) => s.venueId));
@@ -21,7 +25,7 @@ export const competitionSnapshot = (sportId?: string): CompetitionData => {
   );
 
   return {
-    sports: sportId ? listSports().filter((s) => s.id === sportId) : listSports(),
+    sports: scope.sportId || narrowed ? listSports().filter((s) => sportIds.has(s.id) || s.id === scope.sportId) : listSports(),
     delegations: listDelegations(),
     venues: listVenues().filter((v) => venueIds.has(v.id)).map(({ id, name, sedeId }) => ({ id, name, sedeId })),
     athletes: [...athleteIds].flatMap((id) => {

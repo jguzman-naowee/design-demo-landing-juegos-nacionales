@@ -3,7 +3,7 @@ import { CURRENT_DAY, FINAL_DAYS } from "./constants";
 import type { CompetitionQueries } from "./core";
 import { groupBySport } from "./grouping";
 import {
-  type CompetitionQuery, createSelectors, hasFilters, type MedalCount, type Option, type RawParams,
+  type CompetitionQuery, createSelectors, type GenderSlug, hasFilters, type MedalCount, type Option, type RawParams, type Scope, slug,
 } from "./selectors";
 import type { CompetitionEvent, Session, SessionResult, SessionStatus } from "./types";
 
@@ -39,6 +39,8 @@ export interface SessionCard {
   id: string;
   eventId: string;
   event: string;
+  /** Nombre del deporte: la fila lo antepone al nombre de la prueba. */
+  sport: string;
   category: string;
   gender: CompetitionEvent["gender"];
   round: string;
@@ -85,6 +87,7 @@ const toSessionCard = (q: CompetitionQueries, session: Session): SessionCard | u
     id: session.id,
     eventId: event.id,
     event: event.name,
+    sport: q.getSport(event.sportId)?.name ?? "",
     category: event.category,
     gender: event.gender,
     round: session.round,
@@ -104,20 +107,20 @@ interface DayModel {
   /** Sesiones filtradas de cada día, de 1 a `FINAL_DAYS` (índice = día − 1). */
   dayCounts: number[];
   /** Días con alguna final que reparte medallas (índice = día − 1). */
-  finalDays: boolean[];
+  finalDays: number[];
   /** Sesiones del día elegido sin filtros: separa «día vacío» de «filtros sin resultados». */
   dayTotal: number;
   filtered: boolean;
 }
 
-const dayModel = (q: CompetitionQueries, query: CompetitionQuery, fixedSportId?: string): DayModel => {
-  const { filterSessions, countDay, hasFinals } = createSelectors(q);
+const dayModel = (q: CompetitionQueries, query: CompetitionQuery, fixed: Scope = {}): DayModel => {
+  const { filterSessions, countDay, finalsCount } = createSelectors(q);
   return {
     query,
     dayCounts: Array.from({ length: FINAL_DAYS }, (_, i) => filterSessions(query, i + 1).length),
-    finalDays: Array.from({ length: FINAL_DAYS }, (_, i) => hasFinals(filterSessions(query, i + 1))),
-    dayTotal: countDay(query.day, fixedSportId),
-    filtered: hasFilters(query, fixedSportId),
+    finalDays: Array.from({ length: FINAL_DAYS }, (_, i) => finalsCount(filterSessions(query, i + 1))),
+    dayTotal: countDay(query.day, fixed),
+    filtered: hasFilters(query, fixed),
   };
 };
 
@@ -137,7 +140,7 @@ export interface CalendarModel extends DayModel {
 }
 
 export const buildCalendarModel = (q: CompetitionQueries, raw: RawParams): CalendarModel => {
-  const { parseQuery, filterSessions, eventOptions, roundOptions, medalsOfSessions } = createSelectors(q);
+  const { parseQuery, filterSessions, eventOptions, roundOptions, finalsOfSessions } = createSelectors(q);
   const query = parseQuery(raw, undefined, CURRENT_DAY);
   const sessions = filterSessions(query);
   const groups = groupBySport(sessions.map((session) => ({ session })), q)
@@ -148,7 +151,7 @@ export const buildCalendarModel = (q: CompetitionQueries, raw: RawParams): Calen
         name: group.name,
         live: rows.some((s) => s.status === "live"),
         done: rows.filter((s) => s.status === "finished").length,
-        medals: medalsOfSessions(rows, query.delegationId),
+        medals: finalsOfSessions(rows, query.delegationId),
         rows: cardsOf(q, rows),
       };
     })
@@ -168,23 +171,73 @@ export const buildCalendarModel = (q: CompetitionQueries, raw: RawParams): Calen
   };
 };
 
-export interface SportModel extends DayModel {
-  /** Pruebas del deporte: sin ninguna, el estado vacío lo dice. */
+const STATUS_ORDER: SessionStatus[] = ["scheduled", "live", "finished"];
+
+export interface ScopedModel extends DayModel {
+  /** Pruebas dentro del alcance de la ficha: sin ninguna, el estado vacío lo dice. */
   totalEvents: number;
   medals: MedalCount;
   rows: SessionCard[];
-  options: { events: Option[]; rounds: Option[] };
+  options: { sports: Option[]; events: Option[]; rounds: Option[]; delegations: Option[]; genders: GenderSlug[]; statuses: SessionStatus[] };
 }
 
-export const buildSportModel = (q: CompetitionQueries, sportId: string, raw: RawParams): SportModel => {
-  const { parseQuery, filterSessions, eventOptions, roundOptions, medalsOfSessions } = createSelectors(q);
-  const query = parseQuery(raw, sportId, CURRENT_DAY);
+/** Calendario de una ficha: deporte, delegación o escenario. Lo fijo va en `scope`, no en la URL. */
+export const buildScopedModel = (q: CompetitionQueries, scope: Scope, raw: RawParams): ScopedModel => {
+  const { parseQuery, filterSessions, eventOptions, roundOptions, finalsOfSessions } = createSelectors(q);
+  const parsed = parseQuery(raw, scope, CURRENT_DAY);
+  const inScope = filterSessions({ day: 0, ...scope });
+  const sportIds = new Set(inScope.flatMap((s) => q.getEvent(s.eventId)?.sportId ?? []));
+
+  // Cada filtro solo ofrece lo que existe con los demás ya aplicados: nunca lleva a un estado vacío.
+  const eventOf = (s: Session) => q.getEvent(s.eventId);
+  const delegationsFor = (base: CompetitionQuery) =>
+    q.listDelegations().filter((d) => filterSessions({ ...base, day: 0, delegationId: d.id }, 0).length > 0);
+  // Una selección que ya no lleva a resultados (URL vieja o compartida) se ignora en vez de vaciar la página.
+  // La delegación va primero: es la que más cambia lo que queda para los demás filtros.
+  const delegationOk = !parsed.delegationId || scope.delegationId || delegationsFor(parsed).some((d) => d.id === parsed.delegationId);
+  const query: CompetitionQuery = delegationOk ? parsed : { ...parsed, delegationId: undefined };
+
+  type Facet = "sport" | "event" | "gender" | "round" | "status";
+  const without = (omit: Facet) =>
+    filterSessions(
+      {
+        ...query,
+        day: 0,
+        sportId: omit === "sport" ? scope.sportId : query.sportId,
+        event: omit === "event" ? undefined : query.event,
+        gender: omit === "gender" ? undefined : query.gender,
+        round: omit === "round" ? undefined : query.round,
+        status: omit === "status" ? undefined : query.status,
+      },
+      0,
+    );
+  const facetSports = new Set(without("sport").flatMap((s) => eventOf(s)?.sportId ?? []));
+  const facetEvents = new Set(
+    without("event").flatMap((s) => {
+      const event = eventOf(s);
+      return event ? [query.sportId ? slug(event.name) : `${event.sportId}--${slug(event.name)}`] : [];
+    }),
+  );
+  const facetRounds = new Set(without("round").map((s) => slug(s.round)));
+  const facetGenders = new Set(without("gender").flatMap((s) => eventOf(s)?.gender ?? []));
+  const facetStatuses = new Set(without("status").map((s) => s.status));
+  const facetDelegations = delegationsFor(query);
   const sessions = filterSessions(query);
+
   return {
-    ...dayModel(q, query, sportId),
-    totalEvents: q.listEvents({ sportId }).length,
-    medals: medalsOfSessions(sessions),
+    ...dayModel(q, query, scope),
+    totalEvents: scope.sportId && !scope.delegationId && !scope.venueId
+      ? q.listEvents({ sportId: scope.sportId }).length
+      : new Set(inScope.map((s) => s.eventId)).size,
+    medals: finalsOfSessions(sessions, scope.delegationId),
     rows: cardsOf(q, sessions),
-    options: { events: eventOptions(sportId), rounds: roundOptions(sportId) },
+    options: {
+      sports: q.listSports().filter((s) => sportIds.has(s.id) && facetSports.has(s.id)).map((s) => ({ value: s.id, label: s.name })),
+      events: eventOptions(query.sportId).filter((o) => facetEvents.has(o.value)),
+      rounds: roundOptions(query.sportId).filter((o) => facetRounds.has(o.value)),
+      delegations: facetDelegations.map((d) => ({ value: d.id, label: d.name })),
+      genders: (["femenino", "masculino"] as const).filter((g) => facetGenders.has(g === "femenino" ? "Femenino" : "Masculino")),
+      statuses: STATUS_ORDER.filter((s) => facetStatuses.has(s)),
+    },
   };
 };

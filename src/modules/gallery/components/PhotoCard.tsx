@@ -13,15 +13,11 @@ interface PhotoCardProps {
   priority?: boolean;
 }
 
-/** Proporción por defecto cuando el medio no declara medidas. */
-const FALLBACK_RATIO = "3 / 4";
+/** Todas las fotos comparten tamaño: se recortan a esta proporción en vez de seguir la del archivo. */
+const RATIO = "3 / 2";
 
 /**
- * Ficha de una foto: la imagen con su proporción real, el título y la fecha.
- *
- * El alto lo decide la proporción del archivo, no una medida fija. Es lo que hace
- * que la rejilla mezcle verticales y horizontales sin recortar el motivo de cada
- * foto — que en una galería es justamente el contenido.
+ * Ficha de una foto: la imagen con proporción fija, el título y la fecha.
  *
  * Lo pulsable es solo la imagen, no la ficha entera: un `<button>` únicamente
  * admite contenido de frase, así que envolver la `<figure>` con su pie sería
@@ -34,11 +30,6 @@ const FALLBACK_RATIO = "3 / 4";
 export const PhotoCard = ({ photo, onOpen, priority }: PhotoCardProps) => {
   const t = useT();
   const { media } = photo;
-  const ratio =
-    media.width && media.height
-      ? `${media.width} / ${media.height}`
-      : FALLBACK_RATIO;
-
   const image = (
     <Image
       src={media.url}
@@ -60,19 +51,20 @@ export const PhotoCard = ({ photo, onOpen, priority }: PhotoCardProps) => {
           type="button"
           onClick={onOpen}
           aria-label={t("gallery.enlarge", { title: photo.title })}
-          style={{ aspectRatio: ratio }}
+          style={{ aspectRatio: RATIO }}
           className={`group ${frame} cursor-pointer hover:border-accent-green`}
         >
           {image}
         </button>
       ) : (
-        <div style={{ aspectRatio: ratio }} className={frame}>
+        <div style={{ aspectRatio: RATIO }} className={frame}>
           {image}
         </div>
       )}
 
       <figcaption className="flex flex-col gap-1">
-        <p className="text-xs leading-4 font-semibold text-neutral-900">
+        {/* Dos líneas fijas: un pie de 3 líneas descuadra la fila de la grilla. */}
+        <p className="line-clamp-2 min-h-12 text-base leading-6 font-semibold text-neutral-900">
           {photo.title}
         </p>
         <time

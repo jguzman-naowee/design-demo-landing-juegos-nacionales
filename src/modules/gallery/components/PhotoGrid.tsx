@@ -19,18 +19,9 @@ interface PhotoGridProps {
 }
 
 /**
- * Rejilla en mampostería con visor y carga por páginas.
- *
- * Está hecha con `columns` de CSS y no con `grid`. Con `grid` habría que fijar
- * filas y las fotos verticales obligarían a recortar; con columnas, el navegador
- * reparte y cada tarjeta mide lo que mida su imagen. El coste es que el orden se
- * lee **por columnas**, no por filas — aceptable en una galería, donde no hay una
- * secuencia que seguir, y descartable en cualquier listado donde sí la haya.
- *
- * La primera página llega renderizada del servidor; las siguientes las trae una
- * Server Action, tanto al pulsar "Ver más fotos" como al llegar al final dentro
- * del visor. Así la galería no se cierra ni salta cuando se sigue navegando con
- * las flechas.
+ * Rejilla con visor y carga por páginas. Llena fila por fila, desde la izquierda
+ * (DC-061); antes era mampostería por columnas y el orden se leía en vertical.
+ * «Ver más fotos» suma la siguiente página dentro del mismo álbum.
  */
 export const PhotoGrid = ({
   photos: allPhotos,
@@ -71,7 +62,7 @@ export const PhotoGrid = ({
 
   return (
     <>
-      <div className="columns-2 gap-6 sm:columns-3 lg:columns-4 [&>*]:mb-6">
+      <div className="grid grid-cols-2 items-start gap-6 sm:grid-cols-3 lg:grid-cols-4">
         {photos.map((photo, index) => (
           <PhotoCard
             key={photo.id}

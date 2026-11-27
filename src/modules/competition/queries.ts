@@ -83,3 +83,6 @@ export const medalsOfAthlete = (athleteId: string): Medal[] =>
 
 export const medalsOfDelegation = (delegationId: string): MedalTableRow =>
   buildMedalTable().find((row) => row.delegationId === delegationId)!;
+
+export { lineupOf, matchSessions, periodsOf } from "./matchDetail";
+export { buildStandings as standingsOf } from "./standings";

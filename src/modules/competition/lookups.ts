@@ -243,3 +243,35 @@ export const resultsOfDelegation = (delegationId: string): Appearance[] =>
 export const standingsOfEvent = buildStandings;
 
 export { athletesOfDelegation, getAthlete, getSport, sportsOfDelegation };
+
+/** Una medalla entregada en un escenario concreto. */
+export interface AwardedMedal {
+  sessionId: string;
+  eventId: string;
+  type: MedalType;
+  delegationId: string;
+  athleteId?: string;
+}
+
+/**
+ * Medallas entregadas en unos escenarios, por sesión: la final y el tercer
+ * puesto de una prueba pueden jugarse en escenarios distintos.
+ */
+export const medalsAtVenues = (venueIds: string[]): AwardedMedal[] =>
+  venueIds.flatMap((venueId) =>
+    listSessions({ venueId }).flatMap((session): AwardedMedal[] => {
+      const result = getResult(session.id);
+      if (!result || !getEvent(session.eventId)?.awardsMedals) return [];
+      const at = { sessionId: session.id, eventId: session.eventId };
+      if (result.kind === "ranking") {
+        return result.entries.flatMap((entry) => {
+          const type = medalOfRanking(session, result, entry.position);
+          return type ? [{ ...at, type, delegationId: entry.delegationId, athleteId: entry.athleteId }] : [];
+        });
+      }
+      return [result.home, result.away].flatMap(({ delegationId }) => {
+        const type = medalOfMatch(session, result, delegationId);
+        return type ? [{ ...at, type, delegationId }] : [];
+      });
+    }),
+  );

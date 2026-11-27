@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Container } from "@/components/UX-UI/Container";
 import { getT } from "@/i18n/server";
 import {
+  getAthlete,
   getFinalDelegation,
   getSport,
   pictogramOfSport,
@@ -52,6 +53,13 @@ const sportBreakdown = () => {
         gold: row.gold,
         silver: row.silver,
         bronze: row.bronze,
+        winners: row.winners.map((winner) => ({
+          type: winner.type,
+          name: winner.athleteId
+            ? (getAthlete(winner.athleteId)?.name ?? winner.athleteId)
+            : undefined,
+          athleteId: winner.athleteId,
+        })),
       });
       sports.set(sport.id, entry);
     }
@@ -123,7 +131,7 @@ export const MedalleroView = async () => {
       title={t("medals.title")}
       description={t("medals.podium")}
     />
-    <Container className="pt-10 pb-24 md:pt-14 md:pb-32">
+    <Container className="pt-10 pb-12 md:pt-14 md:pb-32">
 
       {/* Sin medallas todavía, el encabezado se conserva y el cuerpo es el
           estado vacío. */}

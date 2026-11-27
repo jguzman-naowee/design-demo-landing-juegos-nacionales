@@ -10,7 +10,7 @@ import type { CompetitionEvent, MedalType, Session, SessionStatus } from "./type
 
 export const STATUSES: SessionStatus[] = ["scheduled", "live", "finished"];
 
-const slug = (value: string) =>
+export const slug = (value: string) =>
   value
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -39,19 +39,28 @@ export interface CompetitionQuery {
   status?: SessionStatus;
   /** Slug de la sede. */
   sedeId?: string;
+  /** Escenario. Solo lo fija la ficha del escenario: nunca va en la URL. */
+  venueId?: string;
+}
+
+/** Lo que fija una ficha (deporte, delegación o escenario): va en la ruta, no en la URL. */
+export interface Scope {
+  sportId?: string;
+  delegationId?: string;
+  venueId?: string;
 }
 
 export type RawParams = Partial<Record<"dia" | "deporte" | "prueba" | "genero" | "ronda" | "delegacion" | "estado" | "sede", string>>;
 
-/** Parámetros de la URL a partir de la consulta. `fixedSportId` no se repite: va en la ruta. */
-export const toSearchParams = (query: CompetitionQuery, fixedSportId?: string) => {
+/** Parámetros de la URL a partir de la consulta. Lo que fija la ficha no se repite: va en la ruta. */
+export const toSearchParams = (query: CompetitionQuery, fixed: Scope = {}) => {
   const params = new URLSearchParams({ dia: String(query.day) });
   const entries: [string, string | undefined][] = [
-    ["deporte", fixedSportId ? undefined : query.sportId],
+    ["deporte", fixed.sportId ? undefined : query.sportId],
     ["prueba", query.event],
     ["genero", query.gender],
     ["ronda", query.round],
-    ["delegacion", query.delegationId],
+    ["delegacion", fixed.delegationId ? undefined : query.delegationId],
     ["estado", query.status],
     ["sede", query.sedeId],
   ];
@@ -59,9 +68,11 @@ export const toSearchParams = (query: CompetitionQuery, fixedSportId?: string) =
   return params;
 };
 
-export const hasFilters = (query: CompetitionQuery, fixedSportId?: string) =>
+export const hasFilters = (query: CompetitionQuery, fixed: Scope = {}) =>
   Boolean(
-    (!fixedSportId && query.sportId) || query.event || query.gender || query.round || query.delegationId || query.status || query.sedeId,
+    (!fixed.sportId && query.sportId) ||
+      (!fixed.delegationId && query.delegationId) ||
+      query.event || query.gender || query.round || query.status || query.sedeId,
   );
 
 const eventMatches = (event: CompetitionEvent, value: string, sportFixed: boolean) =>
@@ -95,9 +106,9 @@ export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, 
       .map((round) => ({ value: slug(round), label: round }));
 
   /** Lee la URL. Un valor que no existe se descarta, no rompe la página. */
-  const parseQuery = (raw: RawParams, fixedSportId?: string, defaultDay = 1): CompetitionQuery => {
+  const parseQuery = (raw: RawParams, fixed: Scope = {}, defaultDay = 1): CompetitionQuery => {
     const day = Number(raw.dia);
-    const sportId = fixedSportId ?? (listSports().some((s) => s.id === raw.deporte) ? raw.deporte : undefined);
+    const sportId = fixed.sportId ?? (listSports().some((s) => s.id === raw.deporte) ? raw.deporte : undefined);
     const has = (options: Option[], value?: string) => (value && options.some((o) => o.value === value) ? value : undefined);
     return {
       day: Number.isInteger(day) && day >= 1 && day <= FINAL_DAYS ? day : defaultDay,
@@ -105,9 +116,10 @@ export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, 
       event: has(eventOptions(sportId), raw.prueba),
       gender: raw.genero && Object.hasOwn(GENDERS, raw.genero) ? (raw.genero as GenderSlug) : undefined,
       round: has(roundOptions(sportId), raw.ronda),
-      delegationId: raw.delegacion && getDelegation(raw.delegacion) ? raw.delegacion : undefined,
+      delegationId: fixed.delegationId ?? (raw.delegacion && getDelegation(raw.delegacion) ? raw.delegacion : undefined),
       status: STATUSES.includes(raw.estado as SessionStatus) ? (raw.estado as SessionStatus) : undefined,
       sedeId: SEDES.some((sede) => sede.slug === raw.sede) ? raw.sede : undefined,
+      venueId: fixed.venueId,
     };
   };
 
@@ -119,6 +131,7 @@ export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, 
       gender: query.gender && GENDERS[query.gender],
       delegationId: query.delegationId,
       status: query.status,
+      venueId: query.venueId,
     }).filter((session) => {
       const event = getEvent(session.eventId);
       if (!event) return false;
@@ -129,13 +142,13 @@ export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, 
     });
 
   /** Sesiones del día sin filtros: distingue «día vacío» de «filtros sin resultados». */
-  const countDay = (day: number, sportId?: string) => listSessions({ day, sportId }).length;
+  const countDay = (day: number, fixed: Scope = {}) => listSessions({ day, ...fixed }).length;
 
   /**
    * Medallas que reparten estas sesiones. Una final da oro, plata y bronce (en
    * conjunto, oro y plata); el tercer puesto da el bronce. Con delegación, solo las suyas.
    */
-  const medalsOfSessions = (sessions: Session[], delegationId?: string): MedalCount => {
+  const finalsOfSessions = (sessions: Session[], delegationId?: string): MedalCount => {
     const count: MedalCount = { gold: 0, silver: 0, bronze: 0 };
     for (const session of sessions) {
       if (session.status !== "finished") continue;
@@ -159,9 +172,9 @@ export const createSelectors = ({ getDelegation, getEvent, getResult, getSport, 
     return count;
   };
 
-  /** ¿Alguna sesión reparte medallas en una final? Marca la jornada con la medalla. */
-  const hasFinals = (sessions: Session[]) =>
-    sessions.some((s) => s.round === "Final" && getEvent(s.eventId)?.awardsMedals);
+  /** Finales con medalla de la jornada: solo ellas reparten medallas. */
+  const finalsCount = (sessions: Session[]) =>
+    sessions.filter((s) => s.round === "Final" && getEvent(s.eventId)?.awardsMedals).length;
 
-  return { hasFinals, eventOptions, roundOptions, parseQuery, filterSessions, countDay, medalsOfSessions };
+  return { finalsCount, eventOptions, roundOptions, parseQuery, filterSessions, countDay, finalsOfSessions };
 };

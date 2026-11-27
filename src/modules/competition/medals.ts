@@ -1,6 +1,6 @@
 import { DELEGATIONS } from "./catalog";
 import { EVENTS, MEDALS } from "./fixtures";
-import type { MedalTableRow } from "./types";
+import type { MedalTableRow, MedalType } from "./types";
 
 /**
  * Medallero por delegación. Incluye a todas, con ceros: antes de la primera
@@ -44,6 +44,8 @@ export interface MedalEventRow {
   gold: number;
   silver: number;
   bronze: number;
+  /** Quién ganó cada medalla: el deportista, o sin `athleteId` si fue el conjunto. */
+  winners: { type: MedalType; athleteId?: string }[];
 }
 
 /**
@@ -67,8 +69,10 @@ export const buildMedalsByEvent = (): Map<string, MedalEventRow[]> => {
       gold: 0,
       silver: 0,
       bronze: 0,
+      winners: [],
     };
     row[medal.type] += 1;
+    row.winners.push({ type: medal.type, athleteId: medal.athleteId });
     rows.set(event.id, row);
     byDelegation.set(medal.delegationId, rows);
   }
@@ -79,4 +83,26 @@ export const buildMedalsByEvent = (): Map<string, MedalEventRow[]> => {
       [...rows.values()],
     ]),
   );
+};
+
+/** Medallas de una delegación por deporte; mismo orden que el medallero (oros, platas, bronces). */
+export const medalsBySportOfDelegation = (delegationId: string): (Omit<MedalTableRow, "delegationId"> & { sportId: string })[] => {
+  const eventSport = new Map(EVENTS.map((event) => [event.id, event.sportId]));
+  const rows = new Map<string, Omit<MedalTableRow, "delegationId"> & { sportId: string }>();
+  for (const medal of MEDALS) {
+    const sportId = eventSport.get(medal.eventId);
+    if (medal.delegationId !== delegationId || !sportId) continue;
+    const row = rows.get(sportId) ?? { sportId, gold: 0, silver: 0, bronze: 0, total: 0 };
+    row[medal.type] += 1;
+    row.total += 1;
+    rows.set(sportId, row);
+  }
+  return [...rows.values()].sort((a, b) => b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze);
+};
+
+/** Puesto de la delegación en el medallero general; sin medallas no tiene puesto. */
+export const medalRankOf = (delegationId: string): number | undefined => {
+  const table = buildMedalTable();
+  const index = table.findIndex((row) => row.delegationId === delegationId);
+  return index >= 0 && table[index].total > 0 ? index + 1 : undefined;
 };

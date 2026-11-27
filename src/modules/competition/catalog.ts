@@ -33,10 +33,10 @@ const EXAMPLE_ACCESSIBILITY = [
   "Zona para sillas de ruedas",
 ];
 
-// Nombres de ejemplo: todavía no hay escenarios reales cargados en Bogotá.
+// Nombres provisionales: todavía no hay escenarios reales cargados en Bogotá.
 const venue = (id: string, name: string, locality: string, sportIds: string[]): Venue => ({
   id,
-  name: `${name} (ejemplo)`,
+  name,
   locality,
   accessibility: EXAMPLE_ACCESSIBILITY,
   sportIds,
