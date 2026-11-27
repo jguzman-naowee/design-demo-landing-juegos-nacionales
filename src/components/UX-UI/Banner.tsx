@@ -1,4 +1,5 @@
 import Image, { getImageProps } from "next/image";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -86,6 +87,8 @@ interface BannerProps {
    * líneas finas, donde el WebP a ancho completo se nota suave.
    */
   quality?: 75 | 90;
+  /** Capa decorativa encima de la foto (p. ej. el movimiento de la portada). */
+  children?: ReactNode;
 }
 
 /**
@@ -107,6 +110,7 @@ export const Banner = ({
   priority = false,
   objectPosition = "object-center",
   quality = 75,
+  children,
 }: BannerProps) => (
   <section
     aria-label={label}
@@ -136,6 +140,7 @@ export const Banner = ({
         className={cn("object-cover", objectPosition)}
       />
     )}
+    {children}
   </section>
 );
 

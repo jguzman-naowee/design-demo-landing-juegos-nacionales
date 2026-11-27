@@ -8,6 +8,7 @@ export const Flag = ({ url, width = 32 }: { url?: string; width?: number }) =>
       alt=""
       width={width}
       height={Math.round(width * 0.68)}
+      style={{ width, height: Math.round(width * 0.68) }}
       className="shrink-0 rounded-sm border border-border object-cover"
     />
   ) : null;

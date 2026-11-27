@@ -26,6 +26,16 @@ export const longDayLabel = (locale: Locale, day: number) => {
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
+/** Las piezas de la hoja de calendario: «NOV», «15», «Lunes». */
+export const calendarLeaf = (locale: Locale, day: number) => {
+  const weekday = part(locale, day, { weekday: "long" });
+  return {
+    month: part(locale, day, { month: "short" }).toUpperCase(),
+    day: part(locale, day, { day: "numeric" }),
+    weekday: weekday.charAt(0).toUpperCase() + weekday.slice(1),
+  };
+};
+
 /** Fichas de los días de la final. `hrefOf` arma el enlace de cada día. */
 export const buildDayStrip = (
   t: (key: TranslationKey, values?: Record<string, string | number>) => string,
@@ -33,7 +43,8 @@ export const buildDayStrip = (
   selected: number,
   hrefOf: (day: number) => string,
   countOf: (day: number) => number,
-  hasFinalsOf: (day: number) => boolean = () => false,
+  finalsOf: (day: number) => number = () => 0,
+  sportFocus = false,
 ): DayStripItem[] =>
   Array.from({ length: FINAL_DAYS + PAD_DAYS * 2 }, (_, i) => {
     const day = i + 1 - PAD_DAYS;
@@ -51,7 +62,7 @@ export const buildDayStrip = (
     }
     const count = countOf(day);
     const today = day === CURRENT_DAY;
-    const finals = hasFinalsOf(day);
+    const medals = finalsOf(day);
     const name = `${longDayLabel(locale, day)}${today ? ` (${t("competition.today")})` : ""}`;
     return {
       day,
@@ -60,11 +71,13 @@ export const buildDayStrip = (
       dayNum: part(locale, day, { day: "numeric" }),
       month: part(locale, day, { month: "short" }),
       label: count
-        ? `${name}, ${t(count === 1 ? "competition.events.one" : "competition.events.other", { count })}${finals ? `, ${t("competition.finalsDay")}` : ""}`
+        ? `${name}, ${t(count === 1 ? "competition.events.one" : "competition.events.other", { count })}${medals ? `, ${t(medals === 1 ? "competition.finals.one" : "competition.finals.other", { count: medals })}` : ""}`
         : `${name}, ${t("competition.noEvents")}`,
       active: day === selected,
       hasData: count > 0,
-      hasFinals: finals,
+      inSport: sportFocus && count > 0,
+      finalsCount: medals,
+      finalsLabel: medals ? t(medals === 1 ? "competition.finals.one" : "competition.finals.other", { count: medals }) : undefined,
       todayLabel: today ? t("competition.today") : undefined,
     };
   });

@@ -5,6 +5,13 @@ const INTL_LOCALE: Record<Locale, string> = {
   en: "en-US",
 };
 
+/** Palabras de 3 letras o más con inicial mayúscula; «de», «y» y siglas como «BMX» quedan como están. */
+export const titleCase = (text: string) =>
+  text
+    .split(" ")
+    .map((word) => (word.length >= 3 && /^\p{L}/u.test(word) ? word[0].toUpperCase() + word.slice(1) : word))
+    .join(" ");
+
 /** "12 de marzo de 2026" */
 export const formatDate = (
   value: string | Date,

@@ -11,8 +11,8 @@ interface StatusPillProps {
 }
 
 const TONES: Record<StatusTone, { pill: string; dot?: string }> = {
-  // Verde con punto que late: lo que pasa ahora (DC-008). El texto lo dice igual.
-  live: { pill: "bg-accent-green-strong text-white", dot: "animate-pulse bg-white" },
+  // Verde, sin punto: la etiqueta entera late (DC-065). Con «reducir movimiento» queda quieta.
+  live: { pill: "bg-accent-green-strong text-white motion-safe:animate-pulse" },
   scheduled: { pill: "bg-brand-primary-50 text-brand-primary", dot: "bg-brand-primary" },
   // Lo terminado no compite con lo vigente: gris, sin punto.
   finished: { pill: "bg-surface-muted text-neutral-600" },
@@ -23,7 +23,7 @@ export const StatusPill = ({ tone, className, children }: StatusPillProps) => {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1",
+        "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5",
         "text-2xs font-bold tracking-label uppercase",
         pill,
         className,

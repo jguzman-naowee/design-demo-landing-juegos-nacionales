@@ -183,6 +183,25 @@ export interface Organization {
   website?: string;
 }
 
+/** Entidades con ficha propia. El slug es el de la URL (`/deportes/[slug]`…). */
+export type EntityKind = "sport" | "delegation" | "venue";
+
+/**
+ * Lo editorial de una ficha (E6): lo único que escribe una persona en el CMS.
+ * Lo operativo (pruebas, medallas, horarios) llega por la API de la suite.
+ * Campo vacío = la ficha lo omite; nunca se inventa.
+ */
+export interface EntityEditorial {
+  /** Texto corto, 2-3 líneas. Estructurado, nunca HTML. */
+  description?: RichText;
+  /** `alt` obligatorio, como en todo `Media`. */
+  photo?: Media;
+  /** Solo deportes: cómo se compite (fases, series, eliminatorias). */
+  competitionSystem?: RichText;
+  /** Solo deportes: resumen breve de las reglas, no técnico. */
+  rulesSummary?: RichText;
+}
+
 /*
  * Nota: el catálogo de bloques de página (`Page`, `Block` y sus variantes) vivía
  * aquí. Se retiró junto con `content/blocks`: el CMS Central arranca sirviendo

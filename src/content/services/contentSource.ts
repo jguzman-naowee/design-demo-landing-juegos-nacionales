@@ -3,6 +3,8 @@ import type {
   Author,
   DocumentFile,
   Banner,
+  EntityEditorial,
+  EntityKind,
   Faq,
   Navigation,
   Organization,
@@ -94,6 +96,9 @@ export interface ContentSource {
   getNavigation(location: string, locale?: Locale): Promise<Navigation | null>;
   listFaqs(group?: string, locale?: Locale): Promise<Faq[]>;
   listOrganizations(locale?: Locale): Promise<Organization[]>;
+
+  /** Lo editorial de la ficha de un deporte, delegación o sede. `null` si aún no se ha escrito. */
+  getEntityEditorial(kind: EntityKind, slug: string, locale?: Locale): Promise<EntityEditorial | null>;
 }
 
 export const emptyPage = <T>(limit = 10): Paginated<T> => ({

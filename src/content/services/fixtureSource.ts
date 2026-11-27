@@ -1,6 +1,7 @@
 import {
   fixtureBanners,
   fixtureDocuments,
+  fixtureEntityEditorial,
   fixtureFaqs,
   fixtureNavigation,
   fixtureOrganizations,
@@ -137,5 +138,9 @@ export const fixtureSource: ContentSource = {
 
   async listOrganizations() {
     return fixtureOrganizations;
+  },
+
+  async getEntityEditorial(kind, slug) {
+    return fixtureEntityEditorial[`${kind}:${slug}`] ?? null;
   },
 };

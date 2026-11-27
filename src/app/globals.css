@@ -22,22 +22,22 @@
   /* El header son dos franjas: la barra GOV.CO arriba y la fila principal
      debajo. `--spacing-header` es la suma, y es lo que consume
      `scroll-padding-top` para que un ancla no quede tapada. */
-  /* La fila principal ya no encoge con el scroll (decisión de diseño,
-     2026-08-10): queda en un alto único intermedio entre los 132px que medía
-     desplegada y los 72px de la versión compacta. */
+  /* Alto base de la fila principal. Con scroll baja a 72px (`data-header-compact`,
+     DC-034) y por debajo de `md` ya nace en 72px: ver la consulta en `@layer base`. */
   --spacing-header-gov: 4rem; /* 64px */
   --spacing-header-main: 6.375rem; /* 102px */
   --spacing-header: 10.375rem; /* 166px = 64 + 102 */
 
   /* Calendario y deportes: alto de la tira de días compacta que queda pegada
      bajo el header, y ancho del lateral de filtros. En rem: escalan con el texto. */
-  --spacing-day-strip: 4.25rem; /* 68px: 36px de contenido + 16px de relleno por lado */
+  --spacing-day-strip: 5.75rem; /* 92px: 68px de fichas con franja + 12px de relleno por lado */
   --spacing-filters: 18rem; /* 288px */
 
   /* ── Tipografía ──────────────────────────────────────────────────────── */
   /* Se usa la escala estándar de Tailwind (text-xs…text-7xl). Único token
-     propio: micro-etiquetas por debajo de 12px, que la escala no cubre. */
-  --text-2xs: 0.6875rem; /* 11px — eyebrows, tags, badges */
+     propio: micro-etiquetas con interlínea ajustada. Piso de 12px para todo lo
+     que sea información, no decoración. */
+  --text-2xs: 0.75rem; /* 12px — eyebrows, tags, badges */
   --text-2xs--line-height: 1.35;
 
   /* Título de sección del diseño (display/xsmall). La escala de Tailwind no
@@ -87,6 +87,8 @@
   --color-green-500: #1f8923; /* acción principal */
   --color-green-500-dark: #19701c; /* hover de la acción principal */
   --color-green-400: #6ebc32; /* iconografía de acento */
+  --color-green-100: #d6ecd6; /* franja de medallas del día */
+  --color-green-50: #eaf6ea; /* fondo de días con pruebas del deporte elegido */
   --color-neutral-900: #282834; /* títulos y etiquetas */
   --color-neutral-600: #646587; /* texto secundario */
   --color-neutral-400: #9c9ebf; /* metadatos: fechas, procedencia */
@@ -95,6 +97,7 @@
 
   /* Superficies y bordes de listado: tarjeta de noticia y campos de filtro. */
   --color-surface-muted: #f4f5f9;
+  --color-surface-zebra: #f8f9fc; /* franjas alternas entre secciones de una página */
   --color-border-soft: #e7e9f3;
   --color-border-field: #8788ab;
 
@@ -112,12 +115,9 @@
   /* Superficie translúcida del control de idioma (glass/default). */
   --color-glass-default: rgba(40, 40, 52, 0.3);
 
-  /* Footer: fondo casi negro y las tres franjas grises del remate superior,
-     de la más clara (arriba) a la más oscura. */
-  --color-footer-surface: #151414;
-  --color-footer-ridge-light: #b9b8b8;
-  --color-footer-ridge-mid: #969595;
-  --color-footer-ridge-dark: #626161;
+  /* Footer: banda índigo de MinDeporte y color de los enlaces sobre la tarjeta. */
+  --color-footer-band: #4b5797;
+  --color-footer-link: #2f44a8;
 
   /* Radios del diseño: 20px en contenedores (header, tarjetas, media), 12px en
      controles. */
@@ -132,6 +132,7 @@
   --color-divider: #d8d8da;
   --color-surface: #ffffff;
   --color-surface-alt: #f7f7f8;
+  --color-surface-faint: #fafbfd; /* mitad entre surface-muted y blanco */
   --color-surface-soft: #f7f8fb; /* fondo de días con datos y acordeones colapsados */
   --color-surface-dark: #0c0d10;
 
@@ -140,11 +141,25 @@
   --color-success-50: #e6f4ea;
   --color-warning: #b26a00;
   --color-warning-50: #fdf3e3;
+  /* Cronograma: un color por familia de fase; fuerte con blanco y sobre su claro ≥4.9:1. */
+  --color-para: #2f6b8a;
+  --color-para-50: #e3eef4;
+  --color-phase-intent: #5b6478;
+  --color-phase-intent-50: #eceef3;
+  --color-phase-longlist: #2f5fb3;
+  --color-phase-longlist-50: #e8effa;
+  --color-phase-nominal: #7a3fa0;
+  --color-phase-nominal-50: #f3ecf8;
+  --color-phase-games: #a14a0a;
+  --color-phase-games-50: #fdf0e4;
   --color-danger: #c5221f;
   --color-danger-50: #fce8e6;
 
   /* ── Medallas ────────────────────────────────────────────────────────── */
   --color-medal-gold: #e8b923;
+  --color-medal-gold-soft: #fbeebb; /* etiqueta de medallas del día: arranque del degradado */
+  --color-medal-gold-light: #f6d76e; /* franja de medallas del día: degradado hacia el dorado */
+  --color-medal-gold-ink: #5e4200; /* dorado oscuro para el texto de la etiqueta, 6:1 sobre el fondo claro */
   --color-medal-silver: #c8ccd2;
   --color-medal-bronze: #b06a32;
   /* Bronce para fondo con texto blanco: el base da 4.2:1 y no llega a AA. */
@@ -178,9 +193,9 @@
   --spacing-a11y-ring: 24px;
   --spacing-a11y-ring-hole: 15px;
 
-  /* Muesca que queda cuando la barra se recoge. Estrecha para no estorbar, pero no
-     tanto que no se pueda pulsar en táctil. */
-  --spacing-a11y-notch: 18px;
+  /* Muesca que queda cuando la barra se recoge. En móvil es el estado por defecto,
+     así que mide 28px: lo bastante ancha para el dedo sin tapar contenido. */
+  --spacing-a11y-notch: 28px;
   --spacing-a11y-notch-height: 64px;
 
   /* Desplazamiento con el que la barra sale de pantalla: su ancho más lo que la
@@ -211,7 +226,7 @@
   /* Encabezado de página (`PageHero`): azul del velo y esquinas inferiores. */
   --color-hero-veil: #101844;
   --color-hero-ink: #f1f3ff;
-  --text-hero: 3.75rem; /* 60px */
+  --text-hero: 3rem; /* 48px */
   --text-hero--line-height: 1.05;
   --text-hero-sm: 2.5rem; /* 40px */
   --text-hero-sm--line-height: 1.08;
@@ -220,6 +235,24 @@
 }
 
 @layer base {
+  /* Con scroll la barra GOV.CO ya salió: lo pegado bajo el header solo cuenta la fila compacta. */
+  html[data-header-compact] {
+    --spacing-header: 4.5rem;
+  }
+
+  /* Móvil: fila principal de 72px desde el inicio (la franja GOV.CO suma 64px).
+     `@theme` no admite consultas de medios, y `--spacing-header` es una suma fija. */
+  @media (width < 48rem) {
+    :root {
+      --spacing-header-main: 4.5rem;
+      --spacing-header: 8.5rem;
+    }
+
+    html[data-header-compact] {
+      --spacing-header: 4.5rem;
+    }
+  }
+
   html {
     scroll-behavior: smooth;
     /* Un ancla queda bajo el header sin este offset. El header es fijo y de alto
@@ -283,6 +316,7 @@
     --color-ink-soft: #16181d;
 
     --color-surface-alt: #ffffff;
+    --color-surface-faint: #ffffff;
     --color-surface-soft: #ffffff;
     --color-surface-muted: #ffffff;
 
@@ -397,6 +431,32 @@
 }
 
 @layer utilities {
+  /* Barra de navegación (NavigationProgress). El retraso evita el destello en
+     navegaciones instantáneas; con movimiento reducido queda fija al 90%. */
+  .nav-progress {
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .nav-progress > span {
+    width: 0;
+  }
+  .nav-progress[data-pending] {
+    opacity: 1;
+    transition-delay: 120ms;
+  }
+  .nav-progress[data-pending] > span {
+    animation: nav-progress-grow 8s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms forwards;
+  }
+
+  @keyframes nav-progress-grow {
+    from {
+      width: 0;
+    }
+    to {
+      width: 90%;
+    }
+  }
+
   /* Fila con scroll horizontal sin barra visible (pestañas de día en móvil). */
   .no-scrollbar {
     scrollbar-width: none;
@@ -516,6 +576,23 @@
     }
   }
 
+  /* Panel lateral que entra desde la derecha (filtros del calendario en móvil). */
+  .sheet-right[open] {
+    animation: sheet-right-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sheet-right[open] {
+      animation: none;
+    }
+  }
+
+  @keyframes sheet-right-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -542,6 +619,176 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  /* ── Portada en movimiento (DC-313) ─────────────────────────────────── */
+  /* Portada por capas: el escenario 16:9 copia el `object-cover` de la imagen original. */
+  .hero-layers {
+    container-type: size;
+    --mx: 0;
+    --my: 0;
+  }
+
+  /* Solo la mascota recibe el puntero: el resto deja pasar el hover a las banderas. */
+  .hero-stage {
+    pointer-events: none;
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    width: max(100cqw, calc(100cqh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -35%);
+  }
+
+  /* `--d` es la profundidad de la capa; `--mx`/`--my` (-1…1) los pone el cursor. */
+  .hero-parallax {
+    transform: translate3d(
+      calc(var(--mx) * var(--d) * -0.05cqw),
+      calc(var(--my) * var(--d) * -0.05cqw),
+      0
+    );
+    will-change: transform;
+  }
+
+  /* El zoom del fondo cubre el borde que deja el desplazamiento del cursor. */
+  .hero-bg {
+    scale: 1.1;
+  }
+
+  /* Ken Burns en bucle sobre la imagen; el cursor mueve el contenedor, no choca. */
+  .hero-bg > img {
+    transform-origin: 60% 40%;
+    animation: hero-bg-drift 22s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  @keyframes hero-bg-drift {
+    from {
+      transform: scale(1) translate3d(1.5%, 0.5%, 0);
+    }
+    to {
+      transform: scale(1.12) translate3d(-2.5%, -1.5%, 0);
+    }
+  }
+
+  .hero-piece {
+    animation:
+      var(--hero-in) 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15) var(--delay) both,
+      hero-float var(--float) ease-in-out calc(var(--delay) + 1s) infinite alternate;
+  }
+
+  .hero-in-left {
+    --hero-in: hero-in-left;
+  }
+
+  .hero-in-rise {
+    --hero-in: hero-in-rise;
+  }
+
+  .hero-in-pop {
+    --hero-in: hero-in-pop;
+  }
+
+  @keyframes hero-in-left {
+    from {
+      opacity: 0;
+      transform: translate3d(-12%, 4%, 0) scale(0.96);
+    }
+  }
+
+  @keyframes hero-in-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 45%, 0);
+    }
+  }
+
+  @keyframes hero-in-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.7) rotate(-2deg);
+    }
+  }
+
+  /* `translate` y no `transform`: así no pisa la entrada. */
+  @keyframes hero-float {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 -2.5%;
+    }
+  }
+
+  /* Mascota: respira en reposo; el cambio de pose lo anima `HeroMascot` con Web Animations. */
+  .mascot-breath {
+    animation: mascot-breath 3.8s ease-in-out infinite alternate;
+  }
+
+  @keyframes mascot-breath {
+    to {
+      transform: scale(1.008, 1.016);
+    }
+  }
+
+  /* Destello del guiño: brota, gira y se apaga. */
+  .mascot-twinkle {
+    width: 8%;
+    aspect-ratio: 1;
+    animation: mascot-twinkle 0.9s cubic-bezier(0.3, 0.7, 0.4, 1) 0.25s both;
+  }
+
+  @keyframes mascot-twinkle {
+    0% {
+      opacity: 0;
+      transform: scale(0) rotate(-30deg);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1.15) rotate(20deg);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(0.4) rotate(70deg);
+    }
+  }
+
+  /* Trazos del saludo: tres arcos que se abren junto al ala, escalonados. */
+  .mascot-swoosh {
+    animation: mascot-swoosh 0.8s ease-out calc(0.25s + var(--i) * 0.12s) both;
+  }
+
+  @keyframes mascot-swoosh {
+    0% {
+      opacity: 0;
+      transform: translateX(-30%) scale(0.6);
+    }
+    35% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(40%) scale(1.1);
+    }
+  }
+
+  /* Banderas en cinta: se desvanecen en los bordes en vez de cortarse. */
+  .hero-marquee {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .hero-marquee-track {
+    animation: hero-marquee 70s linear infinite;
+  }
+
+  .hero-marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  @keyframes hero-marquee {
+    to {
+      transform: translate3d(-50%, 0, 0);
     }
   }
 
@@ -612,4 +859,19 @@
     linear-gradient(transparent, var(--color-surface) 70%) bottom / 100% 2rem no-repeat local,
     linear-gradient(color-mix(in srgb, var(--color-ink) 12%, transparent), transparent) top / 100% 0.75rem no-repeat scroll,
     linear-gradient(transparent, color-mix(in srgb, var(--color-ink) 12%, transparent)) bottom / 100% 0.75rem no-repeat scroll;
+}
+
+/* Igual que `scroll-shadow-y`, en horizontal: pestañas y carriles con scroll. */
+@utility scroll-shadow-x {
+  background:
+    linear-gradient(to right, var(--color-surface) 30%, transparent) left / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--color-surface) 30%, transparent) right / 2rem 100% no-repeat local,
+    linear-gradient(to right, color-mix(in srgb, var(--color-ink) 16%, transparent), transparent) left / 0.75rem 100% no-repeat scroll,
+    linear-gradient(to left, color-mix(in srgb, var(--color-ink) 16%, transparent), transparent) right / 0.75rem 100% no-repeat scroll;
+}
+
+/* Pantalla de bloqueo: sin header, footer ni barra. Va sin capa y por `:has` porque
+   la reescritura del proxy deja la URL original y el layout raíz no ve la ruta. */
+html:has([data-lock-screen]) [data-site-chrome] {
+  display: none !important;
 }

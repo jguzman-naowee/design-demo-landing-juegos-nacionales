@@ -312,4 +312,9 @@ export const cmsSource: ContentSource = {
     );
     return unwrapList(response).docs.map(toOrganization);
   },
+
+  // Aún no hay colección de fichas en Payload (E6 del spec): sin contenido editorial.
+  async getEntityEditorial() {
+    return null;
+  },
 };

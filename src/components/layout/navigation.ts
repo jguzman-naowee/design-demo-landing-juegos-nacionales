@@ -36,16 +36,17 @@ const group = (id: string, labelKey: TranslationKey, routes: RouteId[]): NavItem
 
 export const NAV_ITEMS: NavItem[] = [
   group("games", "nav.games", [
+    "enrollmentSchedule",
     "history",
     "venues",
     "delegations",
-    "mascot",
     "documentation",
-    "enrollmentSchedule",
+    "mascot",
   ]),
   // Cada entrada lleva subtítulo (`hintKey`): son las secciones de datos en vivo.
   group("competition", "nav.competition", ["scheduleResults", "medals", "sports", "athletes"]),
   { id: "news", labelKey: "nav.news", entry: entry("news") },
+  { id: "volunteers", labelKey: "nav.volunteers", entry: entry("volunteers") },
   // El Directorio va primero, para orientar hacia la organización antes que al soporte.
   group("support", "nav.techSupport", SHOW_DIRECTORY ? ["directory", "support"] : ["support"]),
 ];

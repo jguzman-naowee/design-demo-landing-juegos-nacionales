@@ -1,7 +1,9 @@
 import { DEFAULT_LOCALE } from "@/i18n/locales";
+import { titleCase } from "@/lib/format";
 import type {
   Banner,
   DocumentFile,
+  EntityEditorial,
   Faq,
   Navigation,
   Organization,
@@ -137,11 +139,11 @@ export const fixturePosts: Post[] = [
     excerpt:
       "El compromiso de Colombia con sus atletas para ofrecerles los mejores eventos es el impulso con el que avanzan la planeación y organización de los XXIII Juegos Deportivos Nacionales y VII Paranacionales.",
     hero: {
-      id: "media-noticia-1",
-      url: "/Media/Noticias/noticia-1.png",
-      alt: "Comité organizador de los Juegos reunido tras la visita técnica",
-      width: 1416,
-      height: 898,
+      id: "media-escenario-estadio",
+      url: "/images/escenarios/prueba-estadio.jpg",
+      alt: "Estadio de cubierta blanca y torre de iluminación, uno de los escenarios proyectados para los Juegos",
+      width: 1000,
+      height: 666,
     },
     content: plain(
       lead("Sincelejo, mayo 16 de 2025"),
@@ -310,8 +312,11 @@ const FIXTURE_INSTRUCTIVES: [string, string, keyof typeof SPORT_KINDS][] = [
  * documentos (hoy, el modelo de la final en `modules/competition`).
  */
 export const INSTRUCTIVE_SPORTS = FIXTURE_INSTRUCTIVES.map(
-  ([slug, name, kind]) => ({ slug, name, isTeam: kind === "conjunto" }),
+  ([slug, name, kind]) => ({ slug, name: titleCase(name), isTeam: kind === "conjunto" }),
 );
+
+/** Cinco deportes publican el instructivo base y, aparte, su modificación (que es el `<slug>.pdf`). */
+const WITH_AMENDMENT = new Set(["ajedrez", "atletismo", "baloncesto-3x3", "boxeo", "ciclismo-MTB"]);
 
 /**
  * Los PDF se sirven desde `public/instructivos/` y NO desde `/documentos/`, que
@@ -319,13 +324,17 @@ export const INSTRUCTIVE_SPORTS = FIXTURE_INSTRUCTIVES.map(
  * el enlace tiene que abrir.
  */
 export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
-  ([file, sport, kind], index) => ({
+  ([file, rawSport, kind], index) => {
+    const sport = titleCase(rawSport);
+    return {
     id: `instructive-${index + 1}`,
     // El deporte va primero: es lo que se busca con la vista y lo que distingue
     // una fila de otra. Empezando por «Instructivo de competencia» las 52 filas
     // arrancaban igual y había que leer hasta la mitad para saber cuál era.
     title: `${sport} - Instructivo de competencia 2027`,
-    url: `/instructivos/${file}.pdf`,
+    url: WITH_AMENDMENT.has(file)
+      ? `/instructivos/instructivo-competencia-jdn-2027-${file.toLowerCase()}.pdf`
+      : `/instructivos/${file}.pdf`,
     publishedAt: "2026-08-11T12:00:00.000Z",
     group: { ...DOCUMENT_GROUPS.instructivos },
     category: { ...SPORT_KINDS[kind] },
@@ -334,7 +343,8 @@ export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
     sportSlug: file,
     sportName: sport,
     locale: DEFAULT_LOCALE,
-  }),
+  };
+  },
 );
 
 
@@ -420,19 +430,68 @@ const PHOTO_ALBUMS: Taxonomy[] = [
  * —y el `alt`, mintiendo a quien no la ve—.
  */
 const GALLERY_SOURCES = [
+  // Fotos de stock (Pexels, licencia libre) de deportes, mientras llegan las de los Juegos.
+  {
+    id: "pexels-natacion",
+    url: "/images/galeria/natacion.jpg",
+    title: "Natación en competencia",
+    alt: "Nadador de estilo libre con gorro rojo avanzando entre salpicaduras, junto a una línea de corcho amarilla y roja",
+    width: 1200,
+    height: 1800,
+  },
+  {
+    id: "pexels-atletismo",
+    url: "/images/galeria/atletismo.jpg",
+    title: "Atletismo en pista",
+    alt: "Atleta corriendo una curva de la pista roja de un estadio con las tribunas vacías al fondo",
+    width: 1200,
+    height: 1800,
+  },
+  {
+    id: "pexels-ciclismo",
+    url: "/images/galeria/ciclismo.jpg",
+    title: "Ciclismo en ruta",
+    alt: "Pelotón de ciclistas con camisetas rojas y blancas pedaleando por una carretera junto a colinas",
+    width: 1200,
+    height: 836,
+  },
+  {
+    id: "pexels-baloncesto",
+    url: "/images/galeria/baloncesto.jpg",
+    title: "Baloncesto 3x3",
+    alt: "Jugador de espaldas con camiseta azul número 10 sostiene el balón detrás de la cabeza en una cancha exterior",
+    width: 1200,
+    height: 800,
+  },
+  {
+    id: "pexels-boxeo",
+    url: "/images/galeria/boxeo.jpg",
+    title: "Boxeo",
+    alt: "Dos boxeadores con casco y guantes intercambian golpes dentro del cuadrilátero",
+    width: 1200,
+    height: 800,
+  },
+  {
+    id: "pexels-futbol",
+    url: "/images/galeria/futbol.jpg",
+    title: "Fútbol",
+    alt: "Dos jugadores, uno de rojo y otro de azul, disputan el balón sobre el césped",
+    width: 1200,
+    height: 900,
+  },
+  {
+    id: "pexels-pesas",
+    url: "/images/galeria/pesas.jpg",
+    title: "Levantamiento de pesas",
+    alt: "Deportista levantando una barra con discos rojos y verdes por encima de la cabeza durante un intento",
+    width: 1200,
+    height: 1800,
+  },
   {
     id: "media-gallery-1",
     url: "/Media/Noticias/noticia-2.png",
     title: "Comunicado oficial del Ministerio del Deporte",
     alt: "Pieza gráfica con el texto Comunicado oficial del Ministerio del Deporte",
-    width: 1416,
-    height: 898,
-  },
-  {
-    id: "media-gallery-2",
-    url: "/Media/Noticias/noticia-1.png",
-    title: "Visita técnica del comité organizador",
-    alt: "Comité organizador de los Juegos reunido tras la visita técnica",
     width: 1416,
     height: 898,
   },
@@ -574,3 +633,61 @@ export const fixtureOrganizations: Organization[] = [
     description: "Organismo rector del deporte paralímpico en el país.",
   },
 ];
+
+/**
+ * Lo editorial de las fichas, por `tipo:slug`. PROVISIONAL: textos generales de
+ * 10 deportes, hasta que el Ministerio los redacte en el CMS. Sin entrada, la ficha
+ * muestra solo lo operativo y el estado vacío de cada sección.
+ */
+export const fixtureEntityEditorial: Record<string, EntityEditorial> = {
+  "sport:atletismo": {
+    description: plain("Reúne carreras, saltos y lanzamientos que se miden en tiempo, distancia o altura. Se compite en pista y en campo, por categorías de edad y rama."),
+    competitionSystem: plain("Las carreras se disputan por series y una final; los saltos y lanzamientos, por intentos, y gana la mejor marca."),
+    rulesSummary: plain("Gana quien logra el mejor tiempo, altura o distancia. Una salida adelantada o pisar la línea puede invalidar el intento."),
+  },
+  "sport:natacion-carreras": {
+    description: plain("Pruebas de velocidad y fondo en piscina, en los cuatro estilos: libre, espalda, pecho y mariposa, además de relevos y combinados."),
+    competitionSystem: plain("Cada prueba tiene series clasificatorias, semifinales y una final."),
+    rulesSummary: plain("Gana quien toca primero la pared, nadando el estilo de la prueba."),
+  },
+  "sport:ciclismo-ruta": {
+    description: plain("Pruebas en carretera, en línea y contrarreloj. Gana quien cruza primero la meta o quien marca el mejor tiempo en la ruta."),
+    competitionSystem: plain("Se corre en una sola jornada por categoría: en línea, por orden de llegada; contrarreloj, por el mejor tiempo."),
+    rulesSummary: plain("El casco es obligatorio y se debe seguir el recorrido marcado."),
+  },
+  "sport:ciclismo-pista": {
+    description: plain("Se corre en velódromo, en pruebas de velocidad, persecución y puntos. Cada prueba se define por tiempo o por posición de llegada."),
+    competitionSystem: plain("Rondas de clasificación y finales dentro del velódromo."),
+    rulesSummary: plain("El casco es obligatorio; el resultado sale del tiempo o de la posición de llegada."),
+  },
+  "sport:baloncesto-5x5": {
+    description: plain("Dos equipos de cinco jugadores se enfrentan en cuatro tiempos. Gana el que anota más puntos al terminar el partido."),
+    competitionSystem: plain("Fase de grupos y luego eliminatorias hasta la final."),
+    rulesSummary: plain("Cuatro tiempos de diez minutos, con cinco jugadores por equipo en cancha."),
+  },
+  "sport:baloncesto-3x3": {
+    description: plain("Versión corta del baloncesto: tres jugadores por equipo y una sola canasta, en un partido breve."),
+    competitionSystem: plain("Fase de grupos y eliminatorias hasta la final."),
+    rulesSummary: plain("Se juega en media cancha con un solo aro; gana quien llega a 21 puntos o tiene más al cerrar los diez minutos."),
+  },
+  "sport:futbol": {
+    description: plain("Dos equipos se enfrentan en dos tiempos. Tras una fase de grupos, los mejores avanzan a las eliminatorias hasta la final."),
+    competitionSystem: plain("Fase de grupos y eliminatorias hasta la final."),
+    rulesSummary: plain("Dos tiempos de 45 minutos, con once jugadores por equipo."),
+  },
+  "sport:judo": {
+    description: plain("Deporte de combate por categorías de peso. Gana quien proyecta a su rival, lo inmoviliza o suma más ventaja en el tiempo reglamentario."),
+    competitionSystem: plain("Cuadros de eliminación por categoría de peso, con final y combate por el bronce."),
+    rulesSummary: plain("Los combates se ganan por proyección, inmovilización o por la mayor ventaja al terminar el tiempo."),
+  },
+  "sport:boxeo": {
+    description: plain("Combate por categorías de peso, en asaltos de tiempo fijo. Se define por puntos o por decisión del árbitro."),
+    competitionSystem: plain("Cuadros de eliminación por categoría de peso hasta la final."),
+    rulesSummary: plain("Combates en asaltos de tiempo fijo; se puntúan los golpes limpios y se prohíben los golpes bajos."),
+  },
+  "sport:voleibol-coliseo": {
+    description: plain("Dos equipos separados por una red buscan que el balón toque el piso rival. Se juega al mejor de cinco sets."),
+    competitionSystem: plain("Fase de grupos y eliminatorias hasta la final."),
+    rulesSummary: plain("Gana el equipo que se lleva tres sets de cinco."),
+  },
+};

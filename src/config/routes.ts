@@ -38,6 +38,8 @@ export const ROUTES = {
   athletes: { href: "/deportistas", labelKey: "nav.athletes", hintKey: "nav.athletes.hint" },
 
   news: { href: "/noticias", labelKey: "nav.news" },
+  volunteers: { href: "/voluntarios", labelKey: "nav.volunteers" },
+  volunteerSignup: { href: "/voluntarios/inscripcion", labelKey: "page.volunteerSignup" },
 
   // Soporte técnico
   directory: { href: "/soporte?seccion=directorio", labelKey: "nav.directory" },
@@ -47,28 +49,8 @@ export const ROUTES = {
   gallery: { href: "/galeria", labelKey: "page.gallery" },
   sportsManuals: { href: "/reglamento", labelKey: "page.sportsManuals" },
 
-  // Pendientes: enlazadas desde el pie o desde el texto de `/soporte`.
+  // Pendientes: enlazadas desde el texto de `/soporte`.
   tutorials: { href: "/tutoriales", labelKey: "page.tutorials", pending: true },
-  committee: { href: "/comite", labelKey: "footer.committee.general", pending: true },
-  committeeHistory: { href: "/comite/historia", labelKey: "footer.committee.history", pending: true },
-  committeePresident: { href: "/comite/presidente", labelKey: "footer.committee.president", pending: true },
-  committeeFederations: { href: "/comite/federaciones", labelKey: "footer.committee.federations", pending: true },
-  committeeCycle: { href: "/comite/ciclo-olimpico", labelKey: "footer.committee.cycle", pending: true },
-  olympismEducation: { href: "/olimpismo/educacion", labelKey: "footer.olympism.education", pending: true },
-  olympismAcademy: { href: "/olimpismo/academia", labelKey: "footer.olympism.academy", pending: true },
-  olympismCoubertin: {
-    href: "/olimpismo/pierre-de-coubertin",
-    labelKey: "footer.olympism.coubertin",
-    pending: true,
-  },
-  programmesAthletes: { href: "/programas/atletas", labelKey: "footer.programmes.athletes", pending: true },
-  programmesEquity: { href: "/programas/equidad", labelKey: "footer.programmes.equity", pending: true },
-  programmesSustainability: {
-    href: "/programas/sostenibilidad",
-    labelKey: "footer.programmes.sustainability",
-    pending: true,
-  },
-  programmesValues: { href: "/programas/valores", labelKey: "footer.programmes.values", pending: true },
 } as const satisfies Record<string, RouteDef>;
 
 export type RouteId = keyof typeof ROUTES;

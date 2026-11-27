@@ -38,7 +38,7 @@ export const PageHero = ({
 }: PageHeroProps) => (
   <header
     className={cn(
-      "page-hero-fallback relative flex min-h-[412px] items-end overflow-hidden rounded-b-hero-sm pt-14 md:min-h-[432px] md:rounded-b-hero lg:min-h-[440px] lg:pt-16 xl:min-h-[456px] xl:pt-20",
+      "page-hero-fallback relative flex min-h-[272px] items-end overflow-hidden rounded-b-hero-sm pt-14 md:min-h-[285px] md:rounded-b-hero lg:min-h-[290px] lg:pt-16 xl:min-h-[301px] xl:pt-20",
       HEADER_OVERLAP,
       className,
     )}
@@ -54,7 +54,7 @@ export const PageHero = ({
     />
     <div aria-hidden className="page-hero-scrim absolute inset-0" />
 
-    <Container className="relative flex flex-col gap-3.5 pb-8 md:gap-5 md:pb-14">
+    <Container className="relative flex flex-col gap-3.5 pb-5 md:gap-5 md:pb-6">
       <Breadcrumb items={crumbs} tone="inverse" />
       <h1 className="text-hero-sm tracking-[-0.01em] text-balance text-white md:text-hero">
         <span className="font-extrabold">{title}</span>
@@ -66,7 +66,7 @@ export const PageHero = ({
         )}
       </h1>
       {description && (
-        <p className="max-w-160 text-base leading-normal text-pretty text-hero-ink md:text-[1.1875rem]">
+        <p className="max-w-160 text-base leading-normal text-pretty text-hero-ink md:max-w-4xl xl:max-w-5xl">
           {description}
         </p>
       )}

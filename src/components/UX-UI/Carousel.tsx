@@ -11,9 +11,11 @@ interface CarouselProps {
   /** Nombre del carrusel para lectores de pantalla. */
   label: string;
   className?: string;
+  /** Primera y última foto alineadas con el contenido del sitio; el carril sigue a sangre. */
+  aligned?: boolean;
 }
 
-/** Tamaño del punto según su distancia a la diapositiva activa. */
+/** Tamaño del punto según su distancia a la diapositiva activa. La zona de toque es el botón. */
 const dotSize = (distance: number) => {
   if (distance === 0) return "h-2 w-6 bg-neutral-900";
   if (distance === 1) return "size-2 bg-glass-default";
@@ -49,7 +51,12 @@ interface Metrics {
  * diapositiva y el hueco entre dos los decide quien la pinta, y el recorrido
  * disponible depende del ancho de la ventana.
  */
-export const Carousel = ({ slides, label, className }: CarouselProps) => {
+export const Carousel = ({
+  slides,
+  label,
+  className,
+  aligned,
+}: CarouselProps) => {
   const t = useT();
   const track = useRef<HTMLUListElement>(null);
   // Se parte de una posición por diapositiva y la medición lo corrige al montar.
@@ -131,8 +138,17 @@ export const Carousel = ({ slides, label, className }: CarouselProps) => {
       <div className="relative w-full">
         <ul
           ref={track}
-          // px/scroll-px: margen en el primer y último tramo; el snap lo respeta (DC-003).
-          className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-4 scroll-px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          // px/scroll-px de 40px: el margen sigue al contenido, así el borde derecho solo se ve al llegar a la última.
+          // Foco y nombre: sin ellos quien navega con teclado no puede desplazar el carril.
+          tabIndex={0}
+          aria-label={t("carousel.track", { label })}
+          className={cn(
+            "flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+            // Con `aligned` el margen es el del contenido del sitio (Container): px-5 / md:px-8 más lo que sobra a cada lado.
+            aligned
+              ? "[--g:1.25rem] md:[--g:2rem] px-[max(var(--g),calc((100%-var(--container-site))/2+var(--g)))] scroll-px-[max(var(--g),calc((100%-var(--container-site))/2+var(--g)))]"
+              : "px-10 scroll-px-10",
+          )}
         >
           {slides.map((slide, index) => (
             <li
@@ -146,7 +162,10 @@ export const Carousel = ({ slides, label, className }: CarouselProps) => {
               // que el navegador devolvía el scroll al anclaje anterior y ese trozo
               // no había forma de verlo.
               className="shrink-0 snap-start last:snap-end"
-              aria-label={t("carousel.slide", { index: index + 1, total: slides.length })}
+              aria-label={t("carousel.slide", {
+                index: index + 1,
+                total: slides.length,
+              })}
             >
               {slide}
             </li>
@@ -173,23 +192,29 @@ export const Carousel = ({ slides, label, className }: CarouselProps) => {
 
       {/* Un control por posición alcanzable, no por diapositiva. */}
       {scrollable && (
-        <div className="flex items-center gap-2 rounded-full border border-white/30 bg-white/40 px-2 py-1.5 backdrop-blur-[8px]">
+        <div className="flex items-center rounded-full border border-white/30 bg-white/40 px-1 py-0.5 backdrop-blur-[8px]">
           {Array.from({ length: positions }, (_, index) => (
             <button
               key={index}
               type="button"
               onClick={() => scrollToPosition(index)}
-              aria-label={t("carousel.goTo", { index: index + 1, total: positions })}
+              aria-label={t("carousel.goTo", {
+                index: index + 1,
+                total: positions,
+              })}
               aria-current={index === active || undefined}
-              // El área pulsable es el hueco entero —el punto llega a medir 4px— y
-              // se consigue con relleno, no agrandando el punto: `before` estira el
-              // objetivo sin tocar lo que se ve.
-              className={cn(
-                "relative cursor-pointer rounded-full transition-all duration-200",
-                "before:absolute before:-inset-2 before:content-['']",
-                dotSize(Math.abs(index - active)),
-              )}
-            />
+              // El botón mide 24px como mínimo (WCAG 2.5.8) y el punto va dentro: el
+              // objetivo no depende de lo que se ve, y los vecinos no se pisan.
+              className="flex h-6 min-w-6 cursor-pointer items-center justify-center"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "rounded-full transition-all duration-200",
+                  dotSize(Math.abs(index - active)),
+                )}
+              />
+            </button>
           ))}
         </div>
       )}
@@ -231,17 +256,20 @@ const CarouselControl = ({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      aria-label={t(direction === "prev" ? "carousel.previous" : "carousel.next")}
+      aria-label={t(
+        direction === "prev" ? "carousel.previous" : "carousel.next",
+      )}
       className={cn(
-        "absolute top-1/2 flex size-8 -translate-y-1/2 items-center justify-center",
+        "absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center",
         "rounded-lg bg-surface text-neutral-900 shadow-[0_1px_4px_rgba(40,40,52,0.2)]",
         "transition-[background-color,opacity] duration-150",
         "not-disabled:cursor-pointer not-disabled:hover:bg-surface-alt",
-        "disabled:opacity-40",
+        // Más tenue pero legible: a 40% se perdía contra la foto.
+        "disabled:opacity-60",
         className,
       )}
     >
-      <Icon aria-hidden className="size-4" />
+      <Icon aria-hidden className="size-5" />
     </button>
   );
 };

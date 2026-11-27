@@ -33,9 +33,9 @@ const GUTTER = "px-5 md:px-8 lg:px-12";
  * 2. Fila principal (102px, blanca, esquinas inferiores redondeadas): logos del
  *    evento, menú y acción principal.
  *
- * Queda fija y de alto constante. Antes la fila encogía de 132px a 72px con el
- * scroll; diseño pidió un único tamaño intermedio (2026-08-10), así que el alto no
- * cambia con el scroll (el listener de abajo solo marca la sombra). Ocupa el ancho completo del viewport (ver
+ * Con scroll la barra GOV.CO sale y la fila principal queda fija y se compacta de
+ * 102 a 72px (DC-034, DC-035; antes de 2026-11 el alto no cambiaba). Ocupa el
+ * ancho completo del viewport (ver
  * `GUTTER`), no la columna de `Container`. Sigue siendo Client Component por el
  * menú móvil y el control de idioma.
  */
@@ -62,26 +62,39 @@ export const Header = () => {
 
   const onMenuFolded = useCallback(() => setMenuFolded(true), []);
 
-  // Marca en <html> si hay scroll: arriba del todo el header va sin sombra (DC-015).
+  // Marca en <html> el scroll: sin sombra arriba del todo (DC-015) y fila compacta al bajar (DC-034).
   useEffect(() => {
     const root = document.documentElement;
-    const sync = () => root.toggleAttribute("data-scrolled", window.scrollY > 0);
+    const sync = () => {
+      root.toggleAttribute("data-scrolled", window.scrollY > 0);
+      // Histéresis: al compactar la fila el documento encoge y sin margen parpadearía.
+      const compact = root.hasAttribute("data-header-compact");
+      if (!compact && window.scrollY > 96) root.setAttribute("data-header-compact", "");
+      else if (compact && window.scrollY < 24) root.removeAttribute("data-header-compact");
+    };
     sync();
     window.addEventListener("scroll", sync, { passive: true });
     return () => {
       window.removeEventListener("scroll", sync);
       root.removeAttribute("data-scrolled");
+      root.removeAttribute("data-header-compact");
     };
   }, []);
 
+  // `top` negativo: la barra GOV.CO sale con el scroll y la fila principal se queda fija (DC-035).
   return (
-    <header className="sticky top-0 z-40">
+    <header
+      data-site-chrome
+      className="sticky top-[calc(var(--spacing-header-gov)*-1)] z-40"
+    >
       {/* ── Barra GOV.CO ─────────────────────────────────────────────────── */}
       <div className="h-header-gov bg-dark-blue-500">
         <div className={cn("flex h-full items-center justify-between", GUTTER)}>
           <Link
             href="https://www.gov.co"
             aria-label={t("header.govCo")}
+            // La franja mide 64px: el enlace ocupa 44 para que el toque no dependa del logo.
+            className="flex min-h-11 items-center"
           >
             <Image
               src="/Media/Logos/gov-co.png"
@@ -115,7 +128,7 @@ export const Header = () => {
       >
         <div
           className={cn(
-            "h-header-main flex items-center justify-between gap-4 xl:gap-8",
+            "h-header-main flex items-center justify-between gap-4 transition-[height] duration-200 motion-reduce:transition-none xl:gap-8 [html[data-header-compact]_&]:h-[4.5rem]",
             GUTTER,
           )}
         >
@@ -131,7 +144,7 @@ export const Header = () => {
               width={161}
               height={81}
               priority
-              className="h-11 w-auto sm:h-[52px] lg:h-11 xl:h-[52px]"
+              className="h-11 w-auto transition-[height] duration-200 motion-reduce:transition-none sm:h-[52px] lg:h-11 xl:h-[52px] [html[data-header-compact]_&]:h-9 sm:[html[data-header-compact]_&]:h-9 lg:[html[data-header-compact]_&]:h-9 xl:[html[data-header-compact]_&]:h-9"
             />
             <span aria-hidden className="h-6 w-px shrink-0 bg-dark-blue-100" />
             <Image
@@ -140,7 +153,7 @@ export const Header = () => {
               width={1009}
               height={838}
               priority
-              className="h-11 w-auto sm:h-[52px] lg:h-11 xl:h-[52px]"
+              className="h-11 w-auto transition-[height] duration-200 motion-reduce:transition-none sm:h-[52px] lg:h-11 xl:h-[52px] [html[data-header-compact]_&]:h-9 sm:[html[data-header-compact]_&]:h-9 lg:[html[data-header-compact]_&]:h-9 xl:[html[data-header-compact]_&]:h-9"
             />
           </Link>
 

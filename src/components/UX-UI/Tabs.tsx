@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { TabsScroller } from "./TabsScroller";
 
 export interface TabItem {
   label: string;
@@ -24,14 +25,14 @@ interface TabsProps {
  * página, no para navegación entre vistas.
  *
  * Server Component: el estado activo lo decide quien renderiza, comparando con la
- * URL actual.
+ * URL actual. Solo el carril (`TabsScroller`) es cliente, por el scroll a la activa.
  */
 export const Tabs = ({ items, label, className }: TabsProps) => (
   <nav
     aria-label={label}
     className={cn("border-b border-dark-blue-100", className)}
   >
-    <ul className="flex items-end gap-0">
+    <TabsScroller>
       {items.map((item) => (
         <li key={item.href}>
           <Link
@@ -56,6 +57,6 @@ export const Tabs = ({ items, label, className }: TabsProps) => (
           </Link>
         </li>
       ))}
-    </ul>
+    </TabsScroller>
   </nav>
 );

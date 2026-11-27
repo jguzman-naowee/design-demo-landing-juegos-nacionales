@@ -1,119 +1,140 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/UX-UI/Container";
-import { ROUTES } from "@/config/routes";
-import { FooterRidge } from "./FooterRidge";
-import { FOOTER_COLUMNS, SOCIAL_LINKS } from "./footerNavigation";
 import { getT } from "@/i18n/server";
+import { AllySection } from "./AllySection";
+import {
+  CONTACT_BLOCKS,
+  CONTACT_EMAILS,
+  FOOTER_TITLE,
+  LEGAL_LINKS,
+  NAOWEE_URL,
+  SOCIAL_LINKS,
+} from "./footerNavigation";
 
 /**
- * Pie del sitio: aliado estratégico (COC), columnas de enlaces
- * institucionales, redes y aviso de derechos.
+ * Footer estándar de MinDeporte: tarjeta que sobresale de la banda índigo y
+ * franja GOV.CO. Solo cambian el título y el segundo logo.
  *
- * Server Component. Las columnas salen de `footerNavigation.ts`; los `href`, de `config/routes`.
+ * `mt-4` mantiene el aire que otras vistas compensan con `-mb-4`.
  */
 export const Footer = async () => {
   const t = await getT();
 
   return (
-  // Una sola caja con fondo, y el remate como capa absoluta encima. Mientras
-  // fueron hermanos en el flujo, entre los dos quedaba una hairline de la página
-  // en cuanto las alturas no caían en píxel entero. Así no hay borde que casar.
-  // El fondo tapa 2px de página arriba, donde arranca la capa clara: invisible.
-  // `mt-4`: 16px de aire por encima, con el fondo de la página, separando el
-  // remate de la sección anterior.
-  <footer className="relative mt-4 bg-footer-surface text-white">
-    <FooterRidge className="absolute inset-x-0 top-0" />
+    <div className="mt-4" data-site-chrome>
+      <AllySection />
 
-    {/* Deja libre el alto del remate. */}
-    <div className="pt-26 md:pt-44">
-      {/* El bloque logo + columnas se centra como conjunto en vez de estirarse:
-          con `flex-1` en las columnas, el sobrante caía todo a la derecha y
-          "Redes" quedaba a media pantalla del borde. */}
-      <Container className="flex flex-col gap-12 pb-10 md:flex-row md:justify-center md:gap-16 md:pb-16">
-        {/*
-          Las dos versiones del logo apiladas: la blanca visible y la de color
-          encima, que aparece al pasar el ratón. Se cruzan con `opacity`, no
-          cambiando el `src`: así la de color ya está descargada cuando toca
-          mostrarla y no hay parpadeo la primera vez.
+      <footer>
+        {/* El degradado duro hace que la tarjeta nazca sobre el blanco y caiga en la banda. */}
+        <div className="bg-[linear-gradient(to_bottom,#fff_0,#fff_48px,var(--color-footer-band)_48px)] pb-10 md:bg-[linear-gradient(to_bottom,#fff_0,#fff_80px,var(--color-footer-band)_80px)] md:pb-18">
+          <Container className="pt-6 md:pt-12">
+            <div className="flex flex-col gap-10 rounded-2xl bg-[#fdfdfd] p-5 text-neutral-900 shadow-[0_8px_32px_rgba(24,30,71,0.18)] md:p-14">
+              <div className="flex flex-col-reverse gap-10 md:flex-row md:items-start md:justify-between">
+                <div className="flex min-w-0 flex-col gap-6 md:flex-1">
+                  <h2 className="text-2xl leading-8 font-bold text-blue-900 md:text-[32px] md:leading-10">
+                    {FOOTER_TITLE}
+                  </h2>
+                  <div className="flex flex-col gap-4 text-[15px] leading-6 md:text-base">
+                    {CONTACT_BLOCKS.map((block) => (
+                      <p key={block.title} className="flex flex-col">
+                        <strong>{block.title}</strong>
+                        {block.lines.map((line) => (
+                          <span key={line}>{line}</span>
+                        ))}
+                      </p>
+                    ))}
+                    {CONTACT_EMAILS.map(({ label, email }) => (
+                      <p key={email} className="flex flex-col md:block">
+                        <strong>{label}:</strong>{" "}
+                        <a
+                          href={`mailto:${email}`}
+                          className="inline-block py-2.5 break-words text-footer-link hover:text-blue-900 hover:underline"
+                        >
+                          {email}
+                        </a>
+                      </p>
+                    ))}
+                  </div>
+                </div>
 
-          Solo la blanca lleva `alt` — la de color es la misma información, y
-          anunciarla dos veces sobra.
-        */}
-        {/*
-          El `::after` amplía 20px el área que dispara el hover sin tocar la
-          maquetación: es absoluto, así que no ocupa espacio ni desplaza nada.
-          Un `padding` mayor sí movería el logo respecto a las columnas.
-        */}
-        <div className="flex shrink-0 flex-col gap-2 self-start">
-          <h2 className="text-xl leading-6 font-bold">{t("footer.ally")}</h2>
-        <div className="group relative h-auto w-30 after:absolute after:-inset-5 after:content-['']">
-          <Image
-            src="/Media/Logos/colombia-olimpico-footer.svg"
-            alt={t("footer.logo")}
-            width={123}
-            height={99}
-            className="h-auto w-full transition-opacity duration-300 group-hover:opacity-0"
-          />
-          <Image
-            src="/Media/Logos/colombia-olimpico-color.svg"
-            alt=""
-            aria-hidden
-            width={123}
-            height={99}
-            className="absolute inset-0 h-auto w-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          />
-        </div>
-        </div>
+                <div className="flex shrink-0 items-center gap-4 md:gap-6">
+                  <Image
+                    src="/Media/Logos/deporte-ministerio.svg"
+                    alt="Ministerio del Deporte"
+                    width={116}
+                    height={96}
+                    className="h-16 w-auto md:h-24"
+                  />
+                  <span aria-hidden className="h-14 w-px bg-dark-blue-100 md:h-22" />
+                  <Image
+                    src="/Media/Logos/Juegos-deportivos-nacionales-paranacionales.png"
+                    alt={t("footer.eventLogo")}
+                    width={161}
+                    height={81}
+                    className="h-16 w-auto md:h-24"
+                  />
+                </div>
+              </div>
 
-        <div className="flex flex-wrap gap-x-12 gap-y-10">
-          {FOOTER_COLUMNS.map((column) => (
-            <div key={column.titleKey} className="flex flex-col gap-2">
-              <h2 className="text-xl leading-6 font-bold">{t(column.titleKey)}</h2>
-              <ul className="flex flex-col">
-                {column.links.map((id) => (
-                  <li key={id}>
+              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between md:gap-8">
+                <ul className="grid grid-cols-2 gap-x-3 md:flex md:flex-wrap md:gap-x-5">
+                  {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
+                    <li key={name}>
+                      <Link
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={t("footer.social", { network: name })}
+                        className="inline-flex min-h-11 items-center gap-2 text-[15px] text-footer-link hover:underline"
+                      >
+                        <span className="flex size-7 items-center justify-center rounded-md bg-dark-blue-500 text-white">
+                          <Icon className="size-4" />
+                        </span>
+                        {name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                <nav
+                  aria-label={t("footer.legal.label")}
+                  className="flex flex-col md:flex-row md:gap-6"
+                >
+                  {LEGAL_LINKS.map(({ labelKey, href }) => (
                     <Link
-                      href={ROUTES[id].href}
-                      className="inline-flex min-h-11 items-center text-sm leading-6 hover:underline"
+                      key={labelKey}
+                      href={href}
+                      className="inline-flex min-h-11 items-center text-[15px] text-footer-link uppercase hover:underline"
                     >
-                      {t(ROUTES[id].labelKey)}
+                      {t(labelKey)}
                     </Link>
-                  </li>
-                ))}
-              </ul>
+                  ))}
+                </nav>
+              </div>
             </div>
-          ))}
-
-          <div className="flex flex-col gap-2">
-            <h2 className="text-xl leading-6 font-bold">
-              {t("footer.col.social")}
-            </h2>
-            <ul className="flex max-w-44 flex-wrap gap-1">
-              {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
-                <li key={name}>
-                  <Link
-                    href={href}
-                    target="_blank"
-                    rel="noreferrer"
-                    // El icono no lleva texto: el nombre de la red es el
-                    // nombre accesible del enlace.
-                    aria-label={`${name} (se abre en una pestaña nueva)`}
-                    className="flex size-11 items-center justify-center hover:opacity-70"
-                  >
-                    <Icon className="size-4" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          </Container>
         </div>
-      </Container>
 
-      <Container className="pb-10 text-center text-sm leading-6">
-        {t("footer.copyright", { year: new Date().getFullYear() })}
-      </Container>
+        <div className="bg-dark-blue-500">
+          <Container className="flex h-14 items-center justify-between gap-3 md:h-16 md:gap-6">
+            <Image
+              src="/Media/Logos/gov-co.png"
+              alt="GOV.CO"
+              width={208}
+              height={64}
+              className="h-8 w-auto md:h-9"
+            />
+            <p className="text-right text-sm leading-5 text-white md:text-[15px] md:leading-6">
+              {t("footer.madeWith")}{" "}
+              <Link href={NAOWEE_URL} target="_blank" rel="noreferrer" className="underline">
+                Naowee
+                <span className="sr-only">{t("footer.newTab")}</span>
+              </Link>
+            </p>
+          </Container>
+        </div>
+      </footer>
     </div>
-  </footer>
   );
 };

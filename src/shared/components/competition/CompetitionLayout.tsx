@@ -10,6 +10,8 @@ interface CompetitionLayoutProps {
   hero?: ReactNode;
   /** Título de la página (y lo que lo acompañe). */
   header?: ReactNode;
+  /** Rótulo de la sección sobre la tira de días, cuando la página trae más cosas arriba. */
+  title?: string;
   days: DayStripItem[];
   /** Lateral de filtros (`CompetitionFilters`). */
   filters: ReactNode;
@@ -22,12 +24,17 @@ interface CompetitionLayoutProps {
  * la izquierda y el día a la derecha. Tira y grilla comparten padre para que lo
  * sticky dure todo el alto de la lista.
  */
-export const CompetitionLayout = ({ hero, header, days, filters, children }: CompetitionLayoutProps) => {
+export const CompetitionLayout = ({ hero, header, title, days, filters, children }: CompetitionLayoutProps) => {
   const t = useT();
   return (
     <div data-day-strip className="pb-20">
       {hero && <div className="mb-6 md:mb-8">{hero}</div>}
       {header && <Container className={hero ? "pb-2" : "pt-12 pb-6 md:pt-16 md:pb-8"}>{header}</Container>}
+      {title && (
+        <Container>
+          <h2 className="pb-3 text-2xl font-extrabold text-ink">{title}</h2>
+        </Container>
+      )}
       <DayStripCard
         items={days}
         label={t("competition.days")}

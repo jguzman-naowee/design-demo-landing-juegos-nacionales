@@ -14,14 +14,23 @@ export const StickyBar = ({ children, className }: { children: ReactNode; classN
   useEffect(() => {
     const el = sentinel.current;
     if (!el) return;
-    // Se mide el header real, como en la tira de días: si cambia de alto, el umbral lo sigue.
-    const header = document.querySelector("body header")?.getBoundingClientRect().height ?? 0;
+    // Alto del header ya compacto (4.5rem), como en la tira de días.
+    const header = 72;
+    const root = document.documentElement;
     const observer = new IntersectionObserver(
-      ([entry]) => setStuck(!entry.isIntersecting && entry.boundingClientRect.top < header),
+      ([entry]) => {
+        const next = !entry.isIntersecting && entry.boundingClientRect.top < header;
+        setStuck(next);
+        // El header se quita la sombra: la lleva la barra pegada (DC-083).
+        root.toggleAttribute("data-strip-stuck", next);
+      },
       { rootMargin: `-${Math.round(header)}px 0px 0px 0px` },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      root.removeAttribute("data-strip-stuck");
+    };
   }, []);
 
   return (
@@ -30,7 +39,8 @@ export const StickyBar = ({ children, className }: { children: ReactNode; classN
       <div
         className={cn(
           "sticky top-header z-20 transition-shadow duration-200",
-          stuck && "shadow-[0_8px_16px_-8px_rgba(40,40,52,0.22)]",
+          // `clip-path` deja pasar la sombra solo por abajo: los lados y el borde superior se recortan.
+          stuck && "shadow-[0_8px_16px_-8px_rgba(40,40,52,0.22)] [clip-path:inset(0_0_-24px_0)]",
           className,
         )}
       >

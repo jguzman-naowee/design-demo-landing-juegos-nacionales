@@ -128,7 +128,7 @@ export const Lightbox = ({
             aria-label={t("action.close")}
             // Por encima del contenido: la fila de la foto viene después en el
             // documento y, sin esto, se pintaba sobre el botón y absorbía el toque.
-            className="absolute top-4 right-4 z-10 flex size-10 items-center justify-center rounded-full bg-surface text-neutral-900 transition-colors hover:bg-surface-muted"
+            className="absolute top-4 right-4 z-10 flex size-11 items-center justify-center rounded-full bg-surface text-neutral-900 transition-colors hover:bg-surface-muted"
           >
             <X aria-hidden className="size-5" />
           </button>
@@ -238,9 +238,8 @@ const LightboxArrow = ({ direction, onClick }: LightboxArrowProps) => {
       type="button"
       onClick={onClick}
       aria-label={direction === "prev" ? "Foto anterior" : "Foto siguiente"}
-      // Más pequeño que cuando iba sobre la foto: en la fila de controles no
-      // compite con la imagen, y sigue por encima del mínimo de 40px de toque.
-      className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-neutral-900 transition-colors hover:bg-surface-muted"
+      // Mínimo de 44px de toque; en la fila de controles no compite con la foto.
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface text-neutral-900 transition-colors hover:bg-surface-muted"
     >
       <Icon aria-hidden className="size-5" />
     </button>

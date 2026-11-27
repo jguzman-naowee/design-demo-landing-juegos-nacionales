@@ -45,7 +45,7 @@ export const ExpandableList = ({ heading, summary, expandLabel, collapseLabel, c
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div aria-live="polite">
-          <h2 className="text-2xl font-bold text-ink sm:text-heading-xhuge">{heading}</h2>
+          <h2 className="text-xl font-bold text-ink">{heading}</h2>
           {summary && <p className="mt-1 text-sm text-neutral-600">{summary}</p>}
         </div>
         {canExpand && (
@@ -60,7 +60,7 @@ export const ExpandableList = ({ heading, summary, expandLabel, collapseLabel, c
           </button>
         )}
       </div>
-      <div id={listId} ref={list} className="flex flex-col gap-3">
+      <div id={listId} ref={list} className="flex flex-col">
         {children}
       </div>
     </div>

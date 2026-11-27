@@ -1,5 +1,6 @@
 "use client";
 
+import { Inbox } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LocaleProvider";
 import type { ReactNode } from "react";
@@ -26,12 +27,14 @@ export const EmptyState = ({ message, action, className }: EmptyStateProps) => {
   return (
   <div
     className={cn(
-      "flex flex-col items-center justify-center gap-4 rounded-2xl",
-      "border border-dashed border-border bg-surface-alt px-6 py-14 text-center",
+      "flex flex-col items-center justify-center gap-4 px-6 py-12 text-center",
       className,
     )}
   >
-    <p className="text-sm text-ink-muted">{message ?? t("state.empty")}</p>
+    <p className="flex items-center gap-2 text-sm text-ink-muted">
+      <Inbox aria-hidden className="size-5 flex-none" />
+      {message ?? t("state.empty")}
+    </p>
     {action}
   </div>
   );

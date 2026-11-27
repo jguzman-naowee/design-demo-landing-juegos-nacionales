@@ -7,7 +7,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/LocaleProvider";
 
@@ -63,6 +63,12 @@ const DEFAULT_SCALE = 1;
 /** Clave de `localStorage`. La preferencia tiene que sobrevivir a la recarga. */
 export const A11Y_STORAGE_KEY = "a11y-preferences";
 
+/**
+ * Cuándo hay sitio para la barra abierta. Debajo (móvil, tablet o apaisado bajo) nace
+ * recogida: abierta tapa título y filtros. El script del layout usa la misma consulta.
+ */
+export const A11Y_ROOMY_QUERY = "(min-width: 1024px) and (min-height: 481px)";
+
 interface Preferences {
   /**
    * Multiplicador, no el índice del paso: así el script que corre antes de pintar
@@ -70,16 +76,28 @@ interface Preferences {
    */
   scale: number;
   contrast: boolean;
+  /** Última decisión explícita. Solo cuenta con sitio de sobra: debajo nace recogida. */
+  collapsed: boolean;
 }
 
-const DEFAULTS: Preferences = { scale: DEFAULT_SCALE, contrast: false };
+/** Lo que pinta el componente: las preferencias más si la barra está recogida ahora. */
+type View = Pick<Preferences, "scale" | "contrast" | "collapsed">;
 
-const apply = ({ scale, contrast }: Preferences) => {
+const DEFAULTS: Preferences = {
+  scale: DEFAULT_SCALE,
+  contrast: false,
+  collapsed: false,
+};
+
+const apply = ({ scale, contrast, collapsed }: View) => {
   const root = document.documentElement;
 
   root.style.setProperty("--text-scale", String(scale));
   if (contrast) root.dataset.contrast = "high";
   else delete root.dataset.contrast;
+  // La posición de la barra la dicta este atributo, no una clase de React: así el
+  // script previo a la pintura la deja bien puesta sin esperar a hidratar.
+  root.toggleAttribute("data-a11y-collapsed", collapsed);
 };
 
 const read = (): Preferences => {
@@ -96,6 +114,7 @@ const read = (): Preferences => {
           ? parsed.scale
           : DEFAULTS.scale,
       contrast: parsed.contrast === true,
+      collapsed: parsed.collapsed === true,
     };
   } catch {
     // `localStorage` puede lanzar —modo privado, almacenamiento bloqueado— y el
@@ -144,47 +163,87 @@ const progressOf = (scale: number) => {
    creara uno nuevo en cada llamada, React lo tomaría por un cambio y volvería a
    renderizar sin parar. */
 
-let current: Preferences | null = null;
+let prefs: Preferences | null = null;
+/** Apertura o cierre sin guardar (puntero, foco, móvil). `null`: manda la preferencia. */
+let override: boolean | null = null;
+let current: View | null = null;
 const listeners = new Set<() => void>();
 
-const getSnapshot = () => (current ??= read());
+const roomy = () => window.matchMedia(A11Y_ROOMY_QUERY).matches;
 
-/** En el servidor no hay `localStorage`: se renderiza con los valores normales. */
-const getServerSnapshot = () => DEFAULTS;
+const build = (): View => {
+  prefs ??= read();
+  const { scale, contrast, collapsed } = prefs;
+  return { scale, contrast, collapsed: override ?? (roomy() ? collapsed : true) };
+};
 
-const notify = () => {
+const getSnapshot = () => (current ??= build());
+
+/** En el servidor no hay `localStorage`: valores normales y recogida, como en móvil. */
+const SERVER_VIEW: View = { ...DEFAULTS, collapsed: true };
+const getServerSnapshot = () => SERVER_VIEW;
+
+const refresh = () => {
+  current = build();
+  apply(current);
   for (const listener of listeners) listener();
 };
 
 const subscribe = (onChange: () => void) => {
   listeners.add(onChange);
+  // Por si el script previo a la pintura no llegó a correr.
+  apply(getSnapshot());
 
   // Otra pestaña puede cambiar la preferencia: `storage` solo llega a las demás,
   // nunca a la que escribió. Se recarga y se aplica para que las dos coincidan.
   const onStorage = (event: StorageEvent) => {
     if (event.key !== null && event.key !== A11Y_STORAGE_KEY) return;
-    current = read();
-    apply(current);
-    notify();
+    prefs = read();
+    refresh();
   };
   window.addEventListener("storage", onStorage);
+
+  // Al cruzar el umbral (girar el móvil) vuelve a mandar la regla por defecto.
+  const mq = window.matchMedia(A11Y_ROOMY_QUERY);
+  const onRoomy = () => {
+    override = null;
+    refresh();
+  };
+  mq.addEventListener("change", onRoomy);
 
   return () => {
     listeners.delete(onChange);
     window.removeEventListener("storage", onStorage);
+    mq.removeEventListener("change", onRoomy);
   };
 };
 
-const write = (next: Preferences) => {
-  current = next;
-  apply(next);
+const write = (changes: Partial<Preferences>) => {
+  prefs = { ...(prefs ?? read()), ...changes };
   try {
-    localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(A11Y_STORAGE_KEY, JSON.stringify(prefs));
   } catch {
     // Sin almacenamiento la preferencia dura lo que la pestaña. Mejor eso que no
     // poder cambiarla.
   }
-  notify();
+  refresh();
+};
+
+/** Recoge o abre sin guardar: es lo que hacen el puntero rondando y el foco. */
+const peekBar = (collapsed: boolean) => {
+  override = collapsed;
+  refresh();
+};
+
+/**
+ * Recoge o abre por un gesto explícito. Con sitio de sobra se guarda; en pantalla
+ * estrecha no: abrirla una vez no debe dejarla tapando contenido en cada página.
+ */
+const setBar = (collapsed: boolean) => {
+  if (roomy()) {
+    override = null;
+    write({ collapsed });
+  } else peekBar(collapsed);
 };
 
 /**
@@ -209,7 +268,7 @@ export const AccessibilityBar = () => {
     getSnapshot,
     getServerSnapshot,
   );
-  const [collapsed, setCollapsed] = useState(false);
+  const { scale, contrast, collapsed } = preferences;
   const notch = useRef<HTMLButtonElement>(null);
 
   // Vigila la intención de abrir mientras está recogida, y solo entonces: si no
@@ -242,7 +301,7 @@ export const AccessibilityBar = () => {
         Math.hypot(latest.x - previous.x, latest.y - previous.y) <
           INTENT_SENSITIVITY;
 
-      if (slowed) setCollapsed(false);
+      if (slowed) peekBar(false);
       else previous = latest;
     };
 
@@ -255,10 +314,7 @@ export const AccessibilityBar = () => {
     };
   }, [collapsed]);
 
-  const update = (changes: Partial<Preferences>) =>
-    write({ ...preferences, ...changes });
-
-  const { scale, contrast } = preferences;
+  const update = write;
   const progress = progressOf(scale);
 
   return (
@@ -273,7 +329,7 @@ export const AccessibilityBar = () => {
         pantalla sin dejar de poder animarla. Sin eso se puede tabular hasta una
         barra invisible.
 
-        La barra solo se recoge pulsando el chevron, nunca por su cuenta. Y vuelve de
+        La barra se recoge pulsando el chevron; bajo `lg` nace recogida. Y vuelve de
         tres maneras: rondando la muesca con el ratón —con el filtro de intención de
         arriba—, con el foco, o con un clic o un toque, que son gestos explícitos y no
         esperan a nada.
@@ -285,17 +341,22 @@ export const AccessibilityBar = () => {
         aria-expanded={false}
         aria-label={t("a11y.show")}
         title={t("a11y.tools")}
-        onClick={() => setCollapsed(false)}
-        onFocus={() => setCollapsed(false)}
+        onClick={() => setBar(false)}
+        // Solo foco de teclado: con el ratón el clic ya abre, y abrir al enfocar lo
+        // dejaba inerte antes de que el clic llegara a guardarse.
+        onFocus={(event) => {
+          if (event.currentTarget.matches(":focus-visible")) peekBar(false);
+        }}
+        data-site-chrome
         className={cn(
           "fixed top-1/2 right-0 z-30 -translate-y-1/2",
           "flex w-a11y-notch h-a11y-notch-height cursor-pointer items-center justify-center",
-          // Área táctil de 44px sin ensanchar la pestaña.
+          // Zona táctil más ancha que la pestaña, sin ensanchar lo que se ve.
           "after:absolute after:inset-y-0 after:-left-3.5 after:right-0 after:content-['']",
           "rounded-l-control bg-accessibility-surface text-white",
           "shadow-[0_2px_10px_rgba(40,40,52,0.25)]",
           "transition-transform duration-300 ease-out",
-          collapsed ? "translate-x-0" : "translate-x-full",
+          "translate-x-full [html[data-a11y-collapsed]_&]:translate-x-0",
         )}
       >
         <ChevronLeft aria-hidden className="size-4" strokeWidth={2} />
@@ -305,6 +366,7 @@ export const AccessibilityBar = () => {
         // `aria-label` sobre el grupo: sin nombre son cuatro botones sueltos y el
         // lector de pantalla no dice de qué van.
         role="group"
+        data-site-chrome
         inert={collapsed}
         aria-label={t("a11y.tools")}
         className={cn(
@@ -313,7 +375,7 @@ export const AccessibilityBar = () => {
           "gap-a11y-gap p-a11y-gap bg-accessibility-surface",
           "transition-transform duration-300 ease-out",
           // Recogida se va del todo: el ancho más la separación del borde.
-          collapsed ? "translate-x-a11y-hidden" : "translate-x-0",
+          "translate-x-0 [html[data-a11y-collapsed]_&]:translate-x-a11y-hidden",
         )}
       >
         <Action
@@ -350,7 +412,7 @@ export const AccessibilityBar = () => {
           icon={ChevronRight}
           label={t("a11y.hide")}
           expanded
-          onClick={() => setCollapsed(true)}
+          onClick={() => setBar(true)}
         />
 
         {/*

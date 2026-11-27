@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { SelectField, type SelectOption } from "@/components/UX-UI/SelectField";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { withFilterIcons } from "./sportOptions";
 import { useUrlFilters } from "@/shared/hooks/useUrlFilters";
 
 export interface FilterField {
@@ -54,23 +55,24 @@ export const CompetitionFilters = ({ fields }: { fields: FilterField[] }) => {
       <div
         id={panelId}
         className={cn(
-          // En escritorio la lista hace scroll y «Limpiar filtros» queda fijo al pie.
-          "mt-2 rounded-container border border-border bg-surface p-4 lg:mt-0 lg:flex lg:min-h-0 lg:flex-col",
+          // Sin relleno propio: el scroll ocupa todo el ancho para que la barra quede en el borde y no pegada a los campos.
+          "mt-2 overflow-hidden rounded-container border border-border bg-surface lg:mt-0 lg:flex lg:min-h-0 lg:flex-col",
           open ? "block" : "hidden",
         )}
       >
-        <ul className="scroll-shadow-y divide-y divide-border lg:min-h-0 lg:overflow-y-auto">
+        {/* Scroll solo en escritorio: lateral fijo bajo la tira de días; con siete campos de 44px no cabe en una laptop. */}
+        <ul className="flex flex-col gap-5 p-4 lg:scroll-shadow-y lg:min-h-0 lg:overflow-y-auto">
           {fields.map((field) => (
-            <li key={field.param} className="py-2 first:pt-0">
-              <p aria-hidden className="mb-1 text-2xs font-extrabold tracking-eyebrow text-neutral-600 uppercase">
+            <li key={field.param}>
+              <p aria-hidden className="mb-2 text-2xs font-extrabold tracking-eyebrow text-neutral-600 uppercase">
                 {field.label}
               </p>
               <SelectField
-                size="compact"
+                size="md"
                 label={field.ariaLabel}
                 placeholder={field.placeholder}
                 value={get(field.param)}
-                options={field.options}
+                options={withFilterIcons(field.param, field.options)}
                 onChange={(value) =>
                   set({ [field.param]: value, ...Object.fromEntries((field.resets ?? []).map((p) => [p, ""])) })
                 }
@@ -79,15 +81,17 @@ export const CompetitionFilters = ({ fields }: { fields: FilterField[] }) => {
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          disabled={active === 0}
-          onClick={() => set(Object.fromEntries(fields.map((field) => [field.param, ""])))}
-          className="mt-2 inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full border border-border-field text-sm font-bold text-ink-soft transition-colors hover:border-brand-primary hover:text-brand-primary disabled:cursor-default disabled:border-border disabled:text-neutral-400"
-        >
-          <X aria-hidden className="size-4" />
-          {t("competition.clearFilters")}
-        </button>
+        <div className="shrink-0 border-t border-border p-4">
+          <button
+            type="button"
+            disabled={active === 0}
+            onClick={() => set(Object.fromEntries(fields.map((field) => [field.param, ""])))}
+            className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full border border-border-field text-sm font-bold text-ink-soft transition-colors hover:border-brand-primary hover:text-brand-primary disabled:cursor-default disabled:border-border disabled:text-neutral-400"
+          >
+            <X aria-hidden className="size-4" />
+            {t("competition.clearFilters")}
+          </button>
+        </div>
       </div>
     </search>
   );

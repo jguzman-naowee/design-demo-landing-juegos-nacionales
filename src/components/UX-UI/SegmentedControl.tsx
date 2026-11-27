@@ -52,7 +52,8 @@ export const SegmentedControl = ({
             // Perder la posición al filtrar obliga a volver a bajar cada vez.
             scroll={false}
             className={cn(
-              "flex h-full items-center gap-1 px-3 text-base leading-5 font-semibold",
+              // El `after` lleva la zona táctil a 44px sin cambiar la barra.
+              "relative flex h-full items-center gap-1 px-3 text-base leading-5 font-semibold after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']",
               pill ? "rounded-full" : "rounded-lg",
               "transition-colors duration-150",
               active
