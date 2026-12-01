@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronDown, Mars, Venus } from "lucide-react";
+import { Mars, Venus } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { SegmentedControl } from "@/components/UX-UI/SegmentedControl";
 import { SelectField } from "@/components/UX-UI/SelectField";
 import { TABLE_HEAD_CELL } from "@/components/UX-UI/table";
 import { routeHref } from "@/config/routes";
@@ -14,7 +15,9 @@ import type { MedalType } from "@/modules/competition/types";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { useUrlFilters } from "@/shared/hooks/useUrlFilters";
 import { CountUp } from "./CountUp";
+import { Counts, ToggleButton } from "./MedalCells";
 import { MedalIcon } from "./MedalIcon";
+import { MedalSportTable, type MedalSportRow } from "./MedalSportTable";
 
 export interface MedalRow {
   rank: number;
@@ -53,6 +56,8 @@ export interface MedalSport {
 interface MedalTableProps {
   /** Medallero ya calculado: solo las delegaciones con medallas. */
   rows: MedalRow[];
+  /** Las mismas medallas vistas por deporte: la vista alternativa `?vista=deportes`. */
+  sportRows: MedalSportRow[];
 }
 
 /** Sin tildes y en minúsculas; mismo criterio que el resto de buscadores. */
@@ -108,7 +113,7 @@ const METALS: MedalType[] = ["gold", "silver", "bronze"];
  * Siempre están las 33 delegaciones: antes de la primera medalla la tabla
  * existe, con ceros y una nota, y nunca con cifras inventadas.
  */
-export const MedalTable = ({ rows: all }: MedalTableProps) => {
+export const MedalTable = ({ rows: all, sportRows }: MedalTableProps) => {
   const t = useT();
   const { get, set } = useUrlFilters();
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -117,6 +122,9 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
   /** Pruebas abiertas, como `delegación|deporte|prueba`: muestran quién ganó. */
   const [openEvents, setOpenEvents] = useState<Set<string>>(new Set());
 
+  const bySport = get("vista") === "deportes";
+  const sportFilter = get("deporte");
+  const shownSports = sportFilter ? sportRows.filter((row) => row.id === sportFilter) : sportRows;
   const search = get("q").trim();
   // Con el desplegable llega un nombre exacto; un `?q=` suelto sigue buscando por texto.
   const exact = search ? all.filter((row) => normalize(row.name) === normalize(search)) : [];
@@ -251,21 +259,34 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
         </div>
       </dl>
 
-      {/* El buscador ocupa todo el ancho que deja «Expandir todo». */}
-      <div className="mt-5 flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <SelectField
-            size="md"
-            label={t("medals.search")}
-            placeholder={`${t("medals.col.delegation")}: ${t("explorer.allF")}`}
-            value={exact[0]?.name ?? ""}
-            options={all.map((row) => ({ value: row.name, label: row.name }))}
-            onChange={(value) => set({ q: value })}
-            clearLabel={t("explorer.clear")}
-            className="w-full"
-          />
+      {/* El buscador ocupa lo que dejan «Expandir todo» y la vista, que va a la derecha. */}
+      <div className="mt-5 flex flex-wrap items-center gap-3">
+        <div className="min-w-60 flex-1">
+          {bySport ? (
+            <SelectField
+              size="md"
+              label={t("medals.searchSport")}
+              placeholder={`${t("medals.col.sport")}: ${t("explorer.allM")}`}
+              value={sportFilter}
+              options={sportRows.map((row) => ({ value: row.id, label: row.name }))}
+              onChange={(value) => set({ deporte: value })}
+              clearLabel={t("explorer.clear")}
+              className="w-full"
+            />
+          ) : (
+            <SelectField
+              size="md"
+              label={t("medals.search")}
+              placeholder={`${t("medals.col.delegation")}: ${t("explorer.allF")}`}
+              value={exact[0]?.name ?? ""}
+              options={all.map((row) => ({ value: row.name, label: row.name }))}
+              onChange={(value) => set({ q: value })}
+              clearLabel={t("explorer.clear")}
+              className="w-full"
+            />
+          )}
         </div>
-        {rows.length > 0 && (
+        {!bySport && rows.length > 0 && (
           <button
             type="button"
             onClick={toggleAll}
@@ -274,9 +295,24 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
             {allOpen ? t("medals.collapseAll") : t("medals.expandAll")}
           </button>
         )}
+        {/* Por defecto, por delegación; la misma barra cambia a la vista por deporte. */}
+        <SegmentedControl
+          label={t("medals.view.label")}
+          className="flex-none"
+          items={[
+            { label: t("medals.view.delegations"), href: routeHref("medals"), active: !bySport },
+            { label: t("medals.view.sports"), href: `${routeHref("medals")}?vista=deportes`, active: bySport },
+          ]}
+        />
       </div>
 
-      {rows.length === 0 ? (
+      {bySport ? (
+        shownSports.length === 0 ? (
+          <EmptyState className="mt-6" message={sportFilter ? t("state.emptyFiltered") : t("medals.noneYet")} />
+        ) : (
+          <MedalSportTable rows={shownSports} />
+        )
+      ) : rows.length === 0 ? (
         <EmptyState
           className="mt-6"
           message={search ? t("state.emptyFiltered") : t("medals.noneYet")}
@@ -432,66 +468,6 @@ export const MedalTable = ({ rows: all }: MedalTableProps) => {
     </>
   );
 };
-
-const Counts = ({
-  item,
-  delay,
-  muted,
-}: {
-  item: { gold: number; silver: number; bronze: number };
-  delay?: number;
-  muted?: boolean;
-}) => {
-  const total = item.gold + item.silver + item.bronze;
-  const cell = (value: number, bold?: boolean) => (
-    <td
-      className={cn(
-        "px-1 py-3 text-center tabular-nums md:px-2",
-        bold && "font-bold",
-        muted && value === 0 && "text-neutral-400",
-      )}
-    >
-      {delay === undefined ? value : <CountUp value={value} delay={delay} />}
-    </td>
-  );
-  return (
-    <>
-      {cell(item.gold)}
-      {cell(item.silver)}
-      {cell(item.bronze)}
-      {cell(total, true)}
-    </>
-  );
-};
-
-const ToggleButton = ({
-  expanded,
-  label,
-  controls,
-  onClick,
-}: {
-  expanded: boolean;
-  label: string;
-  controls?: string;
-  onClick: () => void;
-}) => (
-  <button
-    type="button"
-    aria-expanded={expanded}
-    aria-controls={controls}
-    aria-label={label}
-    onClick={onClick}
-    className="-mx-0.5 ml-auto flex size-11 items-center justify-center rounded-full text-neutral-900 transition-colors hover:bg-surface-muted md:mx-0"
-  >
-    <ChevronDown
-      aria-hidden
-      className={cn(
-        "size-5 transition-transform duration-200 motion-reduce:transition-none",
-        expanded && "rotate-180",
-      )}
-    />
-  </button>
-);
 
 /** Una fila de deporte de la delegación y, si se abre, sus pruebas. */
 const SportRows = ({

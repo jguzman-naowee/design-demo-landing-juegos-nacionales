@@ -19,6 +19,7 @@ import {
   type MedalRow,
   type MedalSport,
 } from "../components/MedalTable";
+import type { MedalSportRow } from "../components/MedalSportTable";
 import { crumb } from "@/config/routes";
 
 /**
@@ -109,6 +110,62 @@ const toRows = (sportId?: string): MedalRow[] => {
     });
 };
 
+/** Las mismas medallas invertidas: por deporte y, dentro, las delegaciones que las ganaron. */
+const toSportRows = (rows: MedalRow[]): MedalSportRow[] => {
+  const bySport = new Map<string, MedalSportRow>();
+  for (const row of rows) {
+    for (const item of row.sports) {
+      const entry = bySport.get(item.id) ?? {
+        id: item.id,
+        name: item.name,
+        pictogram: item.pictogram,
+        gold: 0,
+        silver: 0,
+        bronze: 0,
+        total: 0,
+        delegations: [],
+      };
+      entry.gold += item.gold;
+      entry.silver += item.silver;
+      entry.bronze += item.bronze;
+      entry.total += item.gold + item.silver + item.bronze;
+      entry.delegations.push({
+        rank: 0,
+        slug: row.slug,
+        name: row.name,
+        initials: row.initials,
+        gold: item.gold,
+        silver: item.silver,
+        bronze: item.bronze,
+      });
+      bySport.set(item.id, entry);
+    }
+  }
+  // Puesto con empates, como en la tabla por delegación: oro, plata y bronce.
+  const order = (a: MedalSportRow["delegations"][number], b: MedalSportRow["delegations"][number]) =>
+    b.gold - a.gold || b.silver - a.silver || b.bronze - a.bronze;
+  return [...bySport.values()]
+    .map((entry) => {
+      const sorted = [...entry.delegations].sort((a, b) => order(a, b) || a.name.localeCompare(b.name, "es"));
+      return {
+        ...entry,
+        delegations: sorted.map((item, index) => ({
+          ...item,
+          rank: index > 0 && order(sorted[index - 1], item) === 0 ? 0 : index + 1,
+        })),
+      };
+    })
+    .map((entry) => ({
+      ...entry,
+      // Un empate hereda el puesto de quien lo abrió.
+      delegations: entry.delegations.map((item, index, list) => ({
+        ...item,
+        rank: item.rank || list[index - 1].rank,
+      })),
+    }))
+    .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, "es"));
+};
+
 /**
  * Medallero de la final. Datos de ejemplo del modelo de competencia: la tabla
  * se deriva de las medallas, no se escribe a mano.
@@ -150,7 +207,7 @@ export const MedalleroView = async () => {
       <hr className="mt-12 border-border-soft" />
 
       <Suspense fallback={<div className="mt-8 h-64" />}>
-        <MedalTable rows={rows} />
+        <MedalTable rows={rows} sportRows={toSportRows(rows)} />
       </Suspense>
     </Container>
     </>
