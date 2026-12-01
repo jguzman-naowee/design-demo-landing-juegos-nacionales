@@ -19,7 +19,22 @@ export const explorerHref = (query: ExplorerQuery, patch: Partial<ExplorerQuery>
 export const normalize = (value: string) =>
   value.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export const GRID = "grid grid-cols-[17rem_repeat(6,minmax(0,1fr))]";
+/** Etiqueta + seis días + el total de medallas de cada fila. */
+export const GRID_TOTAL = "grid grid-cols-[15rem_repeat(6,minmax(0,1fr))_5rem]";
+
+/** Total de medallas: al final de cada fila (por deporte o prueba) y de la fila de totales (por día). */
+export const TotalCell = ({ n, strong = false }: { n: number; strong?: boolean }) => (
+  <span
+    className={cn(
+      "flex items-center justify-center gap-1.5 border-l border-border-soft px-2 text-sm font-extrabold tabular-nums",
+      n > 0 ? "text-medal-gold-ink" : "text-ink-muted",
+      strong && "bg-medal-gold-soft",
+    )}
+  >
+    {n > 0 && <Medal type="gold" size={16} label="" />}
+    {n}
+  </span>
+);
 
 /** Hoja de calendario del encabezado: la misma que la tira de días de la landing. */
 export const DayLeaf = ({ day, compact, tag }: { day: DayStripItem; compact: boolean; tag?: string }) => {

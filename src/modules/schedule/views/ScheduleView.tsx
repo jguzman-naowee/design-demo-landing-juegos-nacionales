@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import { Container } from "@/components/UX-UI/Container";
 import { ProgramSection } from "../components/ProgramSection";
 import { GamesScheduleExplorer } from "../components/GamesScheduleExplorer";
+import { DayProgram } from "../components/DayProgram";
 import { ExplorerGrid } from "../components/explorer/ExplorerGrid";
+import { buildDayProgram } from "../dayProgram";
 import { buildGamesSchedule } from "../buildGamesSchedule";
 import { buildExplorerModel } from "@/modules/competition/explorerModel";
 import { competition } from "@/modules/competition/queries";
@@ -38,6 +40,7 @@ export const ScheduleView = async () => {
             schedule={schedule}
             serverToday={todayInBogota(now)}
             gamesGrid={<ExplorerGrid model={gamesModel} />}
+            dayProgram={<DayProgram data={buildDayProgram()} />}
           />
         </Suspense>
       </Container>

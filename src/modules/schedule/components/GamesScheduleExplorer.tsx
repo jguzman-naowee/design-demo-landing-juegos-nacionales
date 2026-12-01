@@ -22,10 +22,12 @@ interface GamesScheduleExplorerProps {
   serverToday: string;
   /** Grilla de calendario-resultados para el zoom «Los Juegos». */
   gamesGrid?: ReactNode;
+  /** Programación del día: tabla compacta junto a las tarjetas de estado. */
+  dayProgram?: ReactNode;
 }
 
 /** Cronograma interactivo: la vista va en la URL (`?vista=mes`) para poder enlazarla. */
-export const GamesScheduleExplorer = ({ schedule, serverToday, gamesGrid }: GamesScheduleExplorerProps) => {
+export const GamesScheduleExplorer = ({ schedule, serverToday, gamesGrid, dayProgram }: GamesScheduleExplorerProps) => {
   const t = useT();
   const today = useToday(serverToday);
   const view = useSearchParams().get("vista");
@@ -47,7 +49,17 @@ export const GamesScheduleExplorer = ({ schedule, serverToday, gamesGrid }: Game
   return (
     <div className="flex flex-col gap-8">
       <div className="border-b border-border pb-8">
-        <ScheduleStatusCards schedule={schedule} today={today} />
+        {dayProgram ? (
+          // Las tarjetas en columna fijan la altura; la tabla del día la llena y se desplaza dentro.
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+            <ScheduleStatusCards schedule={schedule} today={today} stacked />
+            <div className="relative lg:min-h-[28rem]">
+              <div className="lg:absolute lg:inset-0">{dayProgram}</div>
+            </div>
+          </div>
+        ) : (
+          <ScheduleStatusCards schedule={schedule} today={today} />
+        )}
       </div>
 
       {isMonth ? (

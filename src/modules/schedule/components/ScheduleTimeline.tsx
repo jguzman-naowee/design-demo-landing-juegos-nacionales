@@ -582,6 +582,7 @@ export const ScheduleTimeline = ({
               label={t("schedule.tl.region")}
               className="rounded-container border border-border-soft bg-surface"
               scrollerClassName="md:no-scrollbar"
+              pan
             >
               {/* Ancho por columna: con más aire la tabla se recorre con scroll horizontal en vez de apretarse. */}
               <div

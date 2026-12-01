@@ -12,7 +12,7 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { LoadingVeil } from "@/shared/components/LoadingVeil";
 import { buildDayStrip } from "@/shared/components/competition/buildDayStrip";
 import type { DayStripItem } from "@/shared/components/competition/DayStrip";
-import { DayCell, DayLeaf, explorerHref, GRID, MiniDays, MiniLine } from "./explorerParts";
+import { DayCell, DayLeaf, explorerHref, GRID_TOTAL, MiniDays, MiniLine, TotalCell } from "./explorerParts";
 
 // Alto del header ya compacto: la fila de días se encoge cuando queda pegada bajo él.
 const COMPACT_HEADER = 72;
@@ -32,6 +32,9 @@ const useStuck = (row: RefObject<HTMLElement | null>, level: number) => {
   }, [row, level]);
   return stuck;
 };
+
+/** Medallas de una fila: las finales con medalla de sus seis días. */
+const finalsOf = (cells: { finals: number }[]) => cells.reduce((sum, cell) => sum + cell.finals, 0);
 
 export const ROW_LINK = "transition-colors hover:bg-surface-soft focus-visible:bg-surface-soft";
 
@@ -73,18 +76,22 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
   const rows = level === 1 ? sports.length : events.length;
   const emptyBody = empty ?? (rows ? null : <EmptyState message={t("explorer.empty")} />);
   const colLabel = level === 1 ? t("explorer.col.sport") : t("explorer.col.event");
+  const grandTotal = model.dayFinals.reduce((sum, n) => sum + n, 0);
 
   return (
     <>
       {/* Escritorio: grilla con la fila de días pegada al hacer scroll. */}
       <div className="hidden lg:block">
-        <div ref={dayRow} className={cn(GRID, "border-b border-border-soft bg-surface-muted", !sport && "rounded-t-container")}>
+        <div ref={dayRow} className={cn(GRID_TOTAL, "border-b border-border-soft bg-surface-muted", !sport && "rounded-t-container")}>
           <span className="flex items-end px-5 py-3 text-2xs font-extrabold tracking-eyebrow text-neutral-600 uppercase">
             {colLabel}
           </span>
           {days.map((day) => (
             <DayLeaf key={day.day} day={day} compact={false} tag={day.finalsLabel} />
           ))}
+          <span className="flex items-end justify-center border-l border-border-soft px-2 py-3 text-2xs font-extrabold tracking-eyebrow text-neutral-600 uppercase">
+            {t("explorer.col.total")}
+          </span>
         </div>
 
         {/* La versión compacta no ocupa alto (`h-0`): si encogiera la fila, el scroll
@@ -93,7 +100,7 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
           <div
             aria-hidden
             className={cn(
-              GRID,
+              GRID_TOTAL,
               "absolute inset-x-0 top-0 border-y border-border-soft bg-surface-muted shadow-md transition-[opacity,transform,visibility] duration-200 motion-reduce:transition-none",
               stuck ? "visible translate-y-0 opacity-100" : "invisible -translate-y-2 opacity-0",
             )}
@@ -104,6 +111,9 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
             {days.map((day) => (
               <DayLeaf key={day.day} day={day} compact tag={day.finalsLabel} />
             ))}
+            <span className="flex items-center justify-center border-l border-border-soft px-2 text-2xs font-extrabold tracking-eyebrow text-neutral-600 uppercase">
+              {t("explorer.col.total")}
+            </span>
           </div>
         </div>
 
@@ -114,7 +124,7 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
                   key={row.sportId}
                   href={explorerHref(query, { sportId: row.sportId })}
                   scroll={false}
-                  className={cn(GRID, ROW_LINK, "min-h-19 border-b border-border-soft last:border-b-0")}
+                  className={cn(GRID_TOTAL, ROW_LINK, "min-h-19 border-b border-border-soft last:border-b-0")}
                 >
                   <span className="flex items-center gap-3 px-5 py-3">
                     {row.pictogram && <Image src={row.pictogram} alt="" width={96} height={96} className="size-11 shrink-0 object-contain" />}
@@ -130,6 +140,7 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
                   {row.cells.map((cell) => (
                     <DayCell key={cell.day} cell={cell} today={cell.day === CURRENT_DAY} label={plural("explorer.events", cell.count)} />
                   ))}
+                  <TotalCell n={finalsOf(row.cells)} />
                 </Link>
               ))
             : events.map((row) => (
@@ -137,7 +148,7 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
                   key={row.eventId}
                   href={explorerHref(query, { eventId: row.eventId, day: 0 })}
                   scroll={false}
-                  className={cn(GRID, ROW_LINK, "min-h-19 border-b border-border-soft last:border-b-0")}
+                  className={cn(GRID_TOTAL, ROW_LINK, "min-h-19 border-b border-border-soft last:border-b-0")}
                 >
                   <span className="flex items-center gap-3 px-5 py-3">
                     <span className="min-w-0 flex-1">
@@ -152,8 +163,20 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
                   {row.cells.map((cell) => (
                     <DayCell key={cell.day} cell={cell} today={cell.day === CURRENT_DAY} label={roundsLabel(cell)} />
                   ))}
+                  <TotalCell n={finalsOf(row.cells)} />
                 </Link>
               ))}
+          {!emptyBody && rows > 0 && (
+            <div className={cn(GRID_TOTAL, "min-h-12 overflow-hidden rounded-b-container border-t border-border-soft bg-surface-muted")}>
+              <span className="flex items-center px-5 text-2xs font-extrabold tracking-eyebrow text-neutral-600 uppercase">
+                {t("explorer.totalMedals")}
+              </span>
+              {days.map((day) => (
+                <TotalCell key={day.day} n={model.dayFinals[day.day - 1] ?? 0} />
+              ))}
+              <TotalCell n={grandTotal} strong />
+            </div>
+          )}
           {emptyBody}
           <LoadingVeil on={updating} />
         </div>

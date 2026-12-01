@@ -8,6 +8,8 @@ import { shortDate } from "../scheduleFormat";
 interface ScheduleStatusCardsProps {
   schedule: GamesSchedule;
   today: string;
+  /** En columna (una tarjeta por fila) para ir junto a otro bloque. */
+  stacked?: boolean;
 }
 
 const CARD = "flex flex-col gap-1 rounded-container bg-surface-muted px-5.5 py-5";
@@ -30,7 +32,7 @@ const DaysTile = ({ n, label, unit }: { n: number; label: string; unit: string }
 );
 
 /** «En curso», «Lo que sigue después» y «Los Juegos», calculados contra hoy. */
-export const ScheduleStatusCards = ({ schedule, today }: ScheduleStatusCardsProps) => {
+export const ScheduleStatusCards = ({ schedule, today, stacked }: ScheduleStatusCardsProps) => {
   const t = useT();
   const locale = useLocale();
   const { phases, competitions } = schedule;
@@ -57,10 +59,14 @@ export const ScheduleStatusCards = ({ schedule, today }: ScheduleStatusCardsProp
   // Con dos o más días, el número va en un cuadro; hoy y mañana siguen siendo texto.
   const activeDays = active ? daysBetween(today, active.end) : 0;
   const gamesDays = gamesStart ? daysBetween(today, gamesStart) : 0;
+  // Sin fecha de apertura oficial solo hay cierre: la cuenta va hacia el cierre, no hacia un inicio.
+  const nextDays = next ? daysBetween(today, next.startTbc ? next.end : next.start) : 0;
+  const nextTile =
+    next && nextDays >= 2 ? { n: nextDays, label: t(next.startTbc ? "schedule.now.tileLeft" : "schedule.now.tileUntil") } : null;
   const showGamesTile = Boolean(gamesStart && gamesEnd && today < gamesStart && gamesDays >= 2);
 
   return (
-    <section aria-label={t("schedule.now.label")} className="grid gap-4 lg:grid-cols-3">
+    <section aria-label={t("schedule.now.label")} className={cn("grid gap-4", stacked ? "lg:grid-rows-3" : "lg:grid-cols-3")}>
       <div className={cn(CARD, "flex-row items-center justify-between gap-4")}>
         <div className="flex min-w-0 flex-col gap-1">
           <span className={EYEBROW}>{t("schedule.now.active")}</span>
@@ -76,16 +82,24 @@ export const ScheduleStatusCards = ({ schedule, today }: ScheduleStatusCardsProp
         {active && activeDays >= 2 && <DaysTile n={activeDays} label={t("schedule.now.tileLeft")} unit={t("schedule.now.daysUnit")} />}
       </div>
 
-      <div className={CARD}>
-        <span className={EYEBROW}>{t("schedule.now.next")}</span>
-        <strong className={TITLE}>{next ? name(next) : t("schedule.now.noneNext")}</strong>
-        <span className="text-sm text-ink-soft">
-          {next
-            ? next.startTbc
-              ? t("schedule.now.nextSubTbc", { date: shortDate(next.end, locale) })
-              : t("schedule.now.nextSub", { start: shortDate(next.start, locale), end: shortDate(next.end, locale) })
-            : t("schedule.now.noneNextSub")}
-        </span>
+      <div className={cn(CARD, "flex-row items-center justify-between gap-4")}>
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className={EYEBROW}>{t("schedule.now.next")}</span>
+          <strong className={TITLE}>{next ? name(next) : t("schedule.now.noneNext")}</strong>
+          <span className="text-sm text-ink-soft">
+            {next
+              ? next.startTbc
+                ? t("schedule.now.nextSubTbc", { date: shortDate(next.end, locale) })
+                : t("schedule.now.nextSub", { start: shortDate(next.start, locale), end: shortDate(next.end, locale) })
+              : t("schedule.now.noneNextSub")}
+          </span>
+          {nextTile && (
+            <span className="sr-only">
+              {nextTile.label} {nextTile.n} {t("schedule.now.daysUnit")}
+            </span>
+          )}
+        </div>
+        {nextTile && <DaysTile n={nextTile.n} label={nextTile.label} unit={t("schedule.now.daysUnit")} />}
       </div>
 
       <div className={cn(CARD, "flex-row items-center justify-between gap-4")}>
