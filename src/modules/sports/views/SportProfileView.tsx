@@ -20,6 +20,7 @@ import { SportLinks } from "@/modules/documents/components/SportLinks";
 import { sedesOfSport } from "@/modules/sedes/sports";
 import { buildSportEntries } from "@/modules/documents/sportsCatalog";
 import { PageHero } from "@/shared/components/PageHero";
+import { SportDescription } from "@/modules/sports/components/SportDescription";
 import { ProfileIntro } from "@/shared/components/entity/ProfileIntro";
 import { ScopedCalendar } from "@/shared/components/competition/ScopedCalendar";
 import { ScopedFilters } from "@/shared/components/competition/ScopedFilters";
@@ -117,9 +118,11 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
           facts={facts}
         >
           {editorial?.description && (
-            <div className="max-w-xl text-ink-soft">
-              <RichText value={editorial.description} />
-            </div>
+            <SportDescription
+              sport={sport.name}
+              summary={<RichText value={editorial.description} />}
+              full={<RichText value={editorial.longDescription ?? editorial.description} />}
+            />
           )}
           {entry?.manual && (
             <div role="group" aria-label={t("sports.manuals")}>

@@ -194,6 +194,8 @@ export type EntityKind = "sport" | "delegation" | "venue";
 export interface EntityEditorial {
   /** Texto corto, 2-3 líneas. Estructurado, nunca HTML. */
   description?: RichText;
+  /** Solo deportes: texto completo que abre el «Ver más» de la ficha, en un modal. */
+  longDescription?: RichText;
   /** `alt` obligatorio, como en todo `Media`. */
   photo?: Media;
   /** Solo deportes: cómo se compite (fases, series, eliminatorias). */

@@ -9,6 +9,7 @@ import {
   fixturePhotos,
   fixturePosts,
 } from "../fixtures";
+import { withDummySportDescription } from "./dummyDescriptions";
 import type { ContentSource, ListPostsQuery, Paginated } from "./contentSource";
 import type { Post } from "../types";
 
@@ -141,6 +142,7 @@ export const fixtureSource: ContentSource = {
   },
 
   async getEntityEditorial(kind, slug) {
-    return fixtureEntityEditorial[`${kind}:${slug}`] ?? null;
+    const base = fixtureEntityEditorial[`${kind}:${slug}`] ?? null;
+    return kind === "sport" ? withDummySportDescription(slug, base) : base;
   },
 };
