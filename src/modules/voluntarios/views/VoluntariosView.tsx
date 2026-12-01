@@ -1,4 +1,19 @@
-import { Accessibility, BusFront, Flag, Hotel, Trophy, Users, type LucideIcon } from "lucide-react";
+import {
+  Accessibility,
+  BusFront,
+  Flag,
+  HandHelping,
+  Handshake,
+  Hotel,
+  IdCard,
+  Info,
+  Megaphone,
+  Package,
+  Trophy,
+  Users,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
 import { Accordion } from "@/components/UX-UI/Accordion";
 import { Button } from "@/components/UX-UI/Button";
 import { Container } from "@/components/UX-UI/Container";
@@ -14,6 +29,13 @@ const ICONS: Record<(typeof VOLUNTARIOS.roles)[number]["icon"], LucideIcon> = {
   accessibility: Accessibility,
   users: Users,
   flag: Flag,
+  "id-card": IdCard,
+  info: Info,
+  package: Package,
+  "hand-helping": HandHelping,
+  handshake: Handshake,
+  megaphone: Megaphone,
+  utensils: Utensils,
 };
 
 const H2 = "text-[28px] leading-[34px] font-bold text-balance text-neutral-900";
