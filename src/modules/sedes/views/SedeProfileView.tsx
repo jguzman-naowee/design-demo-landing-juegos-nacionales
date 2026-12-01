@@ -19,7 +19,8 @@ import { SedeCard } from "../components/SedeCard";
 import { ScrollRegion } from "@/shared/components/competition/ScrollRegion";
 import { StagesPager } from "../components/StagesPager";
 import { VENUES, type Venue as Sede } from "../data";
-import { coordsOfSede, photoOf, regionOf, sportsOfStages, stagesOfSede, toBubble } from "../model";
+import { coordsOfSede, photoOf, regionOf, stagesOfSede, toBubble } from "../model";
+import { sportsOfSede } from "../sports";
 import { CLIMATE_OF_SEDE } from "../regions";
 
 /** Cuántas competencias se muestran antes de enviar a la programación completa. */
@@ -40,7 +41,7 @@ const MEDAL_EVENTS_SHOWN = 6;
 export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
   const t = await getT();
   const stages = stagesOfSede(sede.slug);
-  const sports = sportsOfStages(stages);
+  const sports = sportsOfSede(sede.slug);
   const region = regionOf(sede);
   const climate = CLIMATE_OF_SEDE[sede.slug];
   const coords = coordsOfSede(sede, stages);
@@ -98,6 +99,9 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
               )}
               <span>· {t(stages.length === 1 ? "sedes.stageOne" : "sedes.stageOther", { count: stages.length })}</span>
             </p>
+            {sports.length === 0 && (
+              <p className="text-sm font-semibold text-brand-primary-100">{t("sedes.sportsPending")}</p>
+            )}
             {sports.length > 0 && (
               <ul aria-label={t("sedes.sportsListLabel")} className="flex list-none flex-wrap gap-2">
                 {sports.slice(0, SPORT_TAGS_SHOWN).map((sport) => (

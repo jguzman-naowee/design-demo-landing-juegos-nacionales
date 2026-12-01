@@ -8,8 +8,6 @@ export interface Venue {
   level: VenueLevel;
   /** `false` si aún no hay archivo de bandera: se muestran solo las iniciales. */
   hasFlag?: boolean;
-  /** Solo en las alternas: el deporte que las justifica. */
-  sports?: string[];
   /** Identificador estable. Es también el nombre del archivo de bandera. */
   slug: string;
   name: string;
@@ -29,7 +27,7 @@ export interface Venue {
 }
 
 /**
- * Las sedes (11 más 2 alternas), tal como las lista el documento de negocio «Implementación
+ * Las sedes (2 principales, 7 subsedes y 4 alternas), tal como las lista el documento de negocio «Implementación
  * Landing JJDDNN 2027» (17-sep-2026), en su orden alfabético.
  *
  * Bogotá y Cali están fuera de los departamentos anfitriones: los Juegos se
@@ -49,15 +47,14 @@ export const VENUES: Venue[] = [
     name: "Bogotá D.C.",
     initials: "BOG",
     mapQuery: "Bogotá, Colombia",
-    // PROVISIONAL: Bogotá y Cali como subsedes, sin nivel confirmado.
-    level: "subsede",
+    level: "alterna",
   },
   {
     slug: "cali",
     name: "Cali",
     initials: "CAL",
     mapQuery: "Cali, Valle del Cauca, Colombia",
-    level: "subsede",
+    level: "alterna",
   },
   {
     slug: "cerete",
@@ -130,7 +127,6 @@ export const VENUES: Venue[] = [
     mapQuery: "Mosquera, Cundinamarca, Colombia",
     level: "alterna",
     hasFlag: false,
-    sports: ["Ciclismo de pista"],
   },
   {
     slug: "nilo",
@@ -139,6 +135,5 @@ export const VENUES: Venue[] = [
     mapQuery: "Nilo, Cundinamarca, Colombia",
     level: "alterna",
     hasFlag: false,
-    sports: ["Tiro deportivo"],
   },
 ];

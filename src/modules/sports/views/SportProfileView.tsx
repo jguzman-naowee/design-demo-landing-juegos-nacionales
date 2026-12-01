@@ -12,12 +12,12 @@ import { formatDateRange, sportDateRange } from "@/modules/competition/dates";
 import {
   getDelegation,
   listEvents,
-  listSessions,
   registrationsOfEvent,
 } from "@/modules/competition/queries";
 import { competitionSnapshot } from "@/modules/competition/snapshot";
 import type { Sport } from "@/modules/competition/types";
 import { SportLinks } from "@/modules/documents/components/SportLinks";
+import { sedesOfSport } from "@/modules/sedes/sports";
 import { buildSportEntries } from "@/modules/documents/sportsCatalog";
 import { PageHero } from "@/shared/components/PageHero";
 import { ProfileIntro } from "@/shared/components/entity/ProfileIntro";
@@ -43,10 +43,9 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
   const own = await content.listPhotos({ albumSlug: sport.id, limit: 12 });
   const gallery = own.items.length ? own.items : dummyPhotosFor(sport.id);
   const events = listEvents({ sportId: sport.id });
-  const sessions = listSessions({ sportId: sport.id });
   const range = sportDateRange(sport.id);
   const modalities = [...new Set(events.map((event) => event.name))];
-  const venueCount = new Set(sessions.map((s) => s.venueId)).size;
+  const sedeCount = sedesOfSport(sport.id).length;
   const delegations = [
     ...new Set(
       events.flatMap((e) =>
@@ -77,7 +76,7 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
       label: t("entity.facts.modalities"),
       value: modalities.length ? modalities.join(", ") : t("stages.pending"),
     },
-    { label: t("sportPage.facts.venues"), value: venueCount },
+    { label: t("sportPage.facts.venues"), value: sedeCount || t("stages.pending") },
     { label: t("sportPage.facts.delegations"), value: delegations.length },
   ];
 

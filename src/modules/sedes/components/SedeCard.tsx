@@ -4,7 +4,8 @@ import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import type { Venue as Sede } from "../data";
-import { photoOf, regionOf, sportsOfStages, stagesOfSede, toBubble } from "../model";
+import { photoOf, regionOf, stagesOfSede, toBubble } from "../model";
+import { sportsOfSede } from "../sports";
 import { SportBubbles } from "./SportBubbles";
 
 const HREF = (slug: string) => `/sedes/${slug}`;
@@ -26,7 +27,7 @@ const CountBadge = ({ icon: Icon, value, label }: { icon: typeof MapPin; value: 
 export const SedeCard = async ({ sede }: { sede: Sede }) => {
   const t = await getT();
   const stages = stagesOfSede(sede.slug);
-  const sports = sportsOfStages(stages);
+  const sports = sportsOfSede(sede.slug);
   const region = regionOf(sede);
   const principal = sede.level === "principal";
   const stageLabel = t(stages.length === 1 ? "sedes.stageOne" : "sedes.stageOther", { count: stages.length });
@@ -92,17 +93,17 @@ export const SedeCard = async ({ sede }: { sede: Sede }) => {
           <p className="text-sm text-neutral-600">{stages.map((stage) => stage.name).join(" · ")}</p>
         )}
 
-        {sede.level === "alterna" && sports.length > 0 ? (
+        {sede.level === "alterna" && sports.length === 1 ? (
           <div className="flex items-center gap-2">
             <span className="relative z-10"><SportBubbles sports={sports.map(toBubble).slice(0, 1)} name={sede.name} /></span>
             <span className="text-sm font-bold text-ink-soft">{t("sedes.onlySport", { sport: sports[0].name })}</span>
           </div>
+        ) : sports.length > 0 ? (
+          <div className="relative z-10">
+            <SportBubbles sports={sports.map(toBubble)} name={sede.name} max={principal ? 8 : 4} />
+          </div>
         ) : (
-          sports.length > 0 && (
-            <div className="relative z-10">
-              <SportBubbles sports={sports.map(toBubble)} name={sede.name} max={principal ? 8 : 4} />
-            </div>
-          )
+          <p className="text-sm font-bold text-ink-soft">{t("sedes.sportsPending")}</p>
         )}
       </div>
     </article>

@@ -10,6 +10,7 @@ import {
 } from "@/modules/competition/queries";
 import type { RankingEntry, Session } from "@/modules/competition/types";
 import { VENUES } from "@/modules/sedes/data";
+import { sedesOfSport } from "@/modules/sedes/sports";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { longDayLabel } from "@/shared/components/competition/buildDayStrip";
 import { Flag } from "@/shared/components/competition/Flag";
@@ -160,7 +161,10 @@ export const SportRules = async ({ editorial, className }: { editorial: EntityEd
 /** Escenarios donde hay sesiones del deporte. Con uno solo, la tarjeta va horizontal a todo el ancho. */
 export const SportSedes = async ({ sportId, className }: { sportId: string; className?: string }) => {
   const t = await getT();
-  const venues = [...new Set(listSessions({ sportId }).map((s) => s.venueId))].flatMap((id) => getVenue(id) ?? []);
+  // Sin sede en el manual (Hapkido, Porrismo) no se listan escenarios de relleno.
+  const venues = sedesOfSport(sportId).length === 0
+    ? []
+    : [...new Set(listSessions({ sportId }).map((s) => s.venueId))].flatMap((id) => getVenue(id) ?? []);
   const single = venues.length === 1;
   return (
     <section id="sedes" aria-labelledby="sedes-title" className={cn("flex scroll-mt-24 flex-col gap-3", className)}>

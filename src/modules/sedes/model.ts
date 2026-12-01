@@ -1,4 +1,4 @@
-import { getSport, listVenues } from "@/modules/competition/queries";
+import { listVenues } from "@/modules/competition/queries";
 import type { Sport, Venue as Stage } from "@/modules/competition/types";
 import { CITY_CENTER, REGION_OF_SEDE } from "./regions";
 import { EXAMPLE_STAGES } from "./stages";
@@ -7,10 +7,6 @@ import { type Venue as Sede, VENUES as SEDES } from "./data";
 /** Escenarios de una sede. Bogotá sale del modelo de la final; el resto, de `stages.ts` (DE PRUEBA). */
 export const stagesOfSede = (slug: string): Stage[] =>
   slug === "bogota-dc" ? listVenues() : (EXAMPLE_STAGES[slug] ?? []);
-
-/** Deportes únicos de un grupo de escenarios, en el orden en que aparecen. */
-export const sportsOfStages = (stages: Stage[]): Sport[] =>
-  [...new Set(stages.flatMap((stage) => stage.sportIds))].flatMap((id) => getSport(id) ?? []);
 
 export const toBubble = ({ id, name }: Sport) => ({ id, name });
 
