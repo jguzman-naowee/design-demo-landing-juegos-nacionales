@@ -69,7 +69,7 @@ export const NavMenu = ({ label, className }: NavMenuProps) => {
       variant="success"
       size="lg"
       // `self-center` porque el `nav` estira a sus hijos y el botón mide 48px.
-      className="h-12 shrink-0 self-center px-4 text-sm whitespace-nowrap xl:px-6"
+      className="h-12 shrink-0 self-center px-3 text-base whitespace-nowrap"
     >
       {t(MAIN_ACTION.labelKey)}
     </Button>

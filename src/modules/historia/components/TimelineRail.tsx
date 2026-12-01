@@ -106,65 +106,18 @@ export const TimelineRail = () => {
 
   return (
     <div className="flex flex-col gap-8">
-      {/* ── Carrusel de tarjetas (una por vista) ─────────────────────────── */}
-      {/*
-        `px-14` desde `md` reserva la calle donde viven las flechas: quedan
-        fuera de la tarjeta, no encima. En móvil no hay calle que reservar —la
-        tarjeta ocupa el ancho completo— así que en móvil van en una fila bajo ella,
-        y el riel sirve de índice.
-      */}
-      <div className="relative md:px-14">
-        {/* `snap-x` con `snap-start` alinea cada tarjeta a la izquierda; la barra
-            de scroll se oculta (se navega con riel/flechas). */}
-        <div
-          ref={trackRef}
-          onScroll={onScroll}
-          role="region"
-          aria-label={t("historia.timeline.cards")}
-          tabIndex={0}
-          className={cn(
-            "flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth py-3",
-            "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-          )}
-        >
-          {MILESTONES.map((item) => (
-            <TimelineCard key={item.id} milestone={item} />
-          ))}
-        </div>
-
-        {/* Flechas: a los costados en escritorio, en fila bajo la tarjeta en móvil. */}
-        <div className="mt-4 flex justify-between md:contents">
-        <button
-          type="button"
-          onClick={() => go(-1)}
-          disabled={active === 0}
-          aria-label="Hito anterior"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border-soft bg-surface text-neutral-600 shadow-md transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40 md:absolute md:top-1/2 md:left-0 md:z-20 md:-translate-y-1/2"
-        >
-          <ChevronLeft aria-hidden className="size-5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => go(1)}
-          disabled={active === MILESTONES.length - 1}
-          aria-label="Hito siguiente"
-          className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border-soft bg-surface text-neutral-600 shadow-md transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40 md:absolute md:top-1/2 md:right-0 md:z-20 md:-translate-y-1/2"
-        >
-          <ChevronRight aria-hidden className="size-5" />
-        </button>
-        </div>
-      </div>
-
       {/* ── Riel de estaciones ───────────────────────────────────────────── */}
       {/*
-        Va debajo del carrusel: arriba manda la tarjeta y la línea del tiempo
-        hace de pie de página navegable. En cada estación el año va encima y el
+        Va arriba del carrusel: la línea del tiempo es lo primero que se ve y
+        sirve de índice para ir a un año. En cada estación el año va encima y el
         punto abajo, sobre la línea. Los años que no están activos quedan en
         gris claro para que el vigente sea el único que pesa.
       */}
+      <div className="flex items-center gap-2">
+      <RailArrow dir={-1} disabled={active === 0} onClick={() => go(-1)} label="Hito anterior" />
       <div
         ref={railViewportRef}
-        className="-mx-5 overflow-x-auto px-5 pt-1 md:mx-0 md:px-0"
+        className="min-w-0 flex-1 overflow-x-auto px-1 pt-1"
         role="region"
         aria-label={t("historia.timeline.years")}
         tabIndex={0}
@@ -232,8 +185,75 @@ export const TimelineRail = () => {
           })}
         </ol>
       </div>
+      <RailArrow dir={1} disabled={active === MILESTONES.length - 1} onClick={() => go(1)} label="Hito siguiente" />
+      </div>
+
+      {/* ── Carrusel de tarjetas (una por vista) ─────────────────────────── */}
+      {/*
+        `px-14` desde `md` reserva la calle donde viven las flechas: quedan
+        fuera de la tarjeta, no encima. En móvil no hay calle que reservar —la
+        tarjeta ocupa el ancho completo— así que en móvil van en una fila bajo ella,
+        y el riel sirve de índice.
+      */}
+      <div className="relative md:px-14">
+        {/* `snap-x` con `snap-start` alinea cada tarjeta a la izquierda; la barra
+            de scroll se oculta (se navega con riel/flechas). */}
+        <div
+          ref={trackRef}
+          onScroll={onScroll}
+          role="region"
+          aria-label={t("historia.timeline.cards")}
+          tabIndex={0}
+          className={cn(
+            "flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth py-3",
+            "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          )}
+        >
+          {MILESTONES.map((item) => (
+            <TimelineCard key={item.id} milestone={item} />
+          ))}
+        </div>
+
+        {/* Flechas: a los costados en escritorio, en fila bajo la tarjeta en móvil. */}
+        <div className="mt-4 flex justify-between md:contents">
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          disabled={active === 0}
+          aria-label="Hito anterior"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border-soft bg-surface text-neutral-600 shadow-md transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40 md:absolute md:top-1/2 md:left-0 md:z-20 md:-translate-y-1/2"
+        >
+          <ChevronLeft aria-hidden className="size-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          disabled={active === MILESTONES.length - 1}
+          aria-label="Hito siguiente"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-border-soft bg-surface text-neutral-600 shadow-md transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40 md:absolute md:top-1/2 md:right-0 md:z-20 md:-translate-y-1/2"
+        >
+          <ChevronRight aria-hidden className="size-5" />
+        </button>
+        </div>
+      </div>
 
     </div>
+  );
+};
+
+/** Flecha del riel: mueve la estación activa de a una, de lado a lado. */
+const RailArrow = ({ dir, disabled, onClick, label }: { dir: 1 | -1; disabled: boolean; onClick: () => void; label: string }) => {
+  const Icon = dir === 1 ? ChevronRight : ChevronLeft;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      className="flex size-10 flex-none cursor-pointer items-center justify-center rounded-full border border-border-soft bg-surface text-neutral-600 transition-colors duration-150 hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-40"
+    >
+      <Icon aria-hidden className="size-5" />
+    </button>
   );
 };
 
