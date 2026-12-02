@@ -6,7 +6,9 @@ import { AllySection } from "./AllySection";
 import {
   CONTACT_BLOCKS,
   CONTACT_EMAILS,
+  type ContactLine,
   FOOTER_TITLE,
+  GOVCO_URL,
   LEGAL_LINKS,
   NAOWEE_URL,
   SOCIAL_LINKS,
@@ -40,7 +42,11 @@ export const Footer = async () => {
                       <p key={block.title} className="flex flex-col">
                         <strong>{block.title}</strong>
                         {block.lines.map((line) => (
-                          <span key={line}>{line}</span>
+                          <ContactLineItem
+                            key={line.text}
+                            line={line}
+                            newTab={t("footer.newTab")}
+                          />
                         ))}
                       </p>
                     ))}
@@ -105,9 +111,12 @@ export const Footer = async () => {
                     <Link
                       key={labelKey}
                       href={href}
+                      target="_blank"
+                      rel="noreferrer"
                       className="inline-flex min-h-11 items-center text-[15px] text-footer-link uppercase hover:underline"
                     >
                       {t(labelKey)}
+                      <span className="sr-only">{t("footer.newTab")}</span>
                     </Link>
                   ))}
                 </nav>
@@ -118,13 +127,16 @@ export const Footer = async () => {
 
         <div className="bg-dark-blue-500">
           <Container className="flex h-14 items-center justify-between gap-3 md:h-16 md:gap-6">
-            <Image
-              src="/Media/Logos/gov-co.png"
-              alt="GOV.CO"
-              width={208}
-              height={64}
-              className="h-8 w-auto md:h-9"
-            />
+            <Link href={GOVCO_URL} target="_blank" rel="noreferrer" className="shrink-0">
+              <Image
+                src="/Media/Logos/gov-co.png"
+                alt="GOV.CO"
+                width={208}
+                height={64}
+                className="h-8 w-auto md:h-9"
+              />
+              <span className="sr-only">{t("footer.newTab")}</span>
+            </Link>
             <p className="text-right text-sm leading-5 text-white md:text-[15px] md:leading-6">
               {t("footer.madeWith")}{" "}
               <Link href={NAOWEE_URL} target="_blank" rel="noreferrer" className="underline">
@@ -136,5 +148,27 @@ export const Footer = async () => {
         </div>
       </footer>
     </div>
+  );
+};
+
+const ContactLineItem = ({ line, newTab }: { line: ContactLine; newTab: string }) => {
+  const external = line.href?.startsWith("http") ?? false;
+
+  return (
+    <span>
+      {line.label && <>{line.label}: </>}
+      {line.href ? (
+        <a
+          href={line.href}
+          {...(external && { target: "_blank", rel: "noreferrer" })}
+          className="break-words text-footer-link hover:text-blue-900 hover:underline"
+        >
+          {line.text}
+          {external && <span className="sr-only">{newTab}</span>}
+        </a>
+      ) : (
+        line.text
+      )}
+    </span>
   );
 };
