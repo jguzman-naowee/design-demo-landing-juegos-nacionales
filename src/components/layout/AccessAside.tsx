@@ -27,6 +27,9 @@ interface AccessAsideProps {
 
 export const AccessAside = async ({ activeHref, className }: AccessAsideProps) => {
   const t = await getT();
+  // Solo en la columna: «Documentación» (2.º) pasa al 3.er lugar; la home conserva su orden.
+  const accesses = [...ACCESSES];
+  if (accesses.length >= 3) accesses.splice(2, 0, accesses.splice(1, 1)[0]);
 
   return (
   <aside
@@ -37,7 +40,7 @@ export const AccessAside = async ({ activeHref, className }: AccessAsideProps) =
     )}
   >
     <ul className="flex flex-col gap-2">
-      {ACCESSES.map((access) => (
+      {accesses.map((access) => (
         <li key={access.href}>
           <BoxSelector
             label={t(access.shortLabelKey)}
