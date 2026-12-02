@@ -4,6 +4,9 @@
    estilo `dark:` que llegue con un componente portado de otro repo. */
 @custom-variant dark (&:is(.dark *));
 
+/* Pantallas bajas (laptops de 720–768 px): las vistas a pantalla completa se compactan. */
+@custom-variant short (@media (max-height: 56rem));
+
 @theme inline {
   --font-sans: var(--font-body);
   /* Por ahora display y cuerpo son la misma familia. Cuando haya manual de
@@ -27,6 +30,8 @@
   --spacing-header-gov: 4rem; /* 64px */
   --spacing-header-main: 6.375rem; /* 102px */
   --spacing-header: 10.375rem; /* 166px = 64 + 102 */
+  /* Alto del header ya compacto: a donde llega un ancla una vez que se hizo scroll. */
+  --spacing-header-compact: 4.5rem; /* 72px */
 
   /* Calendario y deportes: alto de la tira de días compacta que queda pegada
      bajo el header, y ancho del lateral de filtros. En rem: escalan con el texto. */
@@ -481,6 +486,106 @@
     to {
       opacity: 1;
       transform: none;
+    }
+  }
+
+  /* La línea del tiempo de historia encaja sola cuando el scroll se detiene cerca de ella. */
+  html:has(.tl-snap) {
+    scroll-snap-type: y proximity;
+  }
+
+  /* Línea del tiempo de historia (`TimelineRail`): tarjetas apiladas; la vigente
+     entra desde el lado hacia el que se avanza y la anterior sale por el otro. */
+  .tl-card {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(5%);
+    transition:
+      opacity 450ms ease,
+      transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s linear 700ms;
+  }
+  .tl-card[data-pos="before"] {
+    transform: translateX(-5%);
+  }
+  .tl-card[data-pos="active"] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity 500ms ease 100ms,
+      transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      visibility 0s;
+  }
+
+  /* Contenido de la tarjeta por capas: cada pieza espera su turno (`--tl-i`). */
+  .tl-rise {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 350ms ease,
+      transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tl-card[data-pos="active"] .tl-rise {
+    opacity: 1;
+    transform: none;
+    transition-duration: 600ms, 700ms;
+    transition-delay: calc(150ms + var(--tl-i, 0) * 70ms);
+  }
+
+  /* La imagen se descubre en la dirección del avance y se asienta con un zoom lento. */
+  .tl-media {
+    clip-path: inset(0 0 0 100%);
+    transition: clip-path 800ms cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .tl-card[data-pos="before"] .tl-media {
+    clip-path: inset(0 100% 0 0);
+  }
+  .tl-card[data-pos="active"] .tl-media {
+    clip-path: inset(0);
+    transition-delay: 50ms;
+  }
+  .tl-media img {
+    transform: scale(1.14);
+    transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .tl-card[data-pos="active"] .tl-media img {
+    transform: none;
+  }
+
+  /* Punto vigente del riel: late mientras está quieto. */
+  .tl-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: tl-pulse 1.8s ease-out infinite;
+  }
+
+  @keyframes tl-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.45;
+    }
+    to {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
+  /* El bloque global ya anula duraciones; aquí se quitan también esperas y desplazamientos. */
+  @media (prefers-reduced-motion: reduce) {
+    .tl-card,
+    .tl-rise,
+    .tl-media,
+    .tl-media img {
+      transition-delay: 0s !important;
+      transform: none !important;
+      clip-path: none !important;
+    }
+    .tl-pulse::after {
+      animation: none;
     }
   }
 

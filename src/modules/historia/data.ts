@@ -48,6 +48,10 @@ export interface MilestoneImage {
    */
   width?: number;
   height?: number;
+  /** Figura recortada (PNG con transparencia): va completa sobre el tinte del hito. */
+  cutout?: boolean;
+  /** Foto de escenario bajo la figura recortada; va con velo de marca. */
+  backdrop?: string;
 }
 
 export interface Milestone {
@@ -94,12 +98,13 @@ export const KIND_META: Record<
     border: string;
   }
 > = {
+  // Etiquetas con tinta oscura: el acento sobre su tinte no llega a 4.5:1 en 12px.
   nacionales: {
     label: "Juegos Nacionales",
     dot: "bg-green-500",
     chipActive: "bg-green-500 text-white",
     text: "text-green-500",
-    soft: "bg-success-50 text-green-500",
+    soft: "bg-success-50 text-green-500-dark",
     panel: "bg-success-50",
     border: "border-green-500",
   },
@@ -108,16 +113,17 @@ export const KIND_META: Record<
     dot: "bg-accent-green",
     chipActive: "bg-accent-green text-white",
     text: "text-accent-green-strong",
-    soft: "bg-success-50 text-accent-green-strong",
+    soft: "bg-success-50 text-green-500-dark",
     panel: "bg-success-50",
     border: "border-accent-green",
   },
+  // `warning` y no `brand-accent-dark` en el texto: aquel no llega a 3:1 ni en el año grande.
   hito: {
     label: "Hito",
     dot: "bg-brand-accent",
     chipActive: "bg-brand-accent text-neutral-900",
-    text: "text-brand-accent-dark",
-    soft: "bg-warning-50 text-brand-accent-dark",
+    text: "text-warning",
+    soft: "bg-warning-50 text-medal-gold-ink",
     panel: "bg-warning-50",
     border: "border-brand-accent",
   },
@@ -303,6 +309,14 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
     fit: "contain",
     width: 405,
     height: 720,
+  },
+  // Naki saludando y no con el arco: el cierre de la página, justo debajo, ya usa esa pose.
+  "hito-2027": {
+    src: "/images/hero/pajaro-saludo.webp",
+    alt: "Naki, el personaje oficial de los Juegos Córdoba–Sucre 2027: una garza Agamí con gorra y camiseta que saluda con el ala.",
+    ready: true,
+    cutout: true,
+    backdrop: "/images/hero/fondo.webp",
   },
 };
 

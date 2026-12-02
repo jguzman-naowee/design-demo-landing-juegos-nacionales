@@ -1,15 +1,14 @@
-import { ArrowDown } from "lucide-react";
 import { AccessAside } from "@/components/layout/AccessAside";
-import { Button } from "@/components/UX-UI/Button";
 import { Container } from "@/components/UX-UI/Container";
 import { getT } from "@/i18n/server";
 import { PageHero } from "@/shared/components/PageHero";
 import { HISTORIA_INTRO } from "../data";
+import { SeatLink } from "./SeatLink";
 import { crumb, ROUTES } from "@/config/routes";
 
 /**
- * El CTA es un ancla a `#edicion-2027`: `scroll-padding-top` de `globals.css`
- * hace que el salto respete el alto del header (anotación del documento).
+ * El CTA salta a la línea del tiempo ya posicionada en 2027 (`SeatLink`); el salto
+ * respeta el header por `scroll-padding-top` de `globals.css`.
  */
 export const HistoriaHero = async () => {
   const t = await getT();
@@ -39,18 +38,7 @@ export const HistoriaHero = async () => {
               del sitio (Button/success = verde, blanco, pill) con la flecha, y la
               frase de sede al lado. */}
           <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button
-              href={`#${HISTORIA_INTRO.seatAnchor}`}
-              variant="success"
-              size="lg"
-              className="group shrink-0"
-            >
-              {HISTORIA_INTRO.seatCtaLabel}
-              <ArrowDown
-                aria-hidden
-                className="size-5 transition-transform duration-200 group-hover:translate-y-0.5"
-              />
-            </Button>
+            <SeatLink label={HISTORIA_INTRO.seatCtaLabel} />
             <p className="max-w-xl text-sm leading-6 text-pretty text-neutral-600">
               {HISTORIA_INTRO.seatSentence}
             </p>
