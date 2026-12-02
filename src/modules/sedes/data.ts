@@ -27,8 +27,8 @@ export interface Venue {
 }
 
 /**
- * Las sedes (2 principales, 7 subsedes y 4 alternas), tal como las lista el documento de negocio «Implementación
- * Landing JJDDNN 2027» (17-sep-2026), en su orden alfabético.
+ * Las 11 sedes validadas en los instructivos (correo de la PMO, 02-dic-2026): 2 principales, 7 subsedes y
+ * 2 alternas, en orden alfabético. Hay 3 alternas más por confirmar: entran cuando el cliente las nombre.
  *
  * Bogotá y Cali están fuera de los departamentos anfitriones: los Juegos se
  * reparten por subsedes desde la descentralización de 1988, así que la lista no
@@ -118,22 +118,5 @@ export const VENUES: Venue[] = [
     initials: "TOL",
     mapQuery: "Santiago de Tolú, Sucre, Colombia",
     level: "subsede",
-  },
-  // PROVISIONAL (D3): las dos alternas salen de la reunión del 19-nov-2026.
-  {
-    slug: "mosquera",
-    name: "Mosquera",
-    initials: "MOS",
-    mapQuery: "Mosquera, Cundinamarca, Colombia",
-    level: "alterna",
-    hasFlag: false,
-  },
-  {
-    slug: "nilo",
-    name: "Nilo",
-    initials: "NIL",
-    mapQuery: "Nilo, Cundinamarca, Colombia",
-    level: "alterna",
-    hasFlag: false,
   },
 ];

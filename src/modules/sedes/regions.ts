@@ -17,8 +17,6 @@ export const REGION_OF_SEDE: Record<string, Region> = {
   covenas: SUCRE,
   lorica: CORDOBA,
   monteria: CORDOBA,
-  mosquera: CUNDINAMARCA,
-  nilo: CUNDINAMARCA,
   "san-antero": CORDOBA,
   "san-bernardo-del-viento": CORDOBA,
   sincelejo: SUCRE,
@@ -48,8 +46,6 @@ export const CLIMATE_OF_SEDE: Record<string, SedeClimate> = {
   "san-bernardo-del-viento": { altitude: 5, pressure: 1012, temperature: 28 },
   "sincelejo": { altitude: 213, pressure: 988, temperature: 27 },
   "tolu": { altitude: 3, pressure: 1013, temperature: 28 },
-  "mosquera": { altitude: 2516, pressure: 751, temperature: 14 },
-  "nilo": { altitude: 330, pressure: 974, temperature: 27 },
 };
 
 /** Centro de la ciudad, no del escenario: coordenada PROVISIONAL de Bogotá. */

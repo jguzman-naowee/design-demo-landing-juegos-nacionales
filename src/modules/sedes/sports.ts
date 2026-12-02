@@ -4,8 +4,8 @@ import { type Venue as Sede, VENUES } from "./data";
 
 /**
  * Deportes de cada sede según los manuales (Word de revisión, 01-dic-2026): ÚNICA fuente de las
- * burbujas de la sede y del dato «Sedes» del deporte. Sin ids de catálogo: Lucha (Tolú) y Billar.
- * Sin sede en el manual: Hapkido y Porrismo. Mosquera y Nilo no figuran: quedan vacías.
+ * burbujas de la sede y del dato «Sedes» del deporte. Sin id de catálogo: Billar.
+ * Sin sede en el manual: Hapkido y Porrismo. Coincide con la lista validada (correo PMO, 02-dic-2026).
  */
 export const SPORTS_OF_SEDE: Record<string, string[]> = {
   monteria: [
@@ -26,11 +26,9 @@ export const SPORTS_OF_SEDE: Record<string, string[]> = {
   lorica: ["sofbol"],
   "san-antero": ["esqui-nautico"],
   "san-bernardo-del-viento": ["surf"],
-  tolu: ["triatlon"],
+  tolu: ["triatlon", "lucha"],
   "bogota-dc": ["ecuestre"],
   cali: ["ciclismo-pista", "natacion-clavados"],
-  mosquera: [],
-  nilo: [],
 };
 
 export const sportsOfSede = (slug: string): Sport[] =>

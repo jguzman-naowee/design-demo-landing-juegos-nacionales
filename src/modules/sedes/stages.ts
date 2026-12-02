@@ -33,8 +33,6 @@ const CENTER: Record<string, [number, number]> = {
   "san-antero": [9.3736, -75.7617],
   "san-bernardo-del-viento": [9.3544, -75.9506],
   sincelejo: [9.3047, -75.3978],
-  mosquera: [4.7059, -74.2302],
-  nilo: [4.3058, -74.6244],
 };
 
 const STAGES: Record<string, Stage[]> = {
@@ -158,25 +156,6 @@ const STAGES: Record<string, Stage[]> = {
       "Zona costera",
       "Avenida Primera # 10-20",
       ["voleibol-playa", "vela", "natacion-aguas-abiertas"],
-    ),
-  ],
-  // PROVISIONAL: direcciones inventadas de Mosquera y Nilo.
-  mosquera: [
-    stage(
-      "mosquera-velodromo",
-      "Velódromo Municipal",
-      "Zona deportiva",
-      "Carrera 3 # 5-20",
-      ["ciclismo-pista"],
-    ),
-  ],
-  nilo: [
-    stage(
-      "nilo-campo-tiro",
-      "Campo de Tiro",
-      "Zona rural",
-      "Vereda El Campo, km 2",
-      ["tiro-deportivo"],
     ),
   ],
 };
