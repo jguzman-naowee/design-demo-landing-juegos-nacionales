@@ -85,10 +85,12 @@ export const ManualRow = async ({ entry }: { entry: SportEntry }) => {
           </span>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-base leading-6 font-bold text-ink">{entry.name}</span>
-            <span className="text-sm text-neutral-600">
-              {t("sportsHub.manualKind")}
-              {entry.manual && ` · ${formatShortDate(entry.manual.publishedAt, entry.manual.locale)}`}
-            </span>
+            {/* Sin instructivo (aún no llega) no se anuncia uno. */}
+            {entry.manual && (
+              <span className="text-sm text-neutral-600">
+                {t("sportsHub.manualKind")} · {formatShortDate(entry.manual.publishedAt, entry.manual.locale)}
+              </span>
+            )}
           </span>
           <ChevronRight aria-hidden className="size-5 shrink-0 text-brand-primary" />
         </Link>

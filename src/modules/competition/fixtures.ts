@@ -1,7 +1,7 @@
 import { makeRandom } from "@/lib/seeded-random";
 import { ATHLETES } from "@/modules/athletes/fixtures";
 import type { Athlete } from "@/modules/athletes/types";
-import { SPORTS, VENUES } from "./catalog";
+import { SPORTS_BY_ARRIVAL, VENUES } from "./catalog";
 import type {
   CompetitionEvent,
   Medal,
@@ -26,6 +26,7 @@ const INDIVIDUAL_EVENTS: Record<string, string[]> = {
   "ciclismo-ruta": ["Ruta", "Contrarreloj"],
   judo: ["-60 kg", "-73 kg"],
   "levantamiento-pesas": ["-67 kg", "-81 kg"],
+  lucha: ["Libre -65 kg", "Grecorromana -77 kg"],
   "natacion-carreras": ["50 m libre", "100 m espalda"],
   "patinaje-velocidad": ["500 m", "Fondo 10 km"],
 };
@@ -177,7 +178,7 @@ const build = () => {
     });
   };
 
-  for (const sport of SPORTS) {
+  for (const sport of SPORTS_BY_ARRIVAL) {
     for (const gender of GENDERS) {
       const pool = athletesOf(sport.id, gender);
 

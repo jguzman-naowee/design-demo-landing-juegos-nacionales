@@ -3,15 +3,20 @@ import { DELEGATIONS as LANDING_DELEGATIONS } from "@/modules/delegaciones/data"
 import type { Delegation, Sport, Venue } from "./types";
 
 // Deportes y delegaciones OFICIALES de la landing, no los 18 y 33 del modelo de
-// ejemplo: los deportes son los 52 de «Deportes y manuales» (mismos slugs, así el
+// ejemplo: los deportes son los de «Deportes y manuales» (mismos slugs, así el
 // pictograma sale del mismo id) y las delegaciones, las 34 de `/delegaciones`.
 // Nada es paralímpico: la entrega es de Juegos Nacionales.
-export const SPORTS: Sport[] = INSTRUCTIVE_SPORTS.map(({ slug, name, isTeam }) => ({
+// En orden de alta, que siembra los datos simulados: uno nuevo no altera resultados ni medallas
+// de los demás (los números de deportista sí se corren, porque salen del orden alfabético).
+export const SPORTS_BY_ARRIVAL: Sport[] = INSTRUCTIVE_SPORTS.map(({ slug, name, isTeam }) => ({
   id: slug,
   name,
   kind: isTeam ? "team" : "individual",
   paralympic: false,
 }));
+
+/** Los deportes para mostrar, por slug. */
+export const SPORTS: Sport[] = [...SPORTS_BY_ARRIVAL].sort((a, b) => a.id.localeCompare(b.id, "es"));
 
 // El id es el slug de la landing, que nombra también el archivo de la bandera.
 export const DELEGATIONS: Delegation[] = LANDING_DELEGATIONS.map(({ slug, name }) => ({
@@ -59,7 +64,7 @@ export const VENUES: Venue[] = [
   ]),
   venue("coliseo-combate", "Coliseo de Combate", "Fontibón", [
     "boxeo", "judo", "karate-do", "taekwondo", "hapkido", "levantamiento-pesas",
-    "tenis-mesa", "ajedrez",
+    "tenis-mesa", "ajedrez", "lucha",
   ]),
   venue("estadio-futbol", "Estadio de Fútbol", "Usaquén", ["futbol", "rugby", "beisbol", "sofbol"]),
   venue("parque-deportivo", "Parque Deportivo", "Fontibón", [

@@ -247,7 +247,8 @@ const SPORT_KINDS = {
  *
  * De la entrega venían 57 archivos. Cinco deportes traían dos versiones y se
  * conservó la `-v2` (ajedrez, atletismo, baloncesto 3x3, boxeo y ciclismo MTB), y
- * tres traían sufijo `-vf`, que era solo nomenclatura. Quedan 52 deportes.
+ * tres traían sufijo `-vf`, que era solo nomenclatura. Quedan 52 deportes, más los que se sumaron
+ * después (al final de la lista; ver `AWAITING_INSTRUCTIVE`).
  *
  * Todos son de Juegos Nacionales: la entrega no trae para-deportes, así que la
  * pestaña «Para deportes» queda vacía hasta que lleguen los de Paranacionales.
@@ -305,7 +306,15 @@ const FIXTURE_INSTRUCTIVES: [string, string, keyof typeof SPORT_KINDS][] = [
   ["vela", "Vela", "individuales"],
   ["voleibol-coliseo", "Voleibol de coliseo", "conjunto"],
   ["voleibol-playa", "Voleibol de playa", "conjunto"],
+  // Altas posteriores, siempre al final: el orden siembra los datos simulados.
+  ["lucha", "Lucha", "individuales"],
 ];
+
+/**
+ * Deportes convocados cuyo instructivo no ha llegado: existen en el sitio pero sin manual.
+ * Al llegar, el PDF va a `public/instructivos/<slug>.pdf` y el slug sale de aquí.
+ */
+const AWAITING_INSTRUCTIVE = new Set(["lucha"]);
 
 /**
  * Los deportes de «Deportes y manuales», para quien necesite la lista sin los
@@ -345,7 +354,7 @@ export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
     locale: DEFAULT_LOCALE,
   };
   },
-);
+).filter((document) => !AWAITING_INSTRUCTIVE.has(document.sportSlug!));
 
 
 /**

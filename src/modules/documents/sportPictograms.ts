@@ -44,6 +44,7 @@ const FILE_BY_SPORT: Record<string, string> = {
   judo: "judo",
   "karate-do": "karate",
   "levantamiento-pesas": "levantamiento-de-pesas",
+  lucha: "lucha",
   "natacion-aguas-abiertas": "natacion-aguas-abiertas",
   "natacion-artistica": "natacion-artistica",
   "natacion-carreras": "natacion-carreras",

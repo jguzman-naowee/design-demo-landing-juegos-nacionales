@@ -1,5 +1,5 @@
 import { makeRandom } from "@/lib/seeded-random";
-import { DELEGATIONS, SPORTS as SPORT_CATALOG, delegationIdOf } from "@/modules/competition/catalog";
+import { DELEGATIONS, SPORTS_BY_ARRIVAL as SPORT_CATALOG, delegationIdOf } from "@/modules/competition/catalog";
 import type { Athlete } from "./types";
 
 // Datos 100 % inventados: nombres sintéticos, ninguna persona real. Se generan
