@@ -121,7 +121,7 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
             <SportDescription
               sport={sport.name}
               summary={<RichText value={editorial.description} />}
-              full={<RichText value={editorial.longDescription ?? editorial.description} />}
+              full={<RichText value={editorial.longDescription ?? editorial.description} tone="strong" />}
             />
           )}
           {entry?.manual && (
