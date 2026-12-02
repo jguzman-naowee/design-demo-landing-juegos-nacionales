@@ -22,6 +22,15 @@ export interface DayProgramData {
   items: DayProgramItem[];
 }
 
+/**
+ * REGLA: sin eventos publicados no hay «Programación del día» y las tarjetas de estado
+ * vuelven a ir en línea, una al lado de la otra. Por ahora (demo) se muestra igual.
+ */
+export const SHOW_DAY_PROGRAM_WITHOUT_EVENTS = true;
+
+export const shouldShowDayProgram = (data: DayProgramData) =>
+  data.items.length > 0 || SHOW_DAY_PROGRAM_WITHOUT_EVENTS;
+
 /** Todas las sesiones de la final, de la más temprana a la última dentro de cada día. */
 export const buildDayProgram = (): DayProgramData => {
   const items = competition.listSessions({}).flatMap((session): DayProgramItem[] => {
