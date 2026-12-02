@@ -28,8 +28,6 @@ const stationLeft = (index: number) => `${(index / LAST) * 100}%`;
 /** Año con el que arranca el hito («1935 – 1941» → 1935), para la cuenta animada. */
 const startYear = (milestone: Milestone) => Number.parseInt(milestone.year, 10);
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
 /**
  * Margen del ancla: el salto se calcula con el header grande y, mientras baja, la
  * fila del header se compacta y sube el contenido. Así la sección cae justo debajo.
@@ -175,7 +173,7 @@ export const TimelineRail = ({ title }: { title: string }) => {
       onKeyDown={onKeyDown}
       className={cn(
         // Alto visible bajo el header compacto; el mínimo evita que se aplaste en pantallas bajas.
-        "tl-snap relative flex h-[calc(100svh-var(--spacing-header-compact))] min-h-[36rem] snap-start flex-col gap-4 overflow-hidden bg-brand-primary-50 pt-6 pb-4 md:gap-6 md:pt-8 md:pb-6 short:gap-3 short:pt-4 short:pb-3",
+        "tl-snap relative flex h-[calc(100svh-var(--spacing-header-compact))] min-h-[36rem] snap-start flex-col gap-6 overflow-hidden bg-brand-primary-50/40 py-6 md:gap-8 md:py-8 short:gap-4 short:pt-10 short:pb-16",
         ANCHOR_OFFSET,
       )}
     >
@@ -271,7 +269,7 @@ export const TimelineRail = ({ title }: { title: string }) => {
 
       {/* ── Escenario: una tarjeta por vista ─────────────────────────────── */}
       <div
-        className="flex min-h-0 flex-1 items-center justify-center gap-4 px-5 md:px-8"
+        className="flex min-h-0 flex-1 items-center justify-center gap-3 px-3 md:px-4"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -285,7 +283,7 @@ export const TimelineRail = ({ title }: { title: string }) => {
           role="region"
           aria-roledescription="carrusel"
           aria-label={t("historia.timeline.cards")}
-          className="relative h-full max-w-site min-w-0 flex-1 lg:h-4/5"
+          className="relative h-full max-w-site min-w-0 flex-1"
         >
           {MILESTONES.map((item, index) => (
             <TimelineCard
@@ -316,7 +314,7 @@ export const TimelineRail = ({ title }: { title: string }) => {
       </div>
 
       {/* ── Pie: flechas en móvil ───────────────────────────── */}
-      <div className="flex flex-none items-center justify-center gap-4 px-5">
+      <div className="flex flex-none items-center justify-center gap-4 px-5 md:hidden">
         <NavArrow
           dir={-1}
           disabled={active === 0}
@@ -423,9 +421,6 @@ const TimelineCard = ({
           >
             <KindMark kind={milestone.kind} />
             {meta.label}
-          </span>
-          <span className="text-sm font-bold text-neutral-600 tabular-nums">
-            {pad(index + 1)} / {pad(MILESTONES.length)}
           </span>
         </div>
 
