@@ -1,17 +1,18 @@
+import { VENUES } from "@/modules/sedes/data";
+
 /** Máximos del formulario, pedidos por la PMO (revisión 01-dic-2026). */
 export const MAX_SEDES = 2;
 export const MAX_AREAS = 4;
 
-/** Las seis áreas del registro real (hoteles, transporte, escenarios, coordinación) más las siete que pidió la PMO. */
+/** Las 12 áreas que compartió la PMO (correo del 02-dic-2026), en su orden. Preliminares hasta que confirme el cliente. */
 const ROLES = [
   { id: "alojamiento", icon: "hotel", title: "Alojamiento", text: "Acompaña a las delegaciones en los hoteles: llegada, habitaciones y novedades." },
   { id: "transporte", icon: "bus", title: "Transporte", text: "Apoya las rutas entre hoteles y escenarios, y los horarios de salida." },
   { id: "escenarios", icon: "trophy", title: "Escenarios deportivos", text: "Colabora en coliseos y canchas con accesos, jueces y zonas de calentamiento." },
   { id: "accesibilidad", icon: "accessibility", title: "Accesibilidad", text: "Apoya a deportistas y público con discapacidad en los Juegos Paranacionales." },
-  { id: "atencion", icon: "users", title: "Atención al público", text: "Orienta a los asistentes en graderías y puntos de información." },
+  { id: "informacion", icon: "info", title: "Información y atención", text: "Orienta a visitantes y delegaciones en graderías y puntos de información, y resuelve sus dudas." },
   { id: "coordinacion", icon: "flag", title: "Coordinación", text: "Lidera un grupo de voluntarios y es el enlace con la organización." },
   { id: "acreditaciones", icon: "id-card", title: "Acreditaciones y control de acceso", text: "Entrega credenciales y verifica el ingreso a escenarios y zonas restringidas." },
-  { id: "informacion", icon: "info", title: "Información y orientación", text: "Resuelve dudas de visitantes y delegaciones y los guía hacia el lugar correcto." },
   { id: "logistica", icon: "package", title: "Logística y equipamiento", text: "Prepara, traslada y repone el equipamiento de cada escenario y jornada." },
   { id: "servicios-atletas", icon: "hand-helping", title: "Servicios a atletas y equipos", text: "Acompaña a deportistas y cuerpos técnicos en entrenamientos y competencias." },
   { id: "protocolo", icon: "handshake", title: "Protocolo y hospitalidad", text: "Recibe a invitados y autoridades y apoya las ceremonias y premiaciones." },
@@ -30,7 +31,7 @@ export const VOLUNTARIOS = {
     ],
     facts: [
       { value: "3.000+", label: "Voluntarios convocados" },
-      { value: "13", label: "Sedes" },
+      { value: String(VENUES.length), label: "Sedes" },
       { value: String(ROLES.length), label: "Áreas de apoyo" },
     ],
   },

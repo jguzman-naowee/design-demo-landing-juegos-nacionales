@@ -10,7 +10,6 @@ import {
   Megaphone,
   Package,
   Trophy,
-  Users,
   Utensils,
   type LucideIcon,
 } from "lucide-react";
@@ -27,7 +26,6 @@ const ICONS: Record<(typeof VOLUNTARIOS.roles)[number]["icon"], LucideIcon> = {
   bus: BusFront,
   trophy: Trophy,
   accessibility: Accessibility,
-  users: Users,
   flag: Flag,
   "id-card": IdCard,
   info: Info,
