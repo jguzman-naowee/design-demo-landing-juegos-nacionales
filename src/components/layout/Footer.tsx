@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/UX-UI/Container";
@@ -37,34 +38,22 @@ export const Footer = async () => {
                   <h2 className="text-2xl leading-8 font-bold text-blue-900 md:text-[32px] md:leading-10">
                     {FOOTER_TITLE}
                   </h2>
-                  <div className="flex flex-col gap-4 text-[15px] leading-6 md:text-base">
-                    {CONTACT_BLOCKS.map((block) => (
-                      <p key={block.title} className="flex flex-col">
-                        <strong>{block.title}</strong>
-                        {block.lines.map((line) => (
-                          <ContactLineItem
-                            key={line.text}
-                            line={line}
-                            newTab={t("footer.newTab")}
-                          />
-                        ))}
-                      </p>
-                    ))}
-                    {CONTACT_EMAILS.map(({ label, email }) => (
-                      <p key={email} className="flex flex-col md:block">
-                        <strong>{label}:</strong>{" "}
-                        <a
-                          href={`mailto:${email}`}
-                          className="inline-block py-2.5 break-words text-footer-link hover:text-blue-900 hover:underline"
-                        >
-                          {email}
-                        </a>
-                      </p>
-                    ))}
+                  {/* En móvil el contacto va plegado: eran 1.150 px del pie (resp-footer-largo). */}
+                  <details className="group md:hidden">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-control border border-border-field bg-surface px-3 text-base font-semibold [&::-webkit-details-marker]:hidden">
+                      {t("footer.contactToggle")}
+                      <ChevronDown aria-hidden className="size-5 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="mt-4">
+                      <ContactList t={t} />
+                    </div>
+                  </details>
+                  <div className="hidden md:block">
+                    <ContactList t={t} />
                   </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-4 md:gap-6">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-3 md:shrink-0 md:flex-nowrap md:gap-6">
                   <Image
                     src="/Media/Logos/deporte-ministerio.svg"
                     alt="Ministerio del Deporte"
@@ -150,6 +139,36 @@ export const Footer = async () => {
     </div>
   );
 };
+
+type Translate = Awaited<ReturnType<typeof getT>>;
+
+const ContactList = ({ t }: { t: Translate }) => (
+  <div className="flex flex-col gap-4 text-[15px] leading-6 md:text-base">
+                    {CONTACT_BLOCKS.map((block) => (
+                      <p key={block.title} className="flex flex-col">
+                        <strong>{block.title}</strong>
+                        {block.lines.map((line) => (
+                          <ContactLineItem
+                            key={line.text}
+                            line={line}
+                            newTab={t("footer.newTab")}
+                          />
+                        ))}
+                      </p>
+                    ))}
+                    {CONTACT_EMAILS.map(({ label, email }) => (
+                      <p key={email} className="flex flex-col md:block">
+                        <strong>{label}:</strong>{" "}
+                        <a
+                          href={`mailto:${email}`}
+                          className="inline-block py-2.5 break-words text-footer-link hover:text-blue-900 hover:underline"
+                        >
+                          {email}
+                        </a>
+                      </p>
+                    ))}
+                  </div>
+);
 
 const ContactLineItem = ({ line, newTab }: { line: ContactLine; newTab: string }) => {
   const external = line.href?.startsWith("http") ?? false;

@@ -21,7 +21,7 @@ export interface DelegationAthlete {
 }
 
 const PAGE_BUTTON =
-  "inline-flex size-10 min-w-10 cursor-pointer items-center justify-center rounded-xl border text-sm font-extrabold disabled:cursor-default disabled:opacity-40";
+  "inline-flex size-11 min-w-11 cursor-pointer items-center justify-center rounded-xl border text-sm font-extrabold disabled:cursor-default disabled:opacity-40";
 
 const MEDAL_FILTERS = ["any", "gold", "silver", "bronze"] as const;
 type MedalFilter = (typeof MEDAL_FILTERS)[number];

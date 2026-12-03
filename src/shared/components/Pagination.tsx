@@ -25,7 +25,7 @@ interface PaginationProps {
  */
 
 const itemClass = cn(
-  "inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3",
+  "inline-flex h-11 min-w-11 items-center justify-center rounded-full px-3",
   "text-sm font-semibold transition-colors",
 );
 

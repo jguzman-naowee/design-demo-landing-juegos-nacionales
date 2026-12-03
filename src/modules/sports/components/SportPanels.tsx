@@ -208,7 +208,7 @@ export const SportSedes = async ({ sportId, className }: { sportId: string; clas
       {venues.length === 0 ? (
         <EmptyState message={t("entity.sport.venuesEmpty")} />
       ) : (
-        <ul className={cn("grid gap-4", !single && "sm:grid-cols-2")}>
+        <ul className={cn("grid grid-cols-1 gap-4", !single && "sm:grid-cols-2")}>
           {venues.map((venue) => (
             <li key={venue.id}>
               <EscenarioCard

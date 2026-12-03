@@ -51,7 +51,7 @@ export const GamesScheduleExplorer = ({ schedule, serverToday, gamesGrid, dayPro
       <div className="border-b border-border pb-8">
         {dayProgram ? (
           // Las tarjetas en columna fijan la altura; la tabla del día la llena y se desplaza dentro.
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]">
             <ScheduleStatusCards schedule={schedule} today={today} stacked />
             <div className="relative lg:min-h-[28rem]">
               <div className="lg:absolute lg:inset-0">{dayProgram}</div>

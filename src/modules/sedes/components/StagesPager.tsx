@@ -44,7 +44,7 @@ export const StagesPager = ({ stages }: { stages: StageItem[] }) => {
             <div className="flex flex-1 flex-col gap-3 p-5">
               <div>
                 <h3 className="text-xl leading-6 font-black text-neutral-900">
-                  <Link href={`/escenarios/${stage.id}`} className="underline-offset-4 hover:underline">
+                  <Link href={`/escenarios/${stage.id}`} className="relative underline-offset-4 after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-[''] hover:underline">
                     {stage.name}
                   </Link>
                 </h3>

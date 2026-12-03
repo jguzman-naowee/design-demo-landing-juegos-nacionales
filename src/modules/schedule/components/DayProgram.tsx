@@ -37,7 +37,7 @@ export const DayProgram = ({ data }: { data: DayProgramData }) => {
             <tr key={item.id} className="hover:bg-surface-muted">
               <td className={cn(TD, "w-16 font-extrabold text-ink tabular-nums")}>{item.time}</td>
               <td className={cn(TD, "min-w-0")}>
-                <Link href={`/resultados/${item.eventId}`} className="font-bold text-ink hover:text-brand-primary hover:underline">
+                <Link href={`/resultados/${item.eventId}`} className="relative font-bold text-ink after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-[''] hover:text-brand-primary hover:underline">
                   {item.sportName} · {item.event}
                 </Link>
                 <span className="block text-xs text-ink-soft">

@@ -261,7 +261,7 @@ export const MedalTable = ({ rows: all, sportRows }: MedalTableProps) => {
 
       {/* El buscador ocupa lo que dejan «Expandir todo» y la vista, que va a la derecha. */}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <div className="min-w-60 flex-1">
+        <div className="min-w-[min(15rem,100%)] flex-1">
           {bySport ? (
             <SelectField
               size="md"
@@ -298,7 +298,7 @@ export const MedalTable = ({ rows: all, sportRows }: MedalTableProps) => {
         {/* Por defecto, por delegación; la misma barra cambia a la vista por deporte. */}
         <SegmentedControl
           label={t("medals.view.label")}
-          className="flex-none"
+          className="h-auto min-h-10 max-w-full flex-none [&_a]:h-auto [&_a]:min-h-8 [&_a]:py-1 [&_a]:text-center"
           items={[
             { label: t("medals.view.delegations"), href: routeHref("medals"), active: !bySport },
             { label: t("medals.view.sports"), href: `${routeHref("medals")}?vista=deportes`, active: bySport },

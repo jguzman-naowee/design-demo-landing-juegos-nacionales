@@ -34,7 +34,7 @@ export const ProgramSection = async () => {
           {t("program.title")}
         </h2>
 
-        <dl className="grid gap-3 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {MILESTONES.map((m) => (
             <div
               key={m.id}

@@ -117,7 +117,7 @@ export const DelegationProfileView = async ({
         })}
       >
         {rank && (
-          <p className="flex items-baseline gap-2 text-white md:absolute md:right-8 md:bottom-6">
+          <p className="flex items-baseline gap-2 text-white md:absolute md:right-[var(--a11y-lane,2rem)] md:bottom-6">
             <b className="text-5xl leading-none font-black">
               {t("delegationPage.rankValue", { rank })}
             </b>

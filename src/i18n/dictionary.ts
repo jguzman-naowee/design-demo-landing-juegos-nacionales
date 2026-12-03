@@ -373,6 +373,7 @@ const dictionaries = {
     "footer.allyLink": "Conoce al COC",
     "footer.follow": "Síguenos",
     "footer.newTab": "(se abre en una pestaña nueva)",
+    "footer.contactToggle": "Canales de atención y contacto",
     "footer.eventLogo":
       "XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales, Córdoba - Sucre 2027",
     "footer.madeWith": "Hecho con 💙 por",
@@ -1449,6 +1450,7 @@ const dictionaries = {
     "footer.allyLink": "Learn about the COC",
     "footer.follow": "Follow us",
     "footer.newTab": "(opens in a new tab)",
+    "footer.contactToggle": "Contact and support channels",
     "footer.eventLogo":
       "XXIII Juegos Deportivos Nacionales and VII Paranational Games, Córdoba - Sucre 2027",
     "footer.madeWith": "Made with 💙 by",

@@ -66,7 +66,7 @@ export const ScheduleStatusCards = ({ schedule, today, stacked }: ScheduleStatus
   const showGamesTile = Boolean(gamesStart && gamesEnd && today < gamesStart && gamesDays >= 2);
 
   return (
-    <section aria-label={t("schedule.now.label")} className={cn("grid gap-4", stacked ? "lg:grid-rows-3" : "lg:grid-cols-3")}>
+    <section aria-label={t("schedule.now.label")} className={cn("grid grid-cols-1 gap-4", stacked ? "lg:grid-rows-3" : "lg:grid-cols-3")}>
       <div className={cn(CARD, "flex-row items-center justify-between gap-4")}>
         <div className="flex min-w-0 flex-col gap-1">
           <span className={EYEBROW}>{t("schedule.now.active")}</span>

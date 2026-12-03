@@ -203,9 +203,8 @@ export const Carousel = ({
                 total: positions,
               })}
               aria-current={index === active || undefined}
-              // El botón mide 24px como mínimo (WCAG 2.5.8) y el punto va dentro: el
-              // objetivo no depende de lo que se ve, y los vecinos no se pisan.
-              className="flex h-6 min-w-6 cursor-pointer items-center justify-center"
+              // 44 × 44 de toque (resp-obj-tactiles-deporte) sin ensanchar la pastilla: el ::after se solapa con el vecino.
+              className="relative flex h-11 min-w-6 cursor-pointer items-center justify-center after:absolute after:inset-y-0 after:-inset-x-2.5 after:content-['']"
             >
               <span
                 aria-hidden

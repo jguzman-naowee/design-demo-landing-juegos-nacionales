@@ -18,7 +18,7 @@ export const HeroFlagMarquee = () => (
           key={`${d.slug}-${i}`}
           href={`${routeHref("delegations")}/${d.slug}`}
           tabIndex={-1}
-          className="group pointer-events-auto relative mr-3 block w-14 flex-none origin-bottom transition-[transform,margin] duration-300 ease-out hover:z-10 hover:mr-7 hover:ml-4 hover:scale-125 sm:mr-4 sm:w-20 sm:hover:mr-10 sm:hover:ml-6"
+          className="group pointer-events-auto relative after:absolute after:inset-x-0 after:-top-3.5 after:bottom-0 after:content-[''] mr-3 block w-14 flex-none origin-bottom transition-[transform,margin] duration-300 ease-out hover:z-10 hover:mr-7 hover:ml-4 hover:scale-125 sm:mr-4 sm:w-20 sm:hover:mr-10 sm:hover:ml-6"
         >
           <span className="block overflow-hidden rounded-md shadow-lg ring-2 ring-white">
             <Image

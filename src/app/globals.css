@@ -982,3 +982,14 @@
 html:has([data-lock-screen]) [data-site-chrome] {
   display: none !important;
 }
+
+/* Barra abierta: carril propio a la derecha para que no tape texto (resp-barra-a11y-escritorio).
+   Desde 1392 px la columna ya deja margen suficiente. */
+@media (min-width: 1024px) and (max-width: 1391px) and (min-height: 481px) {
+  html:not([data-a11y-collapsed]) {
+    --a11y-lane: calc(var(--spacing-a11y-bar) + var(--spacing-a11y-offset) + 8px);
+  }
+  html:not([data-a11y-collapsed]) .max-w-site {
+    padding-right: var(--a11y-lane);
+  }
+}
