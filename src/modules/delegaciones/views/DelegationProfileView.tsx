@@ -32,12 +32,9 @@ import { ScopedCalendar } from "@/shared/components/competition/ScopedCalendar";
 import { ScopedFilters } from "@/shared/components/competition/ScopedFilters";
 import { ProfileIntro } from "@/shared/components/entity/ProfileIntro";
 import { PageHero } from "@/shared/components/PageHero";
-import { intentLettersOf, recognitionsOf } from "../compliance";
+import { intentLettersOf } from "../compliance";
 import { DelegationAthletes } from "../components/DelegationAthletes";
-import {
-  IntentLetters,
-  LeagueRecognitions,
-} from "../components/DelegationCompliance";
+import { IntentLetters } from "../components/DelegationCompliance";
 
 /** Cuántos deportistas se ven antes de «Ver todos». */
 const ATHLETES_SHOWN = 12;
@@ -80,7 +77,6 @@ export const DelegationProfileView = async ({
   const rank = medalRankOf(delegation.id);
   const sessionCount = listSessions({ delegationId: delegation.id }).length;
   const letters = intentLettersOf(delegation.id);
-  const recognitions = recognitionsOf(delegation.id);
   const scope = { delegationId: delegation.id };
   const snapshot = competitionSnapshot(scope);
 
@@ -136,7 +132,7 @@ export const DelegationProfileView = async ({
         <ProfileIntro
           label={t("delegationPage.about")}
           heading={
-            editorial?.description || letters.length || recognitions.length
+            editorial?.description || letters.length
               ? t("delegationPage.about")
               : undefined
           }
@@ -163,28 +159,18 @@ export const DelegationProfileView = async ({
               <RichText value={editorial.description} />
             </div>
           )}
-          {(recognitions.length > 0 || letters.length > 0) && (
+          {letters.length > 0 && (
             <div
               role="group"
               aria-label={t("delegationPage.enrollment")}
               className="mt-1 flex flex-wrap gap-2"
             >
-              {recognitions.length > 0 && (
-                <a
-                  href="#reconocimientos"
-                  className="inline-flex min-h-11 items-center rounded-xl border border-green-500 px-4 text-sm font-extrabold text-brand-primary-dark hover:bg-brand-primary-50"
-                >
-                  {t("entity.delegation.recognition")}
-                </a>
-              )}
-              {letters.length > 0 && (
-                <a
-                  href="#cartas"
-                  className="inline-flex min-h-11 items-center rounded-xl border border-green-500 px-4 text-sm font-extrabold text-brand-primary-dark hover:bg-brand-primary-50"
-                >
-                  {t("entity.delegation.letters")}
-                </a>
-              )}
+              <a
+                href="#certificados"
+                className="inline-flex min-h-11 items-center rounded-xl border border-green-500 px-4 text-sm font-extrabold text-brand-primary-dark hover:bg-brand-primary-50"
+              >
+                {t("entity.delegation.letters")}
+              </a>
             </div>
           )}
         </ProfileIntro>
@@ -299,21 +285,11 @@ export const DelegationProfileView = async ({
               </Panel>
 
               <Panel
-                id="reconocimientos"
-                title={t("entity.delegation.recognition")}
-                isEmpty={recognitions.length === 0}
-                emptyMessage={t("entity.delegation.recognitionEmpty")}
-                className="order-6 lg:order-none"
-              >
-                <LeagueRecognitions rows={recognitions} />
-              </Panel>
-
-              <Panel
-                id="cartas"
+                id="certificados"
                 title={t("entity.delegation.letters")}
                 isEmpty={letters.length === 0}
                 emptyMessage={t("entity.delegation.lettersEmpty")}
-                className="order-7 md:col-span-2 lg:order-none lg:col-span-1"
+                className="order-6 lg:order-none"
               >
                 <IntentLetters letters={letters} />
                 <p className="text-xs text-neutral-600">

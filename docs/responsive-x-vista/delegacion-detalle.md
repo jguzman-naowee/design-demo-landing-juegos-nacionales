@@ -85,7 +85,7 @@ Adelantar a 2 columnas desde `md`.
 - **Cuadro de datos 2 × 2.**
 - **«Deportes en que compite»:** lista con pictograma y conteo, «Ver los 36 deportes» como
   `details`.
-- **Reconocimiento deportivo y cartas de intención:** alerta + tarjetas con estado; apilan bien.
+- **Certificados de intención:** tarjetas con estado y enlace a la plataforma; apilan bien.
 - **Galería de la delegación** a 2 columnas.
 - **Diseño a 1024+:** dos columnas con lateral de 340 px, filtros en fila de 3.
 
