@@ -314,7 +314,10 @@ const FIXTURE_INSTRUCTIVES: [string, string, keyof typeof SPORT_KINDS][] = [
  * Deportes convocados cuyo instructivo no ha llegado: existen en el sitio pero sin manual.
  * Al llegar, el PDF va a `public/instructivos/<slug>.pdf` y el slug sale de aquí.
  */
-const AWAITING_INSTRUCTIVE = new Set(["lucha"]);
+const AWAITING_INSTRUCTIVE = new Set<string>();
+
+/** Instructivos entregados después del lote del 11-ago, con su fecha real (Lucha: correo PMO, 02-dic). */
+const LATE_DELIVERY: Record<string, string> = { lucha: "2026-12-02T12:00:00.000Z" };
 
 /**
  * Los deportes de «Deportes y manuales», para quien necesite la lista sin los
@@ -344,7 +347,7 @@ export const fixtureInstructives: DocumentFile[] = FIXTURE_INSTRUCTIVES.map(
     url: WITH_AMENDMENT.has(file)
       ? `/instructivos/instructivo-competencia-jdn-2027-${file.toLowerCase()}.pdf`
       : `/instructivos/${file}.pdf`,
-    publishedAt: "2026-08-11T12:00:00.000Z",
+    publishedAt: LATE_DELIVERY[file] ?? "2026-08-11T12:00:00.000Z",
     group: { ...DOCUMENT_GROUPS.instructivos },
     category: { ...SPORT_KINDS[kind] },
     // El nombre del archivo ya ES el slug del deporte, así que da también el
