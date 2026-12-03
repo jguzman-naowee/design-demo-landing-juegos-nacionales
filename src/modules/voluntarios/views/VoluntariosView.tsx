@@ -16,9 +16,12 @@ import {
 import { Accordion } from "@/components/UX-UI/Accordion";
 import { Button } from "@/components/UX-UI/Button";
 import { Container } from "@/components/UX-UI/Container";
+import { MAIN_ACTION } from "@/components/layout/navigation";
 import { crumb, ROUTES } from "@/config/routes";
 import { getT } from "@/i18n/server";
+import { todayInBogota } from "@/modules/schedule/gamesSchedule";
 import { PageHero } from "@/shared/components/PageHero";
+import { VolunteerPeriod } from "../components/VolunteerPeriod";
 import { VOLUNTARIOS } from "../data";
 
 const ICONS: Record<(typeof VOLUNTARIOS.roles)[number]["icon"], LucideIcon> = {
@@ -61,9 +64,13 @@ export const VoluntariosView = async () => {
                   {p}
                 </p>
               ))}
-              <div className="pt-2">
+              <VolunteerPeriod today={todayInBogota(new Date())} />
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Button href={ROUTES.volunteerSignup.href} variant="success" size="lg">
                   Quiero ser voluntario
+                </Button>
+                <Button href={MAIN_ACTION.href} variant="secondary" size="lg">
+                  {t("volunteers.portal")}
                 </Button>
               </div>
             </div>

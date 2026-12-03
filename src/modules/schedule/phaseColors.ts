@@ -6,6 +6,7 @@ export const PHASE_COLOR: Record<PhaseFamily, { solid: string; soft: string; bor
   numeric: { solid: "bg-brand-primary", soft: "bg-brand-primary-50", border: "border-brand-primary", text: "text-brand-primary" },
   longList: { solid: "bg-phase-longlist", soft: "bg-phase-longlist-50", border: "border-phase-longlist", text: "text-phase-longlist" },
   nominal: { solid: "bg-phase-nominal", soft: "bg-phase-nominal-50", border: "border-phase-nominal", text: "text-phase-nominal" },
+  volunteers: { solid: "bg-phase-volunteers", soft: "bg-phase-volunteers-50", border: "border-phase-volunteers", text: "text-phase-volunteers" },
   games: { solid: "bg-phase-games", soft: "bg-phase-games-50", border: "border-phase-games", text: "text-phase-games" },
   para: { solid: "bg-para", soft: "bg-para-50", border: "border-para", text: "text-para" },
 };

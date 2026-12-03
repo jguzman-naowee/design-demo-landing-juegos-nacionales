@@ -4,7 +4,7 @@
  */
 
 /** Familia de fase: decide el color, igual en línea de tiempo, mes y tarjetas. */
-export type PhaseFamily = "intent" | "numeric" | "longList" | "nominal" | "games" | "para";
+export type PhaseFamily = "intent" | "numeric" | "longList" | "nominal" | "volunteers" | "games" | "para";
 
 /** Fase de inscripción. `startTbc`: la fecha de apertura no es oficial. */
 export interface SchedulePhase {
@@ -117,11 +117,19 @@ export type PhaseStatus = "closed" | "active" | "next" | "upcoming";
 
 /** Estado frente a `today`; solo la primera fase por abrir es «próxima». */
 export const phaseStatuses = (phases: SchedulePhase[], today: string): PhaseStatus[] => {
-  const nextStart = phases
+  // Voluntarios corre en paralelo a la inscripción: nunca es «la próxima fase».
+  const inline = phases.filter((p) => p.family !== "volunteers");
+  const nextStart = inline
     .filter((p) => p.start > today)
     .map((p) => p.start)
     .sort()[0];
   return phases.map((p) =>
-    p.end < today ? "closed" : p.start <= today ? "active" : p.start === nextStart ? "next" : "upcoming",
+    p.end < today
+      ? "closed"
+      : p.start <= today
+        ? "active"
+        : p.family !== "volunteers" && p.start === nextStart
+          ? "next"
+          : "upcoming",
   );
 };

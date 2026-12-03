@@ -2,6 +2,7 @@ import type { getTranslations, TranslationKey } from "@/i18n/dictionary";
 import { getEvent, getSport, getVenue, listSessions } from "@/modules/competition/queries";
 import type { Session } from "@/modules/competition/types";
 import { VENUES as SEDES } from "@/modules/sedes/data";
+import { VOLUNTEER_PERIOD } from "@/modules/voluntarios/data";
 import {
   addDays,
   type GamesSchedule,
@@ -99,6 +100,43 @@ const buildDeadlines = (t: T, phases: SchedulePhase[]): ScheduleEvent[] =>
     };
     return [reminder, close];
   });
+
+// Va aparte de INSCRIPTION_STAGES: corre en paralelo a la inscripción, no encadenada a ella.
+const buildVolunteers = (t: T): { phase: SchedulePhase; events: ScheduleEvent[] } => {
+  const title = t("schedule.phase.volunteers");
+  const short = t("schedule.phase.volunteersShort");
+  const meta = t("schedule.ev.volunteersMeta");
+  const phase: SchedulePhase = {
+    id: "phase-volunteers",
+    family: "volunteers",
+    title,
+    start: VOLUNTEER_PERIOD.start,
+    startTbc: false,
+    end: VOLUNTEER_PERIOD.end,
+  };
+  const events: ScheduleEvent[] = [
+    {
+      id: "open-volunteers",
+      kind: "notice",
+      date: phase.start,
+      title: t("schedule.ev.openTitle", { phase: title }),
+      short: t("schedule.ev.openShort", { phase: short }),
+      meta,
+      agenda: true,
+    },
+    {
+      id: "close-volunteers",
+      kind: "deadline",
+      date: phase.end,
+      time: "23:59",
+      title: t("schedule.ev.closeTitle", { phase: title }),
+      short: t("schedule.ev.closeShort", { phase: short }),
+      meta,
+      agenda: true,
+    },
+  ];
+  return { phase, events };
+};
 
 const sedeOf = (venueId: string) => {
   const venue = getVenue(venueId);
@@ -201,12 +239,14 @@ const buildPending = (t: T, competitions: ScheduleCompetition[], events: Schedul
 /** Cronograma completo, ya traducido y serializable para el cliente. */
 export const buildGamesSchedule = (t: T): GamesSchedule => {
   const phases = buildPhases(t);
+  const volunteers = buildVolunteers(t);
   const { competitions, events: sessionEvents } = buildCompetitions(t);
-  const events = [...buildDeadlines(t, phases), ...sessionEvents];
+  // `buildDeadlines` lee INSCRIPTION_STAGES por índice: voluntarios se suma después.
+  const events = [...buildDeadlines(t, phases), ...volunteers.events, ...sessionEvents];
   const pending = buildPending(t, competitions, events);
   events.sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? "").localeCompare(b.time ?? ""));
   return {
-    phases,
+    phases: [...phases, volunteers.phase],
     competitions,
     events,
     pending,

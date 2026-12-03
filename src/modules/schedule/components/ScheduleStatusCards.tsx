@@ -37,7 +37,7 @@ export const ScheduleStatusCards = ({ schedule, today, stacked }: ScheduleStatus
   const locale = useLocale();
   const { phases, competitions } = schedule;
   const statuses = phaseStatuses(phases, today);
-  const active = phases.find((_, i) => statuses[i] === "active");
+  const active = phases.find((p, i) => p.family !== "volunteers" && statuses[i] === "active");
   const next = phases.find((_, i) => statuses[i] === "next");
   const name = (p: (typeof phases)[number]) => (p.track ? `${p.title} · ${p.track}` : p.title);
 

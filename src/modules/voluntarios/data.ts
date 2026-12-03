@@ -1,5 +1,8 @@
 import { VENUES } from "@/modules/sedes/data";
 
+/** Periodo de inscripción (levantamiento del 23-nov-2026): lo leen la página y el cronograma. */
+export const VOLUNTEER_PERIOD = { start: "2027-01-01", end: "2027-04-30" } as const;
+
 /** Máximos del formulario, pedidos por la PMO (revisión 01-dic-2026). */
 export const MAX_SEDES = 2;
 export const MAX_AREAS = 4;
@@ -26,11 +29,11 @@ export const VOLUNTARIOS = {
   intro: {
     title: "Vive los Juegos desde adentro",
     paragraphs: [
-      "El voluntariado es el corazón de los XXIII Juegos Nacionales y VII Juegos Paranacionales. Más de 3.000 personas acompañarán a deportistas, delegaciones y público en las sedes de Córdoba y Sucre.",
+      "El voluntariado es el corazón de los XXIII Juegos Nacionales y VII Juegos Paranacionales. Cerca de 1.100 personas acompañarán a deportistas, delegaciones y público en las sedes de Córdoba y Sucre.",
       "No necesitas experiencia previa: te formamos para las áreas que elijas y te acompañamos durante todo el evento.",
     ],
     facts: [
-      { value: "3.000+", label: "Voluntarios convocados" },
+      { value: "~1.100", label: "Voluntarios convocados" },
       { value: String(VENUES.length), label: "Sedes" },
       { value: String(ROLES.length), label: "Áreas de apoyo" },
     ],
