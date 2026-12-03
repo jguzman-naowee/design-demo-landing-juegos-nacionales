@@ -362,7 +362,7 @@ export const EDICION_2027 = {
   /** Puente a la sección propia de la mascota. */
   mascotLink: {
     label: "Conoce el personaje",
-    href: "/mascota",
+    href: "/personaje",
   },
   closing: "Hoy, Colombia ya está en camino a Córdoba y Sucre.",
 } as const;

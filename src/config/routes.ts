@@ -23,7 +23,7 @@ export const ROUTES = {
   history: { href: "/historia", labelKey: "nav.gamesHistory" },
   venues: { href: "/sedes", labelKey: "nav.venues" },
   delegations: { href: "/delegaciones", labelKey: "nav.delegations" },
-  mascot: { href: "/mascota", labelKey: "nav.mascot" },
+  mascot: { href: "/personaje", labelKey: "nav.mascot" },
   documentation: { href: "/boletines", labelKey: "nav.documentation" },
   enrollmentSchedule: { href: "/cronograma", labelKey: "nav.enrollmentSchedule" },
 

@@ -404,7 +404,7 @@ const dictionaries = {
     // ── Portada ─────────────────────────────────────────────────────────────
     "home.cover": "Portada",
     "home.hero.title": "Inscríbe aquí",
-    "home.hero.mascot": "Saludar a Naki, la mascota",
+    "home.hero.mascot": "Saludar a Naki, el personaje",
     "home.hero.sports": "tus deportes",
     "home.hero.subtitle": "¡Comienza el camino hacia la gloria! Córdoba - Sucre 2027",
     "home.mascot": "Naki, el personaje de los Juegos",
@@ -1466,7 +1466,7 @@ const dictionaries = {
     // ── Home ────────────────────────────────────────────────────────────────
     "home.cover": "Cover",
     "home.hero.title": "Sign up here",
-    "home.hero.mascot": "Say hi to Naki, the mascot",
+    "home.hero.mascot": "Say hi to Naki, the character",
     "home.hero.sports": "your sports",
     "home.hero.subtitle": "Start the road to glory! Córdoba - Sucre 2027",
     "home.mascot": "Naki, the Games character",
