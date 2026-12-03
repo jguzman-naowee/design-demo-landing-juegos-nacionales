@@ -17,7 +17,8 @@ const isStaticExport = process.env.STATIC_EXPORT === "1";
  * que todas las rutas y los recursos tienen que llevar ese prefijo o apuntan a
  * un 404.
  */
-const GITHUB_PAGES_BASE = "/design-demo-landing-juegos-nacionales";
+// `BASE_PATH` lo cambia al montar el build dentro del marco de demos.
+const GITHUB_PAGES_BASE = process.env.BASE_PATH ?? "/design-demo-landing-juegos-nacionales";
 
 const nextConfig: NextConfig = {
   ...(isStaticExport && {
