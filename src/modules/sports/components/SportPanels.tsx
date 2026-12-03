@@ -6,8 +6,9 @@ import { getLocale, getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { buildMedalTable } from "@/modules/competition/medals";
 import {
-  getAthlete, getDelegation, getEvent, getResult, getVenue, listSessions, type SessionFilter,
+  getAthlete, getDelegation, getEvent, getResult, getVenue, listEvents, listSessions, type SessionFilter,
 } from "@/modules/competition/queries";
+import { genderSlugOf } from "@/modules/competition/selectors";
 import type { RankingEntry, Session } from "@/modules/competition/types";
 import { VENUES } from "@/modules/sedes/data";
 import { sedesOfSport } from "@/modules/sedes/sports";
@@ -132,6 +133,41 @@ export const SportMedals = async ({ sportId, className }: { sportId: string; cla
           </li>
         ))}
       </ul>
+    </Panel>
+  );
+};
+
+/** Modalidades del deporte y, bajo cada una, sus pruebas con las ramas en que se disputan. */
+export const SportModalities = async ({ sportId, className }: { sportId: string; className?: string }) => {
+  const t = await getT();
+  const modalities = new Map<string, Map<string, Set<string>>>();
+  for (const event of listEvents({ sportId })) {
+    const events = modalities.get(event.modality) ?? new Map<string, Set<string>>();
+    const genders = events.get(event.name) ?? new Set<string>();
+    genders.add(t(`competition.gender.${genderSlugOf(event.gender)}`));
+    modalities.set(event.modality, events.set(event.name, genders));
+  }
+  return (
+    <Panel
+      id="modalidades"
+      title={t("sportPage.modalitiesTitle")}
+      isEmpty={modalities.size === 0}
+      emptyMessage={t("entity.sport.eventsEmpty")}
+      className={className}
+    >
+      {[...modalities].map(([modality, events]) => (
+        <div key={modality}>
+          <h3 className="mb-1 text-sm font-extrabold text-ink">{modality}</h3>
+          <ul className="flex flex-col">
+            {[...events].map(([name, genders]) => (
+              <li key={name} className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-t border-border py-1.5 first:border-t-0">
+                <span className="text-sm font-semibold text-ink">{name}</span>
+                <span className="text-xs text-neutral-600">{[...genders].join(" · ")}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </Panel>
   );
 };

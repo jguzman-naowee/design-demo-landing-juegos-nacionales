@@ -27,6 +27,7 @@ import { ScopedFilters } from "@/shared/components/competition/ScopedFilters";
 import {
   NowCard,
   SportMedals,
+  SportModalities,
   SportRules,
   SportSedes,
 } from "../components/SportPanels";
@@ -45,7 +46,7 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
   const gallery = own.items.length ? own.items : dummyPhotosFor(sport.id);
   const events = listEvents({ sportId: sport.id });
   const range = sportDateRange(sport.id);
-  const modalities = [...new Set(events.map((event) => event.name))];
+  const modalities = [...new Set(events.map((event) => event.modality))];
   const sedeCount = sedesOfSport(sport.id).length;
   const delegations = [
     ...new Set(
@@ -166,6 +167,10 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
               <SportMedals
                 sportId={sport.id}
                 className="order-4 md:order-3 lg:order-none"
+              />
+              <SportModalities
+                sportId={sport.id}
+                className="order-5 md:col-span-2 lg:order-none lg:col-span-1"
               />
               <SportRules
                 editorial={editorial}

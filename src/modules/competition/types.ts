@@ -50,6 +50,8 @@ export interface Venue {
 export interface CompetitionEvent {
   id: string;
   sportId: string;
+  /** Modalidad del catálogo de la plataforma (p. ej. «Pista»); «Única» si el deporte no se divide. */
+  modality: string;
   name: string;
   gender: "Femenino" | "Masculino";
   /** Categoría de edad (p. ej. «Juvenil»). */

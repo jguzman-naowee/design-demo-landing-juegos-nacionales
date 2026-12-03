@@ -39,7 +39,7 @@ export const buildProgram = (): ProgramRow[] =>
     return [{
       sportId: sport.id,
       name: sport.name,
-      modalities: [...new Set(events.map((e) => e.name))],
+      modalities: [...new Set(events.map((e) => e.modality))],
       dates: [...new Set(sessions.map((s) => s.date))].sort(),
       congresillo: CONGRESILLOS[sport.id],
       venues: venues.map((v) => v.name),

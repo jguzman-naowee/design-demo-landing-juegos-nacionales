@@ -18,18 +18,19 @@ export { CURRENT_DAY, FINAL_DAYS, FINAL_START_DATE } from "./constants";
 const CATEGORIES = ["Juvenil", "Mayores"] as const;
 const GENDERS = ["Femenino", "Masculino"] as const;
 
-// Pruebas por deporte individual; cada una se juega en ambas ramas. Los que no
-// están aquí tienen una sola prueba, «Individual».
-const INDIVIDUAL_EVENTS: Record<string, string[]> = {
-  atletismo: ["100 m", "800 m", "Salto largo", "Lanzamiento de bala"],
-  boxeo: ["Peso ligero", "Peso welter"],
-  "ciclismo-ruta": ["Ruta", "Contrarreloj"],
-  judo: ["-60 kg", "-73 kg"],
-  "levantamiento-pesas": ["-67 kg", "-81 kg"],
-  lucha: ["Libre -65 kg", "Grecorromana -77 kg"],
-  "natacion-carreras": ["50 m libre", "100 m espalda"],
-  "patinaje-velocidad": ["500 m", "Fondo 10 km"],
+// Modalidad → pruebas, por deporte individual; cada prueba se juega en ambas ramas. Los que no
+// están aquí tienen la modalidad «Única» con una sola prueba, «Individual».
+const INDIVIDUAL_EVENTS: Record<string, Record<string, string[]>> = {
+  atletismo: { Pista: ["100 m", "800 m"], Campo: ["Salto largo", "Lanzamiento de bala"] },
+  boxeo: { Única: ["Peso ligero", "Peso welter"] },
+  "ciclismo-ruta": { Ruta: ["Ruta", "Contrarreloj"] },
+  judo: { Shiai: ["-60 kg", "-73 kg"] },
+  "levantamiento-pesas": { Individual: ["-67 kg", "-81 kg"] },
+  lucha: { Libre: ["-65 kg"], Greco: ["-77 kg"] },
+  "natacion-carreras": { Carreras: ["50 m libre", "100 m espalda"] },
+  "patinaje-velocidad": { Velocidad: ["500 m", "Fondo 10 km"] },
 };
+const SINGLE_MODALITY = "Única";
 
 // Rango de goles, puntos o sets de un partido, por deporte de conjunto.
 const SCORE_RANGE: Record<string, [min: number, spread: number]> = {
@@ -183,7 +184,10 @@ const build = () => {
       const pool = athletesOf(sport.id, gender);
 
       if (sport.kind === "individual") {
-        for (const name of INDIVIDUAL_EVENTS[sport.id] ?? ["Individual"]) {
+        const plan = Object.entries(INDIVIDUAL_EVENTS[sport.id] ?? { [SINGLE_MODALITY]: ["Individual"] }).flatMap(
+          ([modality, names]) => names.map((name) => ({ modality, name })),
+        );
+        for (const { modality, name } of plan) {
           // Hasta 8 inscritos, de delegaciones distintas.
           const seen = new Set<string>();
           const registered: Athlete[] = [];
@@ -198,6 +202,7 @@ const build = () => {
           const event: CompetitionEvent = {
             id: `e${events.length + 1}`,
             sportId: sport.id,
+            modality,
             name,
             gender,
             category: CATEGORIES[events.length % 2],
@@ -232,6 +237,7 @@ const build = () => {
         const event: CompetitionEvent = {
           id: `e${events.length + 1}`,
           sportId: sport.id,
+          modality: SINGLE_MODALITY,
           name: "Torneo",
           gender,
           category: CATEGORIES[events.length % 2],
