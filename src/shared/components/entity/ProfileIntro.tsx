@@ -30,7 +30,7 @@ export const ProfileIntro = ({
   return (
     <section
       aria-label={label}
-      className="flex flex-wrap items-center gap-x-8 gap-y-6"
+      className="flex flex-wrap items-start gap-x-8 gap-y-6"
     >
       <span className="flex size-24 flex-none items-center justify-center overflow-hidden rounded-[24px] border border-border bg-surface-muted">
         {badge}

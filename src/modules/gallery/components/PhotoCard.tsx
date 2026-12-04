@@ -63,8 +63,8 @@ export const PhotoCard = ({ photo, onOpen, priority }: PhotoCardProps) => {
       )}
 
       <figcaption className="flex flex-col gap-1">
-        {/* Dos líneas fijas: un pie de 3 líneas descuadra la fila de la grilla. */}
-        <p className="line-clamp-2 min-h-12 text-base leading-6 font-semibold text-neutral-900">
+        {/* Máximo dos líneas, sin alto reservado: la fecha queda pegada al título. */}
+        <p className="line-clamp-2 text-base leading-6 font-semibold text-neutral-900">
           {photo.title}
         </p>
         <time
