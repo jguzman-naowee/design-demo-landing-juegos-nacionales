@@ -181,6 +181,6 @@ export const LEGAL_LINKS = [
   },
 ] as const;
 
-export const ALLY_URL = "https://www.coc.org.co";
+export const ALLY_URL = "https://olimpicocol.co/";
 export const NAOWEE_URL = "https://naowee.com";
 export const GOVCO_URL = "https://www.gov.co/";
