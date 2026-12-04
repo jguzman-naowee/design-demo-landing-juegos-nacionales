@@ -748,6 +748,13 @@
     transform: translate(-50%, -35%);
   }
 
+  /* En pantallas angostas el escenario sube y las banderas bajan, para que las patas no pisen la cinta. */
+  @media (max-width: 1023px) {
+    .hero-stage {
+      top: 30%;
+    }
+  }
+
   /* `--d` es la profundidad de la capa; `--mx`/`--my` (-1…1) los pone el cursor. */
   .hero-parallax {
     transform: translate3d(
