@@ -1,8 +1,8 @@
 // Construye la landing congelada y la deposita en una demo del marco.
 // Uso: node scripts/export-a-marco.mjs <carpeta-de-la-demo> [proyecto] [app]
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, rmSync } from "node:fs";
-import { resolve } from "node:path";
+import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { basename, resolve } from "node:path";
 
 const [demo, proyecto = "juegos-nacionales-2027", app = "sitio-publico"] = process.argv.slice(2);
 if (!demo) {
@@ -16,8 +16,10 @@ if (!existsSync(resolve(demo, "proyectos", proyecto, "proyecto.json"))) {
   process.exit(1);
 }
 
-// El servidor del marco sirve desde la raíz, así que el prefijo es la ruta del proyecto.
-const base = `/proyectos/${proyecto}/web/${app}`;
+// Pages sirve la demo bajo /<repo>/ (= nombre de su carpeta); sin ese prefijo pierde CSS y JS.
+// PREFIJO="" exporta para la raíz (un servidor que no conozca el prefijo).
+const prefijo = (process.env.PREFIJO ?? `/${basename(resolve(demo))}`).replace(/\/$/, "");
+const base = `${prefijo}/proyectos/${proyecto}/web/${app}`;
 execSync("npx next build", {
   stdio: "inherit",
   env: { ...process.env, STATIC_EXPORT: "1", BASE_PATH: base, NEXT_PUBLIC_BASE_PATH: base },
@@ -25,4 +27,10 @@ execSync("npx next build", {
 
 rmSync(destino, { recursive: true, force: true });
 cpSync("out", destino, { recursive: true });
-console.log(`Landing copiada a ${destino}\nURL local: http://localhost:8770${base}/`);
+// Anexos de la documentación del proyecto: copia de los docs de la landing (la fuente sigue siendo este repo).
+const anexos = resolve(demo, "proyectos", proyecto, "docs", "anexos");
+mkdirSync(anexos, { recursive: true });
+for (const f of ["arquitectura.md", "auditoria-imagenes.md", "programa-excel-mapeo.md", "vistas-final-nacional.html", "responsive-x-vista"]) {
+  if (existsSync(resolve("docs", f))) cpSync(resolve("docs", f), resolve(anexos, f), { recursive: true });
+}
+console.log(`Landing copiada a ${destino}\nURL local: http://localhost:8770${base}/${prefijo ? "  (`npm run dev` de la demo, motor 1.13.4 o posterior)" : ""}`);
