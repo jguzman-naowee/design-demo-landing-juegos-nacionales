@@ -10,7 +10,7 @@ import type {
   SessionResult,
   SessionStatus,
 } from "./types";
-import { CURRENT_DAY, FINAL_START_DATE } from "./constants";
+import { CURRENT_DAY, FAVORITE_DELEGATION, FINAL_START_DATE } from "./constants";
 
 // Final de ejemplo: todo inventado y determinista. Se reemplaza por la API de la suite.
 export { CURRENT_DAY, FINAL_DAYS, FINAL_START_DATE } from "./constants";
@@ -101,9 +101,7 @@ const build = () => {
     return out;
   };
 
-  // Datos de ejemplo: Antioquia compite en todo y gana buena parte, para que el
-  // medallero de la demo tenga un líder claro. No es una regla de la competencia.
-  const FAVORITE = "antioquia";
+  const FAVORITE = FAVORITE_DELEGATION;
   const favorFirst = <T extends { delegationId: string }>(items: T[]): T[] => {
     const index = items.findIndex((item) => item.delegationId === FAVORITE);
     if (index <= 0) return items;

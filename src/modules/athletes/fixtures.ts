@@ -1,5 +1,6 @@
 import { makeRandom } from "@/lib/seeded-random";
 import { DELEGATIONS, SPORTS_BY_ARRIVAL as SPORT_CATALOG, delegationIdOf } from "@/modules/competition/catalog";
+import { FAVORITE_DELEGATION } from "@/modules/competition/constants";
 import type { Athlete } from "./types";
 
 // Datos 100 % inventados: nombres sintéticos, ninguna persona real. Se generan
@@ -8,17 +9,10 @@ import type { Athlete } from "./types";
 
 const DEPARTMENTS = DELEGATIONS.map((delegation) => delegation.name);
 
-// Cuántos deportistas por delegación aporta cada deporte (ids del catálogo). Los
-// que no están aquí llevan 1 si son individuales y 3 si son de conjunto.
-const PER_DELEGATION: Record<string, number> = {
-  atletismo: 3, "natacion-carreras": 3, "ciclismo-ruta": 2, futbol: 4,
-  "baloncesto-5x5": 4, "voleibol-coliseo": 4,
-};
-const SPORTS = SPORT_CATALOG.map((sport) => ({
-  id: sport.id,
-  name: sport.name,
-  perDelegation: PER_DELEGATION[sport.id] ?? (sport.kind === "team" ? 3 : 1),
-}));
+// Delegaciones que llevan cada deporte, por rama. Chico a propósito: cada ficha es
+// una página del export estático; el mínimo de una prueba es 3 (4 en conjunto).
+const DELEGATIONS_PER_POOL = { individual: 5, team: 4 } as const;
+const GENDERS = ["Femenino", "Masculino"] as const;
 
 // Clases funcionales de ejemplo, solo para los deportes paralímpicos.
 const CLASSIFICATIONS: Record<string, string[]> = {
@@ -65,12 +59,26 @@ const build = (): Athlete[] => {
     }
   };
 
-  for (const { id: sportId, name: sport, perDelegation } of SPORTS) {
-    for (const department of DEPARTMENTS) {
-      // No todas las delegaciones llevan todos los deportes: ~70 % participa.
-      if (next(10) >= 7) continue;
-      for (let i = 0; i < perDelegation; i += 1) {
-        const gender = next(2) === 0 ? "Femenino" : "Masculino";
+  // Cada cupo va a las delegaciones con menos deportistas: todas quedan parejas.
+  const load = new Map(DEPARTMENTS.map((department) => [department, 0]));
+  const seats = SPORT_CATALOG.reduce((sum, { kind }) => sum + 2 * DELEGATIONS_PER_POOL[kind], 0);
+  const quota = Math.ceil(seats / DEPARTMENTS.length);
+  // La favorita gasta su cupo en deportes individuales: son los que ya cerraron
+  // finales en la foto, y sin esas medallas el medallero no tiene líder.
+  const seeded = (department: string, kind: string) =>
+    kind === "individual" && delegationIdOf(department) === FAVORITE_DELEGATION && load.get(department)! < quota;
+  for (const { id: sportId, name: sport, kind } of SPORT_CATALOG) {
+    for (const gender of GENDERS) {
+      const picked = DEPARTMENTS.map((department) => ({ department, tie: next(1000) }))
+        .sort(
+          (a, b) =>
+            Number(seeded(b.department, kind)) - Number(seeded(a.department, kind)) ||
+            load.get(a.department)! - load.get(b.department)! ||
+            a.tie - b.tie,
+        )
+        .slice(0, DELEGATIONS_PER_POOL[kind]);
+      for (const { department } of picked) {
+        load.set(department, load.get(department)! + 1);
         athletes.push({
           id: String(athletes.length + 1),
           name: uniqueName(gender),

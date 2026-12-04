@@ -9,3 +9,7 @@ export const FINAL_START_DATE = "2027-11-12";
 const start = new Date(`${FINAL_START_DATE}T12:00:00-05:00`);
 start.setDate(start.getDate() + CURRENT_DAY - 1);
 export const DEMO_TODAY = start;
+
+// Datos de ejemplo: la delegación que gana buena parte, para que el medallero de la
+// demo tenga un líder claro. No es una regla de la competencia.
+export const FAVORITE_DELEGATION = "antioquia";
