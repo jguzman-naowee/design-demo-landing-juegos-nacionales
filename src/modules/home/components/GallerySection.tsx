@@ -5,7 +5,10 @@ import { Carousel } from "@/components/UX-UI/Carousel";
 import { Container } from "@/components/UX-UI/Container";
 import { content } from "@/content/services";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { getT } from "@/i18n/server";
+
+const CON_CONTENIDO = ["antes", "en-juego", "despues"] as const;
 
 /** Fotos del carrusel. Las demás viven en `/galeria`. */
 const SLIDE_LIMIT = 6;
@@ -36,15 +39,18 @@ export const GallerySection = async () => {
           </p>
         </div>
 
-        <Button
-          href="/galeria"
-          variant="success"
-          size="lg"
-          className="h-12 px-6 text-sm"
-        >
-          <ScanEye aria-hidden className="size-5" strokeWidth={1.3} />
-          {t("home.gallery.cta")}
-        </Button>
+        {/* Sin contenido cargado no hay más fotos a las que enviar. */}
+        <SoloEn etapas={CON_CONTENIDO}>
+          <Button
+            href="/galeria"
+            variant="success"
+            size="lg"
+            className="h-12 px-6 text-sm"
+          >
+            <ScanEye aria-hidden className="size-5" strokeWidth={1.3} />
+            {t("home.gallery.cta")}
+          </Button>
+        </SoloEn>
       </Container>
 
       {/* Encabezado y cuerpo separados: sin fotos se conserva el título y solo se
@@ -54,33 +60,43 @@ export const GallerySection = async () => {
           <EmptyState message={t("home.gallery.empty")} />
         </Container>
       ) : (
-        /* A sangre: el carrusel se corta contra el borde del viewport para que se
-           vea que hay más contenido a los lados. */
-        <Carousel
-          aligned
-          label={t("home.gallery.title")}
-          className="mt-8"
-          slides={items.map((photo, index) => (
-            <div
-              key={photo.id}
-              className="relative h-54 w-80 overflow-hidden rounded-control bg-surface-muted"
-            >
-              <Image
-                src={photo.media.url}
-                alt={photo.media.alt}
-                fill
-                // Las dos primeras entran en la primera pantalla del carrusel; el
-                // resto llega con el desplazamiento y puede diferirse.
-                priority={index < 2}
-                // Medida fija: la tarjeta mide 320px en todos los tamaños, así que
-                // no hay que declarar tramos. Sin esto `next/image` sirve la
-                // variante de ancho completo para cada tarjeta.
-                sizes="320px"
-                className="object-cover"
-              />
-            </div>
-          ))}
-        />
+        <>
+          {/* Regla 6 del CLAUDE.md, con su excepción: en `sin-contenido` no hay fotos de relleno. */}
+          <SoloEn etapas={["sin-contenido"]}>
+            <Container className="mt-14">
+              <EmptyState message={t("home.gallery.empty")} />
+            </Container>
+          </SoloEn>
+          <SoloEn etapas={CON_CONTENIDO}>
+            {/* A sangre: el carrusel se corta contra el borde del viewport para que se
+               vea que hay más contenido a los lados. */}
+            <Carousel
+              aligned
+              label={t("home.gallery.title")}
+              className="mt-8"
+              slides={items.map((photo, index) => (
+                <div
+                  key={photo.id}
+                  className="relative h-54 w-80 overflow-hidden rounded-control bg-surface-muted"
+                >
+                  <Image
+                    src={photo.media.url}
+                    alt={photo.media.alt}
+                    fill
+                    // Las dos primeras entran en la primera pantalla del carrusel; el
+                    // resto llega con el desplazamiento y puede diferirse.
+                    priority={index < 2}
+                    // Medida fija: la tarjeta mide 320px en todos los tamaños, así que
+                    // no hay que declarar tramos. Sin esto `next/image` sirve la
+                    // variante de ancho completo para cada tarjeta.
+                    sizes="320px"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
+            />
+          </SoloEn>
+        </>
       )}
     </section>
   );

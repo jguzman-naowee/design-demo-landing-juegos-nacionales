@@ -9,18 +9,23 @@ import { PageHero } from "@/shared/components/PageHero";
 import { Flag } from "@/shared/components/competition/Flag";
 import { Podium } from "@/shared/components/competition/Podium";
 import { getLocale, getT } from "@/i18n/server";
+import { cn } from "@/lib/utils";
 import { calendarLeaf } from "@/shared/components/competition/buildDayStrip";
 import { resolveResult } from "@/modules/competition/calendarModel";
 import {
   competition,
   getAthlete,
   getDelegation,
-  getResult,
   getSport,
   listSessions,
   registrationsOfEvent,
   standingsOf,
 } from "@/modules/competition/queries";
+import type { Etapa } from "@/modules/competition/etapa";
+import { datosDe } from "@/modules/competition/porEtapa";
+import { firmaDeEvento, firmaDeSesion } from "@/modules/results/signature";
+import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
+import { SessionStatusPill } from "@/shared/components/competition/SessionStatusPill";
 import { StandingsTable } from "@/modules/competition/components/StandingsTable";
 import { matchHref } from "@/modules/results/links";
 import type { CompetitionEvent } from "@/modules/competition/types";
@@ -38,6 +43,97 @@ const fixtureOf = ([home, away]: [string, string]) => {
   return { kind: "match" as const, home: side(home), away: side(away) };
 };
 
+/** Podio de la final oficial y posiciones del grupo: lo único de la cabecera que cambia con la etapa. */
+const Summary = async ({ event, etapa }: { event: CompetitionEvent; etapa: Etapa }) => {
+  const t = await getT();
+  const { getResult, listSessions: sessionsOf } = datosDe(etapa);
+  // De lo más reciente a lo más antiguo: la final primero (DC-027).
+  const sessions = [...sessionsOf({ eventId: event.id })].reverse();
+  const finalSession = sessions.find((session) => session.round === "Final");
+  const finalResult = finalSession ? getResult(finalSession.id) : undefined;
+  const officialFinal = finalResult?.kind === "ranking" && !finalResult.provisional ? finalResult : null;
+  const standings = standingsOf(event.id, etapa);
+
+  return (
+    <Container className="flex flex-col gap-10 pt-10 pb-10 md:pt-14 [&>*+*]:border-t [&>*+*]:border-border [&>*+*]:pt-10">
+      {officialFinal && (
+        <section aria-labelledby="event-podium">
+          <h2 id="event-podium" className="mb-6 text-2xl font-extrabold text-ink">
+            {t("event.podium")}
+          </h2>
+          <Podium entries={officialFinal.entries} />
+        </section>
+      )}
+      {standings.length > 0 && (
+        <section aria-labelledby="event-standings">
+          <h2 id="event-standings" className="text-2xl font-extrabold text-ink">
+            {t("event.standings")}
+          </h2>
+          <p className="mt-1 mb-6 text-sm text-neutral-600">{t("event.standingsNote")}</p>
+          <StandingsTable rows={standings} linkDelegations />
+        </section>
+      )}
+      {sessions.length === 0 && <EmptyState message={t("sports.noEvents")} />}
+    </Container>
+  );
+};
+
+/** Resultado de una ronda, o sus rivales por jugar; el cruce sin rivales dice que está por definir. */
+const RoundOutcome = async ({ event, sessionId, etapa }: { event: CompetitionEvent; sessionId: string; etapa: Etapa }) => {
+  const t = await getT();
+  const { getResult, listSessions: sessionsOf } = datosDe(etapa);
+  const session = sessionsOf({ eventId: event.id }).find((s) => s.id === sessionId)!;
+  const result = getResult(session.id);
+  const podium =
+    event.awardsMedals && result?.kind === "ranking" && !result.provisional && session.round === "Final";
+  // Sin los dos rivales definidos no hay detalle de partido que enlazar.
+  const rivalsKnown = !!(session.sides?.[0] && session.sides?.[1]);
+  const awaitingRivals = getSport(event.sportId)?.kind === "team" && !session.sides;
+  const detailsLabel =
+    rivalsKnown && session.sides
+      ? t("event.viewMatchOf", {
+          home: getDelegation(session.sides[0])?.name ?? session.sides[0],
+          away: getDelegation(session.sides[1])?.name ?? session.sides[1],
+        })
+      : undefined;
+
+  return (
+    <>
+      {(result || (rivalsKnown && session.sides)) && (
+        <RoundResults
+          round={session.round}
+          result={result ? resolveResult(competition, result) : fixtureOf(session.sides!)}
+          medals={podium}
+          detailsHref={rivalsKnown ? matchHref(session) : undefined}
+          detailsLabel={detailsLabel}
+        />
+      )}
+      {awaitingRivals && (
+        <p className="border-t border-border-soft px-4 py-5 text-sm font-semibold text-neutral-600 md:px-8">
+          {t("match.rivalPending")}
+        </p>
+      )}
+    </>
+  );
+};
+
+const PlanillaLink = async ({ sessionId, etapa }: { sessionId: string; etapa: Etapa }) => {
+  const t = await getT();
+  const planilla = datosDe(etapa).getResult(sessionId)?.planilla;
+  if (!planilla) return null;
+  return (
+    <a
+      href={publicPath(planilla.url)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${t("event.planilla")}: ${planilla.nombre} (${t("sportsHub.newTab")})`}
+      className="inline-flex min-h-11 w-fit items-center rounded-full border border-border-field px-4 py-2 text-sm font-bold text-ink-soft hover:border-brand-primary hover:text-brand-primary"
+    >
+      {t("event.planilla")}
+    </a>
+  );
+};
+
 /**
  * Una prueba: arriba el podio, si la final ya terminó; luego sus rondas con hora,
  * escenario y estado, y los inscritos. Sin resultado no hay podio ni cifras.
@@ -50,14 +146,6 @@ export const EventView = async ({ event }: { event: CompetitionEvent }) => {
   const rounds = listSessions({ eventId: event.id });
   const sessions = [...rounds].reverse();
   const registrations = registrationsOfEvent(event.id);
-  // Resumen de arriba: la final oficial, si ya hay, en podio compacto.
-  const finalSession = sessions.find((session) => session.round === "Final");
-  const finalResult = finalSession ? getResult(finalSession.id) : undefined;
-  const officialFinal =
-    finalResult?.kind === "ranking" && !finalResult.provisional
-      ? finalResult
-      : null;
-  const standings = standingsOf(event.id);
 
   return (
     <>
@@ -112,96 +200,44 @@ export const EventView = async ({ event }: { event: CompetitionEvent }) => {
             </Container>
           </StickyBar>
         )}
-        <Container className="flex flex-col gap-10 pt-10 pb-10 md:pt-14 [&>*+*]:border-t [&>*+*]:border-border [&>*+*]:pt-10">
-          {officialFinal && (
-            <section aria-labelledby="event-podium">
-              <h2
-                id="event-podium"
-                className="mb-6 text-2xl font-extrabold text-ink"
-              >
-                {t("event.podium")}
-              </h2>
-              <Podium entries={officialFinal.entries} />
-            </section>
-          )}
-          {standings.length > 0 && (
-            <section aria-labelledby="event-standings">
-              <h2
-                id="event-standings"
-                className="text-2xl font-extrabold text-ink"
-              >
-                {t("event.standings")}
-              </h2>
-              <p className="mt-1 mb-6 text-sm text-neutral-600">
-                {t("event.standingsNote")}
-              </p>
-              <StandingsTable rows={standings} linkDelegations />
-            </section>
-          )}
-          {sessions.length === 0 && (
-            <EmptyState message={t("sports.noEvents")} />
-          )}
-        </Container>
+        <PorEtapa
+          clave={(etapa) => firmaDeEvento(event.id, etapa)}
+          vista={(etapa) => <Summary event={event} etapa={etapa} />}
+        />
 
         {/* Cebra a ancho completo: cada ronda con su resultado en una franja propia. */}
-        <div className="[&>article:nth-child(odd)]:bg-surface-zebra">
-          {sessions.map((session) => {
-            const result = getResult(session.id);
-            const podium =
-              event.awardsMedals &&
-              result?.kind === "ranking" &&
-              !result.provisional &&
-              session.round === "Final";
-            // Sin los dos rivales definidos no hay detalle de partido que enlazar.
-            const rivalsKnown = !!(session.sides?.[0] && session.sides?.[1]);
-            const detailsLabel =
-              rivalsKnown && session.sides
-                ? t("event.viewMatchOf", {
-                    home:
-                      getDelegation(session.sides[0])?.name ?? session.sides[0],
-                    away:
-                      getDelegation(session.sides[1])?.name ?? session.sides[1],
-                  })
-                : undefined;
-            return (
-              <article
-                key={session.id}
-                id={`ronda-${session.id}`}
-                className="scroll-mt-24 py-10 md:py-12"
-              >
-                <Container className="flex flex-col gap-4">
-                  <RoundHeader session={session} rounds={rounds}>
-                    {(result || (rivalsKnown && session.sides)) && (
-                      <RoundResults
-                        round={session.round}
-                        result={
-                          result
-                            ? resolveResult(competition, result)
-                            : fixtureOf(session.sides!)
-                        }
-                        medals={podium}
-                        detailsHref={
-                          rivalsKnown ? matchHref(session) : undefined
-                        }
-                        detailsLabel={detailsLabel}
-                      />
-                    )}
-                  </RoundHeader>
-                  {result?.planilla && (
-                    <a
-                      href={publicPath(result.planilla.url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${t("event.planilla")}: ${result.planilla.nombre} (${t("sportsHub.newTab")})`}
-                      className="inline-flex min-h-11 w-fit items-center rounded-full border border-border-field px-4 py-2 text-sm font-bold text-ink-soft hover:border-brand-primary hover:text-brand-primary"
-                    >
-                      {t("event.planilla")}
-                    </a>
-                  )}
-                </Container>
-              </article>
-            );
-          })}
+        <div>
+          {sessions.map((session, index) => (
+            <article
+              key={session.id}
+              id={`ronda-${session.id}`}
+              className={cn("scroll-mt-24 py-10 md:py-12", index % 2 === 0 && "bg-surface-zebra")}
+            >
+              <Container className="flex flex-col gap-4">
+                <RoundHeader
+                  session={session}
+                  rounds={rounds}
+                  statusSlot={
+                    <PorEtapa
+                      clave={(etapa) => firmaDeSesion(session.id, etapa)}
+                      vista={(etapa) => (
+                        <SessionStatusPill status={datosDe(etapa).sessions.find((s) => s.id === session.id)!.status} />
+                      )}
+                    />
+                  }
+                >
+                  <PorEtapa
+                    clave={(etapa) => firmaDeSesion(session.id, etapa)}
+                    vista={(etapa) => <RoundOutcome event={event} sessionId={session.id} etapa={etapa} />}
+                  />
+                </RoundHeader>
+                <PorEtapa
+                  clave={(etapa) => (datosDe(etapa).getResult(session.id)?.planilla ? firmaDeSesion(session.id, etapa) : "-")}
+                  vista={(etapa) => <PlanillaLink sessionId={session.id} etapa={etapa} />}
+                />
+              </Container>
+            </article>
+          ))}
         </div>
 
         {registrations.length > 0 && (

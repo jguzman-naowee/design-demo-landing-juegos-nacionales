@@ -8,7 +8,7 @@ import { Button } from "@/components/UX-UI/Button";
 import { cn } from "@/lib/utils";
 import { lockBodyScroll } from "@/lib/scrollLock";
 import { isEntryActive, isNavItemActive } from "./navActive";
-import { MAIN_ACTION, NAV_ITEMS, type NavItem } from "./navigation";
+import { MAIN_ACTION, NAV_ITEMS, type NavItem, ocultaAttr } from "./navigation";
 import { useT } from "@/i18n/LocaleProvider";
 
 /**
@@ -195,7 +195,7 @@ export const MobileNav = ({
         >
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
+              <li key={item.id} data-etapa-oculta={ocultaAttr(item.ocultaEn)}>
                 {item.children ? (
                   <MobileNavSection
                     item={item}
@@ -309,7 +309,7 @@ const MobileNavSection = ({
             {item.children?.map((child) => {
               const current = isEntryActive(pathname, child);
               return (
-                <li key={child.href}>
+                <li key={child.href} data-etapa-oculta={ocultaAttr(child.ocultaEn)}>
                   <Link
                     href={child.href}
                     onClick={onNavigate}

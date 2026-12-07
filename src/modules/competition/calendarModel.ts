@@ -1,6 +1,7 @@
 import { VENUES as SEDES } from "@/modules/sedes/data";
-import { CURRENT_DAY, FINAL_DAYS } from "./constants";
+import { FINAL_DAYS } from "./constants";
 import type { CompetitionQueries } from "./core";
+import { diaDeEtapa, ETAPA_DEMO, type Etapa } from "./etapa";
 import { groupBySport } from "./grouping";
 import {
   type CompetitionQuery, createSelectors, type GenderSlug, hasFilters, type MedalCount, type Option, type RawParams, type Scope, slug,
@@ -99,6 +100,9 @@ const toSessionCard = (q: CompetitionQueries, session: Session): SessionCard | u
   };
 };
 
+/** Día que abre el calendario: el de hoy si hay competencia en curso; antes, el primero; después, el último. */
+const openingDay = (etapa: Etapa) => Math.min(Math.max(diaDeEtapa(etapa), 1), FINAL_DAYS);
+
 const cardsOf = (q: CompetitionQueries, sessions: Session[]) =>
   sessions.map((session) => toSessionCard(q, session)).filter((card): card is SessionCard => Boolean(card));
 
@@ -139,9 +143,9 @@ export interface CalendarModel extends DayModel {
   options: { sports: Option[]; events: Option[]; rounds: Option[]; delegations: Option[]; sedes: Option[] };
 }
 
-export const buildCalendarModel = (q: CompetitionQueries, raw: RawParams): CalendarModel => {
+export const buildCalendarModel = (q: CompetitionQueries, raw: RawParams, etapa: Etapa = ETAPA_DEMO): CalendarModel => {
   const { parseQuery, filterSessions, eventOptions, roundOptions, finalsOfSessions } = createSelectors(q);
-  const query = parseQuery(raw, undefined, CURRENT_DAY);
+  const query = parseQuery(raw, undefined, openingDay(etapa));
   const sessions = filterSessions(query);
   const groups = groupBySport(sessions.map((session) => ({ session })), q)
     .map((group) => {
@@ -182,9 +186,9 @@ export interface ScopedModel extends DayModel {
 }
 
 /** Calendario de una ficha: deporte, delegación o escenario. Lo fijo va en `scope`, no en la URL. */
-export const buildScopedModel = (q: CompetitionQueries, scope: Scope, raw: RawParams): ScopedModel => {
+export const buildScopedModel = (q: CompetitionQueries, scope: Scope, raw: RawParams, etapa: Etapa = ETAPA_DEMO): ScopedModel => {
   const { parseQuery, filterSessions, eventOptions, roundOptions, finalsOfSessions } = createSelectors(q);
-  const parsed = parseQuery(raw, scope, CURRENT_DAY);
+  const parsed = parseQuery(raw, scope, openingDay(etapa));
   const inScope = filterSessions({ day: 0, ...scope });
   const sportIds = new Set(inScope.flatMap((s) => q.getEvent(s.eventId)?.sportId ?? []));
 

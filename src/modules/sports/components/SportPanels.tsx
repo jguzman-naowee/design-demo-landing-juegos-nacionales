@@ -5,8 +5,10 @@ import type { EntityEditorial } from "@/content/types";
 import { getLocale, getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { buildMedalTable } from "@/modules/competition/medals";
+import type { Etapa } from "@/modules/competition/etapa";
+import { datosDe } from "@/modules/competition/porEtapa";
 import {
-  getAthlete, getDelegation, getEvent, getResult, getVenue, listEvents, listSessions, type SessionFilter,
+  getAthlete, getDelegation, getEvent, getVenue, listEvents, listSessions, type SessionFilter,
 } from "@/modules/competition/queries";
 import { genderSlugOf } from "@/modules/competition/selectors";
 import type { RankingEntry, Session } from "@/modules/competition/types";
@@ -47,14 +49,22 @@ const pickSession = (sessions: Session[]) =>
   sessions.find((s) => s.status === "scheduled") ??
   sessions[sessions.length - 1];
 
+/** Firma de lo que `NowCard` muestra en una etapa: igual firma, mismo HTML (`PorEtapa`). */
+export const nowKey = (filter: SessionFilter, etapa: Etapa) => {
+  const { listSessions: sessionsOf, getResult } = datosDe(etapa);
+  const session = pickSession(sessionsOf(filter));
+  return JSON.stringify([session, session && getResult(session.id)]);
+};
+
 /** Lo que se juega ahora dentro de una ficha; `filter` dice cuál (deporte, delegación o escenario). */
 export const NowCard = async ({
-  filter, title, className,
-}: { filter: SessionFilter; title?: string; className?: string }) => {
+  filter, title, className, etapa,
+}: { filter: SessionFilter; title?: string; className?: string; etapa?: Etapa }) => {
   const t = await getT();
   const locale = await getLocale();
   const heading = title ?? t("sportPage.now");
-  const session = pickSession(listSessions(filter));
+  const { listSessions: sessionsOf, getResult } = datosDe(etapa);
+  const session = pickSession(sessionsOf(filter));
   if (!session) {
     return <Panel title={heading} isEmpty emptyMessage={t("sportPage.nowEmpty")} className={className} />;
   }
@@ -118,9 +128,15 @@ export const NowCard = async ({
   );
 };
 
-export const SportMedals = async ({ sportId, className }: { sportId: string; className?: string }) => {
+const medalRows = (sportId: string, etapa?: Etapa) =>
+  buildMedalTable(sportId, datosDe(etapa).medals).filter((row) => row.total > 0).slice(0, 5);
+
+/** Firma de lo que `SportMedals` muestra en una etapa. */
+export const medalsKey = (sportId: string, etapa: Etapa) => JSON.stringify(medalRows(sportId, etapa));
+
+export const SportMedals = async ({ sportId, className, etapa }: { sportId: string; className?: string; etapa?: Etapa }) => {
   const t = await getT();
-  const rows = buildMedalTable(sportId).filter((row) => row.total > 0).slice(0, 5);
+  const rows = medalRows(sportId, etapa);
   return (
     <Panel id="medallero" title={t("sportPage.medalsTitle")} isEmpty={rows.length === 0} emptyMessage={t("entity.sport.medalsEmpty")} className={className}>
       <ul className="flex flex-col">

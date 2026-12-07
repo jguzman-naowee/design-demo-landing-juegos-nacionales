@@ -1,7 +1,7 @@
 import { Download } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
 import { publicPath } from "@/lib/publicPath";
-import { DEMO_TODAY } from "@/modules/competition/constants";
+import { ETAPA_DEMO, type Etapa, hoyDeEtapa } from "@/modules/competition/etapa";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { StatusPill } from "@/shared/components/StatusPill";
@@ -17,7 +17,9 @@ import {
 
 interface InscriptionCalendarProps {
   stages: InscriptionStage[];
-  /** Fecha de corte de los estados; sin ella, el «hoy» de la demo de la final. */
+  /** Etapa del evento: fija el «hoy» de los estados. Por defecto, la de la demo. */
+  etapa?: Etapa;
+  /** Fecha de corte explícita; manda sobre la etapa. */
   now?: Date;
 }
 
@@ -35,7 +37,8 @@ const CELL: Record<StageStatus, string> = {
  */
 export const InscriptionCalendar = async ({
   stages,
-  now = DEMO_TODAY,
+  etapa = ETAPA_DEMO,
+  now = new Date(`${hoyDeEtapa(etapa)}T12:00:00-05:00`),
 }: InscriptionCalendarProps) => {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
 

@@ -9,6 +9,7 @@ import { SearchBox } from "@/components/UX-UI/SearchBox";
 import { SelectField } from "@/components/UX-UI/SelectField";
 import { TABLE_HEAD_CELL } from "@/components/UX-UI/table";
 import { useT } from "@/i18n/LocaleProvider";
+import { useEtapa } from "@/modules/competition/useEtapa";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { MedalChips } from "@/shared/components/competition/MedalChips";
 import { FilterSheet } from "@/shared/components/FilterSheet";
@@ -23,7 +24,7 @@ import {
 import { withMedalIcons } from "@/shared/components/competition/sportOptions";
 import { SportPictogram } from "@/components/UX-UI/SportIcon/SportPictogram";
 import {
-  DIRECTORY,
+  directoryDe,
   DIRECTORY_SEXES,
   DIRECTORY_SPORTS,
   type Sex,
@@ -52,6 +53,9 @@ const normalize = (text: string) =>
  */
 export const AthletesBrowser = () => {
   const t = useT();
+  // La lista se arma en el navegador (lee la URL): ya conoce la etapa, sin parpadeo.
+  const etapa = useEtapa();
+  const directory = directoryDe(etapa);
   const params = useSearchParams();
   const { get, set } = useUrlFilters();
   const [searchFocused, setSearchFocused] = useState(false);
@@ -67,7 +71,7 @@ export const AthletesBrowser = () => {
     ? (rawMedal as MedalFilter)
     : "";
 
-  const filtered = DIRECTORY.filter(
+  const filtered = directory.filter(
     (athlete) =>
       (!sport || athlete.sport === sport) &&
       (!delegation || athlete.delegationSlug === delegation) &&
@@ -184,6 +188,18 @@ export const AthletesBrowser = () => {
       />
     </>
   );
+
+  // Sin nada cargado se conserva el título de la página y el cuerpo es el estado vacío.
+  if (etapa === "sin-contenido") {
+    return (
+      <section
+        aria-label={t("athletes.heading")}
+        className="overflow-clip rounded-container border border-border-soft bg-surface"
+      >
+        <EmptyState className="m-4 sm:m-6" message={t("athletes.noneLoaded")} />
+      </section>
+    );
+  }
 
   return (
     <>

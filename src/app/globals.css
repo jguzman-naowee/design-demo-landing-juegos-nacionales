@@ -755,6 +755,14 @@
     }
   }
 
+  /* DC-260: en móvil Naki baja hasta que el borde de la portada corte sus patas (~92% de su alto),
+     sin escalarla. 70cqh − 0.292·ancho del escenario sale de su caja (top 23%, w 33.3%). */
+  @media (width < 40rem) {
+    .hero-mascot-low {
+      translate: 0 calc(70cqh - 0.292 * max(100cqw, 177.78cqh));
+    }
+  }
+
   /* `--d` es la profundidad de la capa; `--mx`/`--my` (-1…1) los pone el cursor. */
   .hero-parallax {
     transform: translate3d(
@@ -1000,3 +1008,15 @@ html:has([data-lock-screen]) [data-site-chrome] {
     padding-right: var(--a11y-lane);
   }
 }
+
+/* Etapa del evento (`html[data-etapa]`, fijada por el script del layout). Sin atributo, la de la demo. */
+[data-etapa-solo] { display: none; }
+html:not([data-etapa]) [data-etapa-solo~="en-juego"],
+html[data-etapa="sin-contenido"] [data-etapa-solo~="sin-contenido"],
+html[data-etapa="antes"] [data-etapa-solo~="antes"],
+html[data-etapa="en-juego"] [data-etapa-solo~="en-juego"],
+html[data-etapa="despues"] [data-etapa-solo~="despues"] { display: contents; }
+html[data-etapa="sin-contenido"] [data-etapa-oculta~="sin-contenido"],
+html[data-etapa="antes"] [data-etapa-oculta~="antes"],
+html[data-etapa="en-juego"] [data-etapa-oculta~="en-juego"],
+html[data-etapa="despues"] [data-etapa-oculta~="despues"] { display: none !important; }

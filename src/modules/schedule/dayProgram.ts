@@ -1,3 +1,4 @@
+import { diaDeEtapa, type Etapa } from "@/modules/competition/etapa";
 import { competition } from "@/modules/competition/queries";
 import type { CompetitionEvent, SessionStatus } from "@/modules/competition/types";
 
@@ -59,4 +60,17 @@ export const buildDayProgram = (): DayProgramData => {
   );
 
   return { items };
+};
+
+/** La jornada que se muestra en una etapa: la de hoy o la siguiente con competencias; con todo jugado, la última. */
+export const programOfEtapa = (data: DayProgramData, etapa: Etapa): { rows: DayProgramItem[]; total: number } => {
+  // Sin contenido no hay programación cargada, aunque el modelo de ejemplo la tenga.
+  if (etapa === "sin-contenido") return { rows: [], total: 0 };
+  const cut = diaDeEtapa(etapa);
+  const items = data.items.map((item) => ({
+    ...item,
+    status: (item.day < cut ? "finished" : item.day === cut ? "live" : "scheduled") as SessionStatus,
+  }));
+  const day = items.find((item) => item.day >= Math.max(cut, 1))?.day ?? items.at(-1)?.day;
+  return { rows: items.filter((item) => item.day === day), total: items.length };
 };

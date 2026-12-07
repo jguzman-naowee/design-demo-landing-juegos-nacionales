@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
+import type { Etapa } from "@/modules/competition/etapa";
 import { MedalDot } from "@/modules/competition/components/MedalDot";
 import { Medal } from "@/shared/components/competition/Medal";
 import {
@@ -87,11 +88,14 @@ export const AthleteEvents = async ({
   appearances,
   classification,
   delegationId,
+  etapa,
 }: {
   appearances: Appearance[];
   classification?: string;
   /** Delegación del deportista: es la que se resalta en la tabla de posiciones. */
   delegationId: string;
+  /** Etapa en que se pintan las posiciones de los deportes de conjunto. */
+  etapa: Etapa;
 }) => {
   const t = await getT();
 
@@ -237,7 +241,7 @@ export const AthleteEvents = async ({
                 </summary>
 
                 {team ? (
-                  <TeamDetail items={items} delegationId={delegationId} t={t} />
+                  <TeamDetail items={items} delegationId={delegationId} etapa={etapa} t={t} />
                 ) : (
                   <dl
                     className={cn(
@@ -315,13 +319,17 @@ const Flag = ({ slug }: { slug: string }) => (
 const TeamDetail = ({
   items,
   delegationId,
+  etapa,
   t,
 }: {
   items: Appearance[];
   delegationId: string;
+  etapa: Etapa;
   t: T;
 }) => {
-  const standings = standingsOfEvent(items[0].eventId);
+  // Con todos los partidos por jugar la tabla sería solo ceros: no se muestra.
+  const all = standingsOfEvent(items[0].eventId, etapa);
+  const standings = all.some((row) => row.played > 0) ? all : [];
   const medal = items.find((i) => i.medal)?.medal;
 
   return (

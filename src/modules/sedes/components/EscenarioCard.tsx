@@ -8,38 +8,8 @@ import { ExpandableTags } from "./ExpandableTags";
 import { getSport } from "@/modules/competition/queries";
 import type { Venue } from "@/modules/competition/types";
 
-/**
- * Direcciones DE PRUEBA, hasta tener las reales: inventadas, solo para ver la
- * ficha completa. El modelo no trae `address`; cuando la traiga, manda ella.
- */
-const EXAMPLE_ADDRESSES: Record<string, string> = {
-  "estadio-atletismo": "Calle 63 # 59A-06",
-  "coliseo-cubierto": "Carrera 70 # 80-12",
-  "complejo-acuatico": "Avenida Suba # 115-30",
-  velodromo: "Avenida Carrera 68 # 38-15",
-  "coliseo-combate": "Calle 26 # 97-50",
-  "estadio-futbol": "Carrera 7 # 160-25",
-  "parque-deportivo": "Avenida Calle 24 # 99-40",
-};
-
-/**
- * Fotos DE PRUEBA, hasta tener las reales: tres imágenes de muestra repartidas
- * entre los escenarios. No son de estos recintos. Cuando el modelo traiga
- * `photoUrl`, manda esa.
- */
-const EXAMPLE_PHOTOS: Record<string, string> = {
-  "estadio-atletismo": "/images/escenarios/prueba-estadio.jpg",
-  "coliseo-cubierto": "/images/escenarios/prueba-cancha.jpg",
-  "complejo-acuatico": "/images/escenarios/prueba-pergola.jpg",
-  velodromo: "/images/escenarios/prueba-estadio.jpg",
-  "coliseo-combate": "/images/escenarios/prueba-cancha.jpg",
-  "estadio-futbol": "/images/escenarios/prueba-pergola.jpg",
-  "parque-deportivo": "/images/escenarios/prueba-estadio.jpg",
-};
-
-/** Dirección del escenario: la del modelo o, mientras no la haya, una DE PRUEBA. */
-export const stageAddress = (venue: Venue): string | undefined =>
-  venue.address ?? EXAMPLE_ADDRESSES[venue.id];
+/** Dirección del escenario: la del modelo (DE PRUEBA hasta tener las reales, ver `sedes/stages.ts`). */
+export const stageAddress = (venue: Venue): string | undefined => venue.address;
 
 /** Para los escenarios sin foto asignada: una de las tres, según su id. */
 const photoByHash = (id: string) => {
@@ -53,11 +23,7 @@ const photoByHash = (id: string) => {
 };
 
 /** Foto del escenario: la del modelo o, mientras no la haya, una de PRUEBA. */
-export const stagePhoto = (venue: Venue) =>
-  venue.photoUrl ?? EXAMPLE_PHOTOS[venue.id] ?? photoByHash(venue.id);
-
-/** Coordenadas PROVISIONALES de los escenarios de Bogotá: el centro de la ciudad. */
-const EXAMPLE_COORDS = { lat: 4.711, lng: -74.0721 };
+export const stagePhoto = (venue: Venue) => venue.photoUrl ?? photoByHash(venue.id);
 
 /** Cómo se agrupan los deportes en la ventana de «Ver más». */
 const LINK =
@@ -90,13 +56,8 @@ export const EscenarioCard = async ({
   const t = await getT();
   const sports = venue.sportIds.flatMap((id) => getSport(id) ?? []);
   const name = venue.name;
-  const address = venue.address ?? EXAMPLE_ADDRESSES[venue.id];
-  const coords =
-    venue.lat !== undefined && venue.lng !== undefined
-      ? { lat: venue.lat, lng: venue.lng }
-      : venue.id in EXAMPLE_ADDRESSES
-        ? EXAMPLE_COORDS
-        : null;
+  const address = stageAddress(venue);
+  const coords = venue.lat !== undefined && venue.lng !== undefined ? { lat: venue.lat, lng: venue.lng } : null;
   const mapHref = coords
     ? `https://www.google.com/maps?q=${coords.lat},${coords.lng}`
     : null;

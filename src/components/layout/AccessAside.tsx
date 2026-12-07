@@ -1,6 +1,7 @@
 import { BoxSelector } from "@/components/UX-UI/BoxSelector";
 import { ACCESSES } from "@/config/access";
 import { cn } from "@/lib/utils";
+import { ocultaAttrDeHref } from "./navigation";
 import { getT } from "@/i18n/server";
 
 /**
@@ -41,7 +42,7 @@ export const AccessAside = async ({ activeHref, className }: AccessAsideProps) =
   >
     <ul className="flex flex-col gap-2">
       {accesses.map((access) => (
-        <li key={access.href}>
+        <li key={access.href} data-etapa-oculta={ocultaAttrDeHref(access.href)}>
           <BoxSelector
             label={t(access.shortLabelKey)}
             href={access.href}

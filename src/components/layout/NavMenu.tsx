@@ -7,7 +7,7 @@ import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import { isNavItemActive } from "./navActive";
 import { NavDropdown } from "./NavDropdown";
-import { MAIN_ACTION, NAV_ITEMS } from "./navigation";
+import { MAIN_ACTION, NAV_ITEMS, ocultaAttr } from "./navigation";
 
 interface NavMenuProps {
   /** Etiqueta del landmark. Debe ser distinta en cada `<nav>` de la página. */
@@ -43,7 +43,7 @@ export const NavMenu = ({ label, className }: NavMenuProps) => {
         aporta aire, y sumarle hueco los dejaba flotando sueltos en la fila alta. */}
     <ul className="flex h-full flex-nowrap items-center justify-end gap-0.5 xl:gap-1">
       {NAV_ITEMS.map((item) => (
-        <li key={item.id} className="h-full">
+        <li key={item.id} className="h-full" data-etapa-oculta={ocultaAttr(item.ocultaEn)}>
           {item.children ? (
             <NavDropdown item={item} />
           ) : item.entry ? (

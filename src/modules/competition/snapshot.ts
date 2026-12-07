@@ -1,13 +1,16 @@
 import type { CompetitionData } from "./core";
 import type { Scope } from "./selectors";
-import { getAthlete, getResult, listDelegations, listEvents, listSessions, listSports, listVenues, registrationsOfEvent } from "./queries";
+import type { Etapa } from "./etapa";
+import { datosDe } from "./porEtapa";
+import { getAthlete, listDelegations, listEvents, listSports, listVenues, registrationsOfEvent } from "./queries";
 
 /**
  * Recorte del modelo que viaja al navegador en la copia estática, donde no hay
  * servidor que filtre. Solo lo que leen los selectores y las filas: sin fichas
  * de deportistas ni medallero. Con `scope`, solo lo de esa ficha. Solo se importa desde el servidor.
  */
-export const competitionSnapshot = (scope: Scope = {}): CompetitionData => {
+export const competitionSnapshot = (scope: Scope = {}, etapa?: Etapa): CompetitionData => {
+  const { getResult, listSessions } = datosDe(etapa);
   const sessions = listSessions(scope);
   const eventIds = new Set(sessions.map((s) => s.eventId));
   const narrowed = Boolean(scope.delegationId || scope.venueId);

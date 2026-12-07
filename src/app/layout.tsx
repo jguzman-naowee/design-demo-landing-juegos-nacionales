@@ -10,6 +10,7 @@ import {
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { siteConfig } from "@/config/site";
+import { ETAPA_SCRIPT } from "@/modules/competition/etapa";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { getLocale } from "@/i18n/server";
 import { NavigationProgress } from "@/shared/components/NavigationProgress";
@@ -82,6 +83,10 @@ export default async function RootLayout({
             JSON quedó corrupto, la página se sirve con sus valores normales y la
             barra sigue funcionando para el resto de la visita.
           */}
+          {/* Etapa del evento antes de pintar: el CSS elige qué variante se ve. */}
+          <Script id="etapa-evento" strategy="beforeInteractive">
+            {ETAPA_SCRIPT}
+          </Script>
           <Script id="a11y-preferences" strategy="beforeInteractive">
             {`(()=>{try{var p=JSON.parse(localStorage.getItem(${JSON.stringify(
               A11Y_STORAGE_KEY,

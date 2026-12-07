@@ -1,12 +1,12 @@
 import { DELEGATIONS } from "./catalog";
 import { EVENTS, MEDALS } from "./fixtures";
-import type { MedalTableRow, MedalType } from "./types";
+import type { Medal, MedalTableRow, MedalType } from "./types";
 
 /**
  * Medallero por delegación. Incluye a todas, con ceros: antes de la primera
  * medalla la tabla existe, no desaparece. `sportId` filtra a un solo deporte.
  */
-export const buildMedalTable = (sportId?: string): MedalTableRow[] => {
+export const buildMedalTable = (sportId?: string, medals: Medal[] = MEDALS): MedalTableRow[] => {
   const eventSport = new Map(EVENTS.map((event) => [event.id, event.sportId]));
 
   const rows = new Map<string, MedalTableRow>(
@@ -16,7 +16,7 @@ export const buildMedalTable = (sportId?: string): MedalTableRow[] => {
     ]),
   );
 
-  for (const medal of MEDALS) {
+  for (const medal of medals) {
     if (sportId && eventSport.get(medal.eventId) !== sportId) continue;
     const row = rows.get(medal.delegationId);
     if (!row) continue;
@@ -52,11 +52,11 @@ export interface MedalEventRow {
  * Medallas de cada delegación, por prueba. En individuales cuenta cada
  * deportista; en conjunto, la delegación. Solo salen las pruebas con medalla.
  */
-export const buildMedalsByEvent = (): Map<string, MedalEventRow[]> => {
+export const buildMedalsByEvent = (medals: Medal[] = MEDALS): Map<string, MedalEventRow[]> => {
   const events = new Map(EVENTS.map((event) => [event.id, event]));
   const byDelegation = new Map<string, Map<string, MedalEventRow>>();
 
-  for (const medal of MEDALS) {
+  for (const medal of medals) {
     const event = events.get(medal.eventId);
     if (!event) continue;
     const rows = byDelegation.get(medal.delegationId) ?? new Map();
@@ -86,10 +86,10 @@ export const buildMedalsByEvent = (): Map<string, MedalEventRow[]> => {
 };
 
 /** Medallas de una delegación por deporte; mismo orden que el medallero (oros, platas, bronces). */
-export const medalsBySportOfDelegation = (delegationId: string): (Omit<MedalTableRow, "delegationId"> & { sportId: string })[] => {
+export const medalsBySportOfDelegation = (delegationId: string, medals: Medal[] = MEDALS): (Omit<MedalTableRow, "delegationId"> & { sportId: string })[] => {
   const eventSport = new Map(EVENTS.map((event) => [event.id, event.sportId]));
   const rows = new Map<string, Omit<MedalTableRow, "delegationId"> & { sportId: string }>();
-  for (const medal of MEDALS) {
+  for (const medal of medals) {
     const sportId = eventSport.get(medal.eventId);
     if (medal.delegationId !== delegationId || !sportId) continue;
     const row = rows.get(sportId) ?? { sportId, gold: 0, silver: 0, bronze: 0, total: 0 };
@@ -101,8 +101,8 @@ export const medalsBySportOfDelegation = (delegationId: string): (Omit<MedalTabl
 };
 
 /** Puesto de la delegación en el medallero general; sin medallas no tiene puesto. */
-export const medalRankOf = (delegationId: string): number | undefined => {
-  const table = buildMedalTable();
+export const medalRankOf = (delegationId: string, medals: Medal[] = MEDALS): number | undefined => {
+  const table = buildMedalTable(undefined, medals);
   const index = table.findIndex((row) => row.delegationId === delegationId);
   return index >= 0 && table[index].total > 0 ? index + 1 : undefined;
 };

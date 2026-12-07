@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import { AccessAside } from "@/components/layout/AccessAside";
 import { Container } from "@/components/UX-UI/Container";
 import { content } from "@/content/services";
+import { EmptyState } from "@/shared/components/EmptyState";
 import { PageHero } from "@/shared/components/PageHero";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { GalleryAlbums } from "../components/GalleryAlbums";
 import { getT } from "@/i18n/server";
 import { crumb, ROUTES } from "@/config/routes";
@@ -33,10 +35,16 @@ export const GalleryView = async () => {
     />
     <Container className="flex gap-6 pt-10 pb-24 md:pt-14 md:pb-32">
       <div className="flex min-w-0 flex-1 flex-col gap-3">
-        {/* `Suspense` es requisito de Next: `GalleryAlbums` lee la URL. */}
-        <Suspense fallback={<div className="h-64" />}>
-          <GalleryAlbums photos={result.items} albums={albums} />
-        </Suspense>
+        {/* Regla 6 del CLAUDE.md, con su excepción: en `sin-contenido` no hay fotos de relleno. */}
+        <SoloEn etapas={["sin-contenido"]}>
+          <EmptyState className="mt-8" message={t("gallery.empty")} />
+        </SoloEn>
+        <SoloEn etapas={["antes", "en-juego", "despues"]}>
+          {/* `Suspense` es requisito de Next: `GalleryAlbums` lee la URL. */}
+          <Suspense fallback={<div className="h-64" />}>
+            <GalleryAlbums photos={result.items} albums={albums} />
+          </Suspense>
+        </SoloEn>
       </div>
 
       <AccessAside className="mt-0" />

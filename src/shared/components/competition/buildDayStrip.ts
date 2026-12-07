@@ -45,6 +45,8 @@ export const buildDayStrip = (
   countOf: (day: number) => number,
   finalsOf: (day: number) => number = () => 0,
   sportFocus = false,
+  /** Día marcado como «Hoy»; 0 si ningún día de la final lo es. */
+  currentDay: number = CURRENT_DAY,
 ): DayStripItem[] =>
   Array.from({ length: FINAL_DAYS + PAD_DAYS * 2 }, (_, i) => {
     const day = i + 1 - PAD_DAYS;
@@ -61,7 +63,7 @@ export const buildDayStrip = (
       };
     }
     const count = countOf(day);
-    const today = day === CURRENT_DAY;
+    const today = day === currentDay;
     const medals = finalsOf(day);
     const name = `${longDayLabel(locale, day)}${today ? ` (${t("competition.today")})` : ""}`;
     return {

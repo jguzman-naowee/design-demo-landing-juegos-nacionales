@@ -9,11 +9,14 @@ import { crumb } from "@/config/routes";
 import { getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { MedalDot } from "@/modules/competition/components/MedalDot";
+import type { Etapa } from "@/modules/competition/etapa";
 import { medalsAtVenues } from "@/modules/competition/lookups";
+import { datosDe } from "@/modules/competition/porEtapa";
 import { getDelegation, getEvent, listSessions } from "@/modules/competition/queries";
 import { MedalChips } from "@/shared/components/competition/MedalChips";
 import { EntitySessions } from "@/shared/components/entity/EntitySessions";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
 import { PageHero } from "@/shared/components/PageHero";
 import { SedeCard } from "../components/SedeCard";
 import { ScrollRegion } from "@/shared/components/competition/ScrollRegion";
@@ -33,10 +36,8 @@ const SPORT_TAGS_SHOWN = 6;
 const MEDAL_EVENTS_SHOWN = 6;
 
 /**
- * Ficha de la sede: cabecera con nivel, departamento y deportes; datos
- * referenciales, escenarios paginados, competencias que se juegan ahí, ubicación y
- * otras sedes del mismo nivel. Bogotá sale del modelo de la final; las demás
- * llevan escenarios DE PRUEBA y no tienen programación todavía.
+ * Ficha de la sede (escenarios y programación DE PRUEBA). Por etapa: sin programación ni medallas
+ * en `sin-contenido`, sin resultados en `antes`, medallas finales en `despues`.
  */
 export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
   const t = await getT();
@@ -47,14 +48,15 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
   const coords = coordsOfSede(sede, stages);
   const others = VENUES.filter((venue) => venue.level === sede.level && venue.slug !== sede.slug).slice(0, 3);
 
-  const sessions = stages
-    .flatMap((stage) => listSessions({ venueId: stage.id }).map((session) => ({ session, stage })))
-    .slice(0, SESSIONS_SHOWN);
-
-  const medals = medalsAtVenues(stages.map((stage) => stage.id));
-  const medalCount = { gold: 0, silver: 0, bronze: 0 };
-  for (const medal of medals) medalCount[medal.type] += 1;
-  const medalEvents = [...Map.groupBy(medals, (medal) => medal.eventId)].slice(0, MEDAL_EVENTS_SHOWN);
+  // Sin contenido cargado no hay programación ni medallas, aunque el modelo de ejemplo las tenga.
+  const sessionsOf = (etapa: Etapa) =>
+    etapa === "sin-contenido"
+      ? []
+      : stages
+          .flatMap((stage) => datosDe(etapa).listSessions({ venueId: stage.id }).map((session) => ({ session, stage })))
+          .slice(0, SESSIONS_SHOWN);
+  const medalsOf = (etapa: Etapa) =>
+    etapa === "sin-contenido" ? [] : medalsAtVenues(stages.map((stage) => stage.id), etapa);
 
   const facts = [
     climate && { label: t("sedes.fact.altitude"), value: climate.altitude.toLocaleString("es-CO"), unit: "msnm", Icon: Mountain },
@@ -103,7 +105,7 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
               <p className="text-sm font-semibold text-brand-primary-100">{t("sedes.sportsPending")}</p>
             )}
             {sports.length > 0 && (
-              <ul aria-label={t("sedes.sportsListLabel")} className="flex list-none flex-wrap gap-2">
+              <ul aria-label={t("sedes.sportsListLabel")} data-etapa-oculta="sin-contenido" className="flex list-none flex-wrap gap-2">
                 {sports.slice(0, SPORT_TAGS_SHOWN).map((sport) => (
                   <li key={sport.id} className="rounded-full bg-white/15 px-3 py-1 text-sm font-semibold text-white">
                     {sport.name}
@@ -151,7 +153,7 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
         )}
 
         {sports.length > 0 && (
-          <section aria-labelledby="sede-deportes" className="flex flex-col gap-4">
+          <section aria-labelledby="sede-deportes" data-etapa-oculta="sin-contenido" className="flex flex-col gap-4">
             <h2 id="sede-deportes" className="text-2xl leading-8 tracking-tight text-neutral-900">
               <span className="font-black">{t("sedes.sportsTable.bold")}</span>{" "}
               <span className="font-light">{t("sedes.sportsTable.light")}</span>
@@ -173,7 +175,8 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
                       <span className="block pb-1.5 text-xs text-neutral-600">{own.map((stage) => stage.name).join(" · ")}</span>
                     </span>
                     <span className="text-sm font-bold tabular-nums text-ink">
-                      {count}
+                      <span data-etapa-oculta="sin-contenido">{count}</span>
+                      <span data-etapa-oculta="antes en-juego despues">—</span>
                       <span className="sr-only"> {t("sedes.col.sessions")}</span>
                     </span>
                   </li>
@@ -208,7 +211,10 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
                           </Link>
                         </th>
                         <td className="px-4 py-1.5 text-neutral-600">{own.map((stage) => stage.name).join(" · ")}</td>
-                        <td className="px-4 py-1.5 text-right font-bold tabular-nums text-ink">{count}</td>
+                        <td className="px-4 py-1.5 text-right font-bold tabular-nums text-ink">
+                          <span data-etapa-oculta="sin-contenido">{count}</span>
+                          <span data-etapa-oculta="antes en-juego despues">—</span>
+                        </td>
                       </tr>
                     );
                   })}
@@ -244,19 +250,25 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
             <h2 id="sede-competencias" className="text-2xl leading-7.5 font-black text-neutral-900">
               {t("sedes.competitions")}
             </h2>
-            {sessions.length === 0 ? (
-              <EmptyState message={t("sedes.competitionsEmpty")} className="flex-1 rounded-container border border-border-soft sm:min-h-40" />
-            ) : (
-              <>
-                <EntitySessions items={sessions.map(({ session, stage }) => ({ session, venueName: stage.name }))} />
-                <Link
-                  href={`/calendario-resultados?sede=${sede.slug}`}
-                  className="inline-flex min-h-11 w-fit items-center rounded-xl border border-green-500 px-5 text-sm font-extrabold text-brand-primary-dark hover:bg-brand-primary-50"
-                >
-                  {t("sedes.viewAll")}
-                </Link>
-              </>
-            )}
+            <PorEtapa
+              clave={(etapa) => JSON.stringify(sessionsOf(etapa).map(({ session }) => [session.id, session.status, session.sides]))}
+              vista={(etapa) => {
+                const sessions = sessionsOf(etapa);
+                return sessions.length === 0 ? (
+                  <EmptyState message={t("sedes.competitionsEmpty")} className="flex-1 rounded-container border border-border-soft sm:min-h-40" />
+                ) : (
+                  <>
+                    <EntitySessions items={sessions.map(({ session, stage }) => ({ session, venueName: stage.name }))} />
+                    <Link
+                      href={`/calendario-resultados?sede=${sede.slug}`}
+                      className="inline-flex min-h-11 w-fit items-center rounded-xl border border-green-500 px-5 text-sm font-extrabold text-brand-primary-dark hover:bg-brand-primary-50"
+                    >
+                      {t("sedes.viewAll")}
+                    </Link>
+                  </>
+                );
+              }}
+            />
           </div>
 
           <div className="flex flex-col gap-3">
@@ -278,57 +290,66 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
           <h2 id="sede-medallas" className="text-2xl leading-7.5 font-black text-neutral-900">
             {t("entity.venue.medals")}
           </h2>
-          {medals.length === 0 ? (
-            <EmptyState message={t("entity.venue.medalsNone")} className="rounded-container border border-border-soft sm:min-h-40" />
-          ) : (
-            <div className="rounded-container border border-border-soft bg-surface px-5 py-4">
-              <div className="flex flex-wrap gap-4 border-b border-border-soft pb-4">
-                <MedalChips count={medalCount} large />
-              </div>
-              <ScrollRegion label={t("entity.venue.medals")}>
-                <table className="w-full min-w-136 table-fixed border-collapse text-left">
-                  <thead>
-                    <tr>
-                      <th scope="col" className={cn(TABLE_HEAD_CELL, "w-[34%] px-3")}>{t("sedes.medalsTable.event")}</th>
-                      {(["gold", "silver", "bronze"] as const).map((type) => (
-                        <th key={type} scope="col" className={cn(TABLE_HEAD_CELL, "px-3")}>
-                          <span className="inline-flex items-center gap-1.5">
-                            <MedalDot type={type} />
-                            {t(`medals.type.${type}`)}
-                          </span>
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-border-soft">
-                    {medalEvents.map(([eventId, rows]) => {
-                      const event = getEvent(eventId);
-                      return (
-                        <tr key={eventId} className="align-top">
-                          <th scope="row" className="px-3 py-3 font-normal">
-                            <Link href={`/resultados/${eventId}`} className="text-[15px] font-extrabold text-ink hover:underline">
-                              {event?.name}
-                            </Link>
-                            <span className="block text-[13px] font-semibold text-ink-soft">
-                              {event?.gender} · {event?.category}
-                            </span>
-                          </th>
+          <PorEtapa
+            clave={(etapa) => JSON.stringify(medalsOf(etapa).map((m) => [m.sessionId, m.type, m.delegationId, m.athleteId]))}
+            vista={(etapa) => {
+              const medals = medalsOf(etapa);
+              const medalCount = { gold: 0, silver: 0, bronze: 0 };
+              for (const medal of medals) medalCount[medal.type] += 1;
+              const medalEvents = [...Map.groupBy(medals, (medal) => medal.eventId)].slice(0, MEDAL_EVENTS_SHOWN);
+              return medals.length === 0 ? (
+                <EmptyState message={t("entity.venue.medalsNone")} className="rounded-container border border-border-soft sm:min-h-40" />
+              ) : (
+                <div className="rounded-container border border-border-soft bg-surface px-5 py-4">
+                  <div className="flex flex-wrap gap-4 border-b border-border-soft pb-4">
+                    <MedalChips count={medalCount} large />
+                  </div>
+                  <ScrollRegion label={t("entity.venue.medals")}>
+                    <table className="w-full min-w-136 table-fixed border-collapse text-left">
+                      <thead>
+                        <tr>
+                          <th scope="col" className={cn(TABLE_HEAD_CELL, "w-[34%] px-3")}>{t("sedes.medalsTable.event")}</th>
                           {(["gold", "silver", "bronze"] as const).map((type) => (
-                            <td key={type} className="px-3 py-3 text-sm text-neutral-900">
-                              {rows
-                                .filter((medal) => medal.type === type)
-                                .map((medal) => getDelegation(medal.delegationId)?.name)
-                                .join(", ") || "—"}
-                            </td>
+                            <th key={type} scope="col" className={cn(TABLE_HEAD_CELL, "px-3")}>
+                              <span className="inline-flex items-center gap-1.5">
+                                <MedalDot type={type} />
+                                {t(`medals.type.${type}`)}
+                              </span>
+                            </th>
                           ))}
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </ScrollRegion>
-            </div>
-          )}
+                      </thead>
+                      <tbody className="divide-y divide-border-soft">
+                        {medalEvents.map(([eventId, rows]) => {
+                          const event = getEvent(eventId);
+                          return (
+                            <tr key={eventId} className="align-top">
+                              <th scope="row" className="px-3 py-3 font-normal">
+                                <Link href={`/resultados/${eventId}`} className="text-[15px] font-extrabold text-ink hover:underline">
+                                  {event?.name}
+                                </Link>
+                                <span className="block text-[13px] font-semibold text-ink-soft">
+                                  {event?.gender} · {event?.category}
+                                </span>
+                              </th>
+                              {(["gold", "silver", "bronze"] as const).map((type) => (
+                                <td key={type} className="px-3 py-3 text-sm text-neutral-900">
+                                  {rows
+                                    .filter((medal) => medal.type === type)
+                                    .map((medal) => getDelegation(medal.delegationId)?.name)
+                                    .join(", ") || "—"}
+                                </td>
+                              ))}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </ScrollRegion>
+                </div>
+              );
+            }}
+          />
         </section>
 
         {others.length > 0 && (

@@ -20,6 +20,7 @@ import { MedalIcon } from "./MedalIcon";
 import { MedalSportTable, type MedalSportRow } from "./MedalSportTable";
 
 export interface MedalRow {
+  /** 0 si aún no tiene medallas: sin puesto. */
   rank: number;
   slug: string;
   name: string;
@@ -54,7 +55,7 @@ export interface MedalSport {
 }
 
 interface MedalTableProps {
-  /** Medallero ya calculado: solo las delegaciones con medallas. */
+  /** Medallero ya calculado: las delegaciones con medallas o, antes de empezar, todas en cero. */
   rows: MedalRow[];
   /** Las mismas medallas vistas por deporte: la vista alternativa `?vista=deportes`. */
   sportRows: MedalSportRow[];
@@ -110,8 +111,8 @@ const METALS: MedalType[] = ["gold", "silver", "bronze"];
  * modelo entero de la final. El deporte vive en la URL (`?deporte=`), como en el
  * resto de filtros del sitio.
  *
- * Siempre están las 33 delegaciones: antes de la primera medalla la tabla
- * existe, con ceros y una nota, y nunca con cifras inventadas.
+ * Antes de la primera medalla la tabla puede llegar con todas las delegaciones
+ * en cero y sin puesto, nunca con cifras inventadas.
  */
 export const MedalTable = ({ rows: all, sportRows }: MedalTableProps) => {
   const t = useT();
@@ -401,7 +402,7 @@ export const MedalTable = ({ rows: all, sportRows }: MedalTableProps) => {
                   >
                     <th scope="row" className="px-1.5 py-3 text-left md:px-5">
                       <span className="flex size-7 items-center md:size-8 justify-center rounded-full bg-surface text-sm font-semibold tabular-nums">
-                        {row.rank}
+                        {row.rank || "–"}
                       </span>
                     </th>
                     <td className="px-1.5 py-3 [overflow-wrap:anywhere] hyphens-auto md:px-2">

@@ -2,8 +2,10 @@ import { ATHLETES } from "@/modules/athletes/fixtures";
 import type { Athlete } from "@/modules/athletes/types";
 import { DELEGATIONS, SPORTS, VENUES } from "./catalog";
 import { createCompetitionQueries, type EventFilter, type SessionFilter } from "./core";
-import { EVENTS, FINAL_DAYS, MEDALS, REGISTRATIONS, RESULTS, SESSIONS } from "./fixtures";
+import { EVENTS, FINAL_DAYS, REGISTRATIONS, RESULTS, SESSIONS } from "./fixtures";
+import type { Etapa } from "./etapa";
 import { buildMedalTable } from "./medals";
+import { datosDe } from "./porEtapa";
 import type {
   Medal,
   MedalTableRow,
@@ -40,9 +42,10 @@ export const registrationsOfEvent = (eventId: string): Registration[] =>
   REGISTRATIONS.filter((r) => r.eventId === eventId);
 
 /** Sesiones que ya tienen resultado (terminadas o en juego), las más recientes primero. */
-export const listResults = (filter: SessionFilter = {}): { result: SessionResult; session: Session }[] =>
-  listSessions(filter)
-    .map((session) => ({ session, result: getResult(session.id) }))
+export const listResults = (filter: SessionFilter = {}, etapa?: Etapa): { result: SessionResult; session: Session }[] =>
+  datosDe(etapa)
+    .listSessions(filter)
+    .map((session) => ({ session, result: datosDe(etapa).getResult(session.id) }))
     .filter((row): row is { session: Session; result: SessionResult } => Boolean(row.result))
     .reverse();
 
@@ -53,9 +56,9 @@ export interface CalendarRow {
 }
 
 /** Grilla del calendario: un deporte por fila, un día por columna. */
-export const calendarGrid = (filter: EventFilter = {}): { days: number[]; rows: CalendarRow[] } => {
+export const calendarGrid = (filter: EventFilter = {}, etapa?: Etapa): { days: number[]; rows: CalendarRow[] } => {
   const days = Array.from({ length: FINAL_DAYS }, (_, i) => i + 1);
-  const sessions = listSessions(filter);
+  const sessions = datosDe(etapa).listSessions(filter);
   const eventSport = new Map(EVENTS.map((e) => [e.id, e.sportId]));
 
   const rows = SPORTS.filter((sport) => !filter.sportId || sport.id === filter.sportId)
@@ -78,11 +81,11 @@ export const sportsOfDelegation = (delegationId: string): Sport[] => {
   return SPORTS.filter((sport) => ids.has(sport.id));
 };
 
-export const medalsOfAthlete = (athleteId: string): Medal[] =>
-  MEDALS.filter((m) => m.athleteId === athleteId);
+export const medalsOfAthlete = (athleteId: string, etapa?: Etapa): Medal[] =>
+  datosDe(etapa).medals.filter((m) => m.athleteId === athleteId);
 
-export const medalsOfDelegation = (delegationId: string): MedalTableRow =>
-  buildMedalTable().find((row) => row.delegationId === delegationId)!;
+export const medalsOfDelegation = (delegationId: string, etapa?: Etapa): MedalTableRow =>
+  buildMedalTable(undefined, datosDe(etapa).medals).find((row) => row.delegationId === delegationId)!;
 
 export { lineupOf, matchSessions, periodsOf } from "./matchDetail";
 export { buildStandings as standingsOf } from "./standings";

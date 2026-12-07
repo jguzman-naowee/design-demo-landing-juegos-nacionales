@@ -20,10 +20,13 @@ import { calendarLeaf, longDayLabel } from "@/shared/components/competition/buil
 export const RoundHeader = async ({
   session,
   rounds,
+  statusSlot,
   children,
 }: {
   session: Session;
   rounds: Session[];
+  /** Estado de la ronda cuando depende de la etapa; sin él, el de `session`. */
+  statusSlot?: ReactNode;
   children?: ReactNode;
 }) => {
   const t = await getT();
@@ -87,7 +90,7 @@ export const RoundHeader = async ({
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <p className="text-xs font-bold tracking-label text-neutral-600 uppercase">{t("event.round")}</p>
-              <SessionStatusPill status={session.status} />
+              {statusSlot ?? <SessionStatusPill status={session.status} />}
             </div>
             <h2 className="mt-1 font-display text-2xl leading-tight font-extrabold text-ink">{session.round}</h2>
             <p className="mt-1 text-base font-semibold text-ink-soft md:text-lg">

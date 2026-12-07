@@ -3,6 +3,7 @@ import { VENUES as SEDES } from "@/modules/sedes/data";
 import { resolveResult, type ResolvedResult } from "./calendarModel";
 import { FINAL_DAYS } from "./constants";
 import type { CompetitionQueries } from "./core";
+import { diaDeEtapa, ETAPA_DEMO, type Etapa } from "./etapa";
 import type { GenderSlug, Option } from "./selectors";
 import type { CompetitionEvent, Session, SessionStatus } from "./types";
 
@@ -85,6 +86,8 @@ export interface EventDetail {
 }
 
 export interface ExplorerModel {
+  /** Día marcado como «Hoy»; 0 si ninguno (antes de empezar o con todo terminado). */
+  today: number;
   query: ExplorerQuery;
   level: 1 | 2 | 3;
   /** Finales con medalla por día, con los filtros (índice = día − 1). */
@@ -147,7 +150,7 @@ export const explorerParams = (query: ExplorerQuery) => {
   return params;
 };
 
-export const buildExplorerModel = (q: CompetitionQueries, raw: ExplorerRaw): ExplorerModel => {
+export const buildExplorerModel = (q: CompetitionQueries, raw: ExplorerRaw, etapa: Etapa = ETAPA_DEMO): ExplorerModel => {
   const query = parseExplorerQuery(q, raw);
   const sedeOf = (venueId: string) => q.getVenue(venueId)?.sedeId ?? "bogota-dc";
   const isFinal = (s: Session) => s.round === "Final" && !!q.getEvent(s.eventId)?.awardsMedals;
@@ -303,6 +306,7 @@ export const buildExplorerModel = (q: CompetitionQueries, raw: ExplorerRaw): Exp
   };
 
   return {
+    today: diaDeEtapa(etapa),
     query,
     level: detail ? 3 : query.sportId ? 2 : 1,
     dayFinals,

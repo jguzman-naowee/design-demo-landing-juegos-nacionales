@@ -19,10 +19,11 @@ import { Container } from "@/components/UX-UI/Container";
 import { MAIN_ACTION } from "@/components/layout/navigation";
 import { crumb, ROUTES } from "@/config/routes";
 import { getT } from "@/i18n/server";
-import { todayInBogota } from "@/modules/schedule/gamesSchedule";
+import { type Etapa, hoyDeEtapa } from "@/modules/competition/etapa";
 import { PageHero } from "@/shared/components/PageHero";
+import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
 import { VolunteerPeriod } from "../components/VolunteerPeriod";
-import { VOLUNTARIOS } from "../data";
+import { VOLUNTARIOS, VOLUNTEER_PERIOD } from "../data";
 
 const ICONS: Record<(typeof VOLUNTARIOS.roles)[number]["icon"], LucideIcon> = {
   hotel: Hotel,
@@ -37,6 +38,12 @@ const ICONS: Record<(typeof VOLUNTARIOS.roles)[number]["icon"], LucideIcon> = {
   handshake: Handshake,
   megaphone: Megaphone,
   utensils: Utensils,
+};
+
+// Una variante por estado de la insignia (próximamente o cerrada), con el «hoy» de cada etapa.
+const periodState = (etapa: Etapa) => {
+  const hoy = hoyDeEtapa(etapa);
+  return hoy < VOLUNTEER_PERIOD.start ? "upcoming" : hoy > VOLUNTEER_PERIOD.end ? "closed" : "open";
 };
 
 const H2 = "text-[28px] leading-[34px] font-bold text-balance text-neutral-900";
@@ -64,7 +71,7 @@ export const VoluntariosView = async () => {
                   {p}
                 </p>
               ))}
-              <VolunteerPeriod today={todayInBogota(new Date())} />
+              <PorEtapa clave={periodState} vista={(etapa) => <VolunteerPeriod today={hoyDeEtapa(etapa)} />} />
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Button href={ROUTES.volunteerSignup.href} variant="success" size="lg">
                   Quiero ser voluntario

@@ -12,7 +12,7 @@ import { DELEGATIONS } from "@/modules/delegaciones/data";
 export const HeroFlagMarquee = () => (
   // `pt-10` deja sitio al tooltip dentro de la máscara, que recorta todo lo que sobresale.
   <div aria-hidden="true" className="hero-marquee pointer-events-none absolute inset-x-0 bottom-0 overflow-clip pt-10 pb-1 lg:bottom-[2%]">
-    <div className="hero-marquee-track flex w-max">
+    <div className="hero-marquee-track flex w-max pb-4">
       {[...DELEGATIONS, ...DELEGATIONS].map((d, i) => (
         <Link
           key={`${d.slug}-${i}`}

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { Container } from "@/components/UX-UI/Container";
 import { getT } from "@/i18n/server";
+import { EmptyState } from "@/shared/components/EmptyState";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { PageHero } from "@/shared/components/PageHero";
 import { DELEGATIONS } from "../data";
 import { crumb, ROUTES, routeHref } from "@/config/routes";
@@ -41,7 +43,16 @@ export const DelegacionesView = async () => {
           porque la página cerraba en color y esos 16px de fondo se leían como
           una franja blanca cortándolo. Cerrando en blanco el margen vuelve a ser
           invisible, que es para lo que estaba pensado. */}
-      <section className="pt-10 pb-16 md:pt-14 md:pb-24">
+      {/* Sin nada cargado se conserva el encabezado y el cuerpo es el estado vacío. */}
+      <SoloEn etapas={["sin-contenido"]}>
+        <Container className="pt-10 pb-16 md:pt-14 md:pb-24">
+          <EmptyState message={t("delegations.noneLoaded")} />
+        </Container>
+      </SoloEn>
+      <section
+        data-etapa-oculta="sin-contenido"
+        className="pt-10 pb-16 md:pt-14 md:pb-24"
+      >
         {/* El número sale de la lista: si cambia `DELEGATIONS`, el título no miente. */}
         <Container className="flex justify-center">
           <h2 className="text-3xl leading-9.5 tracking-tight text-brand-primary-dark">

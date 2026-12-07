@@ -11,7 +11,11 @@ import {
   buildMedalsByEvent,
   buildMedalTable,
 } from "@/modules/competition/medals";
+import { datosDe } from "@/modules/competition/porEtapa";
+import type { Etapa } from "@/modules/competition/etapa";
+import type { Medal } from "@/modules/competition/types";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
 import { PageHero } from "@/shared/components/PageHero";
 import { MedalPodium } from "../components/MedalPodium";
 import {
@@ -26,8 +30,8 @@ import { crumb } from "@/config/routes";
  * Medallas de cada delegación por deporte y, dentro de cada deporte, por prueba.
  * Se calcula una vez por petición (la página es estática).
  */
-const sportBreakdown = () => {
-  const events = buildMedalsByEvent();
+const sportBreakdown = (medals: Medal[]) => {
+  const events = buildMedalsByEvent(medals);
   const result = new Map<string, MedalSport[]>();
 
   for (const [delegationId, rows] of events) {
@@ -77,15 +81,18 @@ const sportBreakdown = () => {
   return result;
 };
 
-/** Puesto con empates: dos delegaciones con las mismas medallas comparten número. */
-const toRows = (sportId?: string): MedalRow[] => {
-  const bySport = sportBreakdown();
+/**
+ * Puesto con empates: dos delegaciones con las mismas medallas comparten número.
+ * `conCeros` deja entrar a las que no tienen medallas (puesto 0, sin número en la tabla).
+ */
+const toRows = (medals: Medal[], conCeros = false): MedalRow[] => {
+  const bySport = sportBreakdown(medals);
   let previous: string | undefined;
   let rank = 0;
 
-  // Solo las delegaciones con medallas: sin ninguna, no entran en la tabla.
-  return buildMedalTable(sportId)
-    .filter((row) => row.total > 0)
+  // Por defecto solo las delegaciones con medallas: sin ninguna, no entran en la tabla.
+  return buildMedalTable(undefined, medals)
+    .filter((row) => conCeros || row.total > 0)
     .flatMap((row, index) => {
       const delegation = getFinalDelegation(row.delegationId);
       if (!delegation) return [];
@@ -94,7 +101,7 @@ const toRows = (sportId?: string): MedalRow[] => {
       previous = key;
       return [
         {
-          rank,
+          rank: row.total > 0 ? rank : 0,
           slug: delegation.slug,
           name: delegation.name,
           initials: delegation.initials,
@@ -102,9 +109,7 @@ const toRows = (sportId?: string): MedalRow[] => {
           silver: row.silver,
           bronze: row.bronze,
           total: row.total,
-          sports: (bySport.get(row.delegationId) ?? []).filter(
-            (item) => !sportId || item.id === sportId,
-          ),
+          sports: bySport.get(row.delegationId) ?? [],
         },
       ];
     });
@@ -168,17 +173,59 @@ const toSportRows = (rows: MedalRow[]): MedalSportRow[] => {
 
 /**
  * Medallero de la final. Datos de ejemplo del modelo de competencia: la tabla
- * se deriva de las medallas, no se escribe a mano.
+ * se deriva de las medallas, no se escribe a mano. Cada etapa pinta lo suyo:
+ * nada cargado, delegaciones en cero, parciales o medallero final.
  */
 export const MedalleroView = async () => {
   const t = await getT();
-
-  const rows = toRows();
-  const podium = rows.slice(0, 3);
   const labels = {
     gold: t("medals.type.gold"),
     silver: t("medals.type.silver"),
     bronze: t("medals.type.bronze"),
+  };
+
+  const cuerpo = (etapa: Etapa) => {
+    // Sin nada cargado el encabezado se conserva y el cuerpo es el estado vacío.
+    if (etapa === "sin-contenido") {
+      return (
+        <EmptyState className="mt-6" message={t("medals.noneLoaded")} />
+      );
+    }
+
+    const rows = toRows(datosDe(etapa).medals, etapa === "antes");
+    const podium = rows.filter((row) => row.total > 0).slice(0, 3);
+
+    return (
+      <>
+        {etapa === "antes" ? (
+          <EmptyState
+            className="mt-6"
+            message={t("medals.notStarted")}
+            action={
+              <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs text-neutral-600">
+                {t("medals.exampleData")}
+              </span>
+            }
+          />
+        ) : podium.length === 0 ? (
+          <EmptyState className="mt-6" message={t("medals.noneYet")} />
+        ) : (
+          <MedalPodium
+            rows={podium}
+            labels={labels}
+            medalsSuffix={(total) =>
+              t(total === 1 ? "medals.countOne" : "medals.count")
+            }
+          />
+        )}
+
+        <hr className="mt-12 border-border-soft" />
+
+        <Suspense fallback={<div className="mt-8 h-64" />}>
+          <MedalTable rows={rows} sportRows={toSportRows(rows)} />
+        </Suspense>
+      </>
+    );
   };
 
   return (
@@ -189,26 +236,8 @@ export const MedalleroView = async () => {
       description={t("medals.podium")}
     />
     <Container className="pt-10 pb-12 md:pt-14 md:pb-32">
-
-      {/* Sin medallas todavía, el encabezado se conserva y el cuerpo es el
-          estado vacío. */}
-      {podium.length === 0 ? (
-        <EmptyState className="mt-6" message={t("medals.noneYet")} />
-      ) : (
-        <MedalPodium
-          rows={podium}
-          labels={labels}
-          medalsSuffix={(total) =>
-            t(total === 1 ? "medals.countOne" : "medals.count")
-          }
-        />
-      )}
-
-      <hr className="mt-12 border-border-soft" />
-
-      <Suspense fallback={<div className="mt-8 h-64" />}>
-        <MedalTable rows={rows} sportRows={toSportRows(rows)} />
-      </Suspense>
+      {/* Las cuatro etapas difieren: cada una tiene su variante. */}
+      <PorEtapa clave={(etapa) => etapa} vista={cuerpo} />
     </Container>
     </>
   );

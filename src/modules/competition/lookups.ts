@@ -6,17 +6,17 @@ import {
   getAthlete,
   getDelegation,
   getEvent,
-  getResult,
   getSport,
   getVenue,
   listDelegations,
   listResults,
   listSports,
-  listSessions,
   medalsOfAthlete,
   medalsOfDelegation,
   sportsOfDelegation,
 } from "./queries";
+import type { Etapa } from "./etapa";
+import { datosDe } from "./porEtapa";
 import { buildStandings } from "./standings";
 import type {
   MedalType,
@@ -79,17 +79,17 @@ export interface MedalCount {
   total: number;
 }
 
-export const countMedalsOfAthlete = (athleteId: string): MedalCount => {
+export const countMedalsOfAthlete = (athleteId: string, etapa?: Etapa): MedalCount => {
   const count: MedalCount = { gold: 0, silver: 0, bronze: 0, total: 0 };
-  for (const medal of medalsOfAthlete(athleteId)) {
+  for (const medal of medalsOfAthlete(athleteId, etapa)) {
     count[medal.type] += 1;
     count.total += 1;
   }
   return count;
 };
 
-export const countMedalsOfDelegation = (delegationId: string): MedalCount => {
-  const { gold, silver, bronze, total } = medalsOfDelegation(delegationId);
+export const countMedalsOfDelegation = (delegationId: string, etapa?: Etapa): MedalCount => {
+  const { gold, silver, bronze, total } = medalsOfDelegation(delegationId, etapa);
   return { gold, silver, bronze, total };
 };
 
@@ -150,7 +150,7 @@ const medalOfMatch = (
   return undefined;
 };
 
-const base = (session: Session) => {
+const base = (session: Session, etapa?: Etapa) => {
   const event = getEvent(session.eventId)!;
   return {
     sessionId: session.id,
@@ -160,7 +160,7 @@ const base = (session: Session) => {
     time: session.time,
     round: session.round,
     status: session.status,
-    provisional: getResult(session.id)?.provisional ?? false,
+    provisional: datosDe(etapa).getResult(session.id)?.provisional ?? false,
     sport: getSport(event.sportId)!,
     eventLabel: `${event.name} · ${event.category} · ${event.gender}`,
     venue: getVenue(session.venueId),
@@ -180,15 +180,15 @@ const matchOf = (result: SessionResult, delegationId: string) => {
  * Las pruebas de un deportista: las inscritas, jugadas o por jugar. En conjunto
  * entran los partidos de su delegación (o los que aún no tienen rivales).
  */
-export const appearancesOfAthlete = (athlete: Athlete): Appearance[] =>
-  listSessions({ athleteId: athlete.id }).flatMap((session): Appearance[] => {
-    const result = getResult(session.id);
+export const appearancesOfAthlete = (athlete: Athlete, etapa?: Etapa): Appearance[] =>
+  datosDe(etapa).listSessions({ athleteId: athlete.id }).flatMap((session): Appearance[] => {
+    const result = datosDe(etapa).getResult(session.id);
 
     if (session.sides) {
       if (!session.sides.includes(athlete.delegationId)) return [];
       return [
         {
-          ...base(session),
+          ...base(session, etapa),
           rivalId: session.sides.find((id) => id !== athlete.delegationId),
           match: result && matchOf(result, athlete.delegationId),
           medal: result && medalOfMatch(session, result, athlete.delegationId),
@@ -201,19 +201,19 @@ export const appearancesOfAthlete = (athlete: Athlete): Appearance[] =>
       // En juego, el avance parcial puede no incluirlo todavía.
       return [
         {
-          ...base(session),
+          ...base(session, etapa),
           position: entry?.position,
           mark: entry?.mark,
           medal: entry && medalOfRanking(session, result, entry.position),
         },
       ];
     }
-    return [base(session)];
+    return [base(session, etapa)];
   });
 
 /** Resultados de una delegación: puestos de sus deportistas y partidos. */
-export const resultsOfDelegation = (delegationId: string): Appearance[] =>
-  listResults({ delegationId })
+export const resultsOfDelegation = (delegationId: string, etapa?: Etapa): Appearance[] =>
+  listResults({ delegationId }, etapa)
     .reverse()
     .flatMap(({ session, result }): Appearance[] => {
       if (result.kind === "match") {
@@ -221,7 +221,7 @@ export const resultsOfDelegation = (delegationId: string): Appearance[] =>
         return match
           ? [
               {
-                ...base(session),
+                ...base(session, etapa),
                 match,
                 medal: medalOfMatch(session, result, delegationId),
               },
@@ -231,7 +231,7 @@ export const resultsOfDelegation = (delegationId: string): Appearance[] =>
       return result.entries
         .filter((entry) => entry.delegationId === delegationId)
         .map((entry) => ({
-          ...base(session),
+          ...base(session, etapa),
           athleteId: entry.athleteId,
           position: entry.position,
           mark: entry.mark,
@@ -240,7 +240,7 @@ export const resultsOfDelegation = (delegationId: string): Appearance[] =>
     });
 
 /** Tabla de posiciones de la fase de grupos de una prueba de conjunto. */
-export const standingsOfEvent = buildStandings;
+export const standingsOfEvent = (eventId: string, etapa?: Etapa) => buildStandings(eventId, etapa);
 
 export { athletesOfDelegation, getAthlete, getSport, sportsOfDelegation };
 
@@ -257,10 +257,10 @@ export interface AwardedMedal {
  * Medallas entregadas en unos escenarios, por sesión: la final y el tercer
  * puesto de una prueba pueden jugarse en escenarios distintos.
  */
-export const medalsAtVenues = (venueIds: string[]): AwardedMedal[] =>
+export const medalsAtVenues = (venueIds: string[], etapa?: Etapa): AwardedMedal[] =>
   venueIds.flatMap((venueId) =>
-    listSessions({ venueId }).flatMap((session): AwardedMedal[] => {
-      const result = getResult(session.id);
+    datosDe(etapa).listSessions({ venueId }).flatMap((session): AwardedMedal[] => {
+      const result = datosDe(etapa).getResult(session.id);
       if (!result || !getEvent(session.eventId)?.awardsMedals) return [];
       const at = { sessionId: session.id, eventId: session.eventId };
       if (result.kind === "ranking") {

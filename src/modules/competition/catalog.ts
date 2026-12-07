@@ -1,5 +1,6 @@
 import { INSTRUCTIVE_SPORTS } from "@/content/fixtures";
 import { DELEGATIONS as LANDING_DELEGATIONS } from "@/modules/delegaciones/data";
+import { EXAMPLE_STAGES } from "@/modules/sedes/stages";
 import type { Delegation, Sport, Venue } from "./types";
 
 // Deportes y delegaciones OFICIALES de la landing, no los 18 y 33 del modelo de
@@ -32,47 +33,9 @@ export const delegationIdOf = (name: string): string => {
   return id;
 };
 
-const EXAMPLE_ACCESSIBILITY = [
-  "Rampas de acceso",
-  "Baños adaptados",
-  "Zona para sillas de ruedas",
-];
-
-// Nombres provisionales: todavía no hay escenarios reales cargados en Bogotá.
-const venue = (id: string, name: string, locality: string, sportIds: string[]): Venue => ({
-  id,
-  name,
-  locality,
-  accessibility: EXAMPLE_ACCESSIBILITY,
-  sportIds,
-});
-
-export const VENUES: Venue[] = [
-  venue("estadio-atletismo", "Estadio de Atletismo", "Teusaquillo", ["atletismo"]),
-  venue("coliseo-cubierto", "Coliseo Cubierto", "Engativá", [
-    "baloncesto-3x3", "baloncesto-5x5", "balonmano", "voleibol-coliseo", "futbol-sala",
-    "futbol-salon", "gimnasia", "esgrima", "badminton", "squash", "porrismo",
-  ]),
-  venue("complejo-acuatico", "Complejo Acuático", "Suba", [
-    "natacion-carreras", "natacion-artistica", "natacion-clavados",
-    "natacion-aguas-abiertas", "polo-acuatico", "actividades-subacuaticas",
-  ]),
-  venue("velodromo", "Velódromo", "Kennedy", [
-    "ciclismo-pista", "ciclismo-ruta", "ciclismo-MTB", "ciclismo-BMX",
-    "ciclismo-BMX-freestyle", "patinaje-velocidad", "patinaje-artistico",
-    "patinaje-skateboarding",
-  ]),
-  venue("coliseo-combate", "Coliseo de Combate", "Fontibón", [
-    "boxeo", "judo", "karate-do", "taekwondo", "hapkido", "levantamiento-pesas",
-    "tenis-mesa", "ajedrez", "lucha",
-  ]),
-  venue("estadio-futbol", "Estadio de Fútbol", "Usaquén", ["futbol", "rugby", "beisbol", "sofbol"]),
-  venue("parque-deportivo", "Parque Deportivo", "Fontibón", [
-    "tiro-con-arco", "tiro-deportivo", "golf", "tejo", "bowling", "tenis", "ecuestre",
-    "canotaje-slalom-y-kayak-cross", "canotaje-velocidad", "esqui-nautico", "surf",
-    "vela", "triatlon", "voleibol-playa",
-  ]),
-];
+// Escenarios de las sedes de Córdoba–Sucre (y las alternas): salen de `sedes/stages.ts`, DE PRUEBA.
+// `venueOf` (fixtures) toma el primero que lista el deporte, así que cada deporte va en uno solo.
+export const VENUES: Venue[] = Object.values(EXAMPLE_STAGES).flat();
 
 // Todo deporte necesita un escenario: si falta uno, la programación revienta mucho
 // más lejos, así que se avisa aquí.

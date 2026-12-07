@@ -2,6 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/UX-UI/Container";
+import { ocultaAttrDeHref } from "@/components/layout/navigation";
 import { ACCESSES } from "@/config/access";
 import { getT } from "@/i18n/server";
 
@@ -23,7 +24,7 @@ export const MainAccessSection = async () => {
           {ACCESSES.map(({ href, icon: Icon, labelKey }, i) => {
             const tile = TILES[i % TILES.length];
             return (
-              <li key={href}>
+              <li key={href} data-etapa-oculta={ocultaAttrDeHref(href)}>
                 <Link
                   href={href}
                   className={`group relative isolate flex min-h-48 flex-col justify-between overflow-hidden rounded-container p-6 text-white shadow-sm transition motion-safe:hover:-translate-y-1 hover:shadow-lg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink md:min-h-56 ${tile.base}`}
