@@ -9,15 +9,19 @@ import { crumb, routeHref } from "@/config/routes";
 import { getLocale, getT } from "@/i18n/server";
 import { MedalDot } from "@/modules/competition/components/MedalDot";
 import { formatDateRange } from "@/modules/competition/dates";
+import type { Etapa } from "@/modules/competition/etapa";
 import { medalsAtVenues } from "@/modules/competition/lookups";
-import { getDelegation, getEvent, getSport, listSessions, registrationsOfEvent } from "@/modules/competition/queries";
+import { datosDe } from "@/modules/competition/porEtapa";
+import { getDelegation, getEvent, getSport, registrationsOfEvent } from "@/modules/competition/queries";
 import { competitionSnapshot } from "@/modules/competition/snapshot";
 import type { Venue as Stage } from "@/modules/competition/types";
-import { NowCard, Panel } from "@/modules/sports/components/SportPanels";
+import { NowCard, nowKey, Panel } from "@/modules/sports/components/SportPanels";
 import { MedalChips } from "@/shared/components/competition/MedalChips";
 import { ScopedCalendar } from "@/shared/components/competition/ScopedCalendar";
 import { ScopedFilters } from "@/shared/components/competition/ScopedFilters";
 import { ProfileIntro } from "@/shared/components/entity/ProfileIntro";
+import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { PageHero } from "@/shared/components/PageHero";
 import { stageAddress, stagePhoto } from "../components/EscenarioCard";
 import type { Venue as Sede } from "../data";
@@ -33,9 +37,8 @@ const ROW = "flex min-h-11 items-center gap-3 border-t border-border py-1.5 firs
 const BUTTON = "inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-extrabold";
 
 /**
- * Ficha del escenario con la estructura de la del deporte: programación,
- * ubicación y otros escenarios a la izquierda; ahora, accesibilidad, deportes y
- * medallas al lado. Fuera de Bogotá aún no hay programación: mandan los vacíos.
+ * Ficha del escenario, con la estructura de la del deporte. Por etapa: sin programación ni medallas
+ * en `sin-contenido`, sin resultados en `antes`, medallas finales en `despues`.
  */
 export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Sede }) => {
   const t = await getT();
@@ -43,22 +46,32 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
   const address = stageAddress(stage);
   const region = regionOf(sede);
   const sports = stage.sportIds.flatMap((id) => getSport(id) ?? []);
-  const sessions = listSessions({ venueId: stage.id });
+  // Sin contenido cargado no hay programación ni medallas, aunque el modelo de ejemplo las tenga.
+  const sessionsAt = (etapa: Etapa) => (etapa === "sin-contenido" ? [] : datosDe(etapa).listSessions({ venueId: stage.id }));
+  const sessions = sessionsAt("en-juego");
   const sessionsOf = (sportId: string) => sessions.filter((s) => getEvent(s.eventId)?.sportId === sportId).length;
-  const dates = sessions.map((s) => s.date).sort();
-  const delegations = new Set(
-    sessions.flatMap((s) => [...(s.sides ?? []), ...registrationsOfEvent(s.eventId).map((r) => r.delegationId)]),
-  );
-  const medals = medalsAtVenues([stage.id]);
-  const medalCount = { gold: 0, silver: 0, bronze: 0 };
-  for (const medal of medals) medalCount[medal.type] += 1;
-  const medalEvents = [...Map.groupBy(medals, (medal) => medal.eventId)].slice(0, MEDAL_EVENTS_SHOWN);
+  const facts = (etapa: Etapa) => {
+    const own = sessionsAt(etapa);
+    const dates = own.map((s) => s.date).sort();
+    const delegations = new Set(
+      own.flatMap((s) => [...(s.sides ?? []), ...registrationsOfEvent(s.eventId).map((r) => r.delegationId)]),
+    );
+    return [
+      { label: t("entity.facts.dates"), value: dates.length ? formatDateRange(locale, { start: dates[0], end: dates[dates.length - 1] }) : t("stages.pending") },
+      { label: t("entity.facts.sports"), value: sports.length },
+      { label: t("entity.facts.sessions"), value: own.length },
+      { label: t("sportPage.facts.delegations"), value: delegations.size },
+    ];
+  };
+  const medalsOf = (etapa: Etapa) => (etapa === "sin-contenido" ? [] : medalsAtVenues([stage.id], etapa));
   const others = stagesOfSede(sede.slug).filter((other) => other.id !== stage.id).slice(0, OTHERS_SHOWN);
   const hasCoords = stage.lat !== undefined && stage.lng !== undefined;
   const directions = stage.mapUrl ?? mapLink(hasCoords ? `${stage.lat},${stage.lng}` : `${stage.name}, ${sede.mapQuery}`);
   const sedeHref = `${routeHref("venues")}/${sede.slug}`;
   const scope = { venueId: stage.id };
-  const snapshot = competitionSnapshot(scope);
+  // Torneo terminado: el navegador lo recorta a la etapa (`porEtapa`) y no viajan cuatro copias.
+  const snapshot = competitionSnapshot(scope, "despues");
+  const sinProgramacion = { ...snapshot, events: [], registrations: [], results: [], sessions: [] };
 
   return (
     <>
@@ -96,52 +109,60 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
       </PageHero>
 
       <Container className="flex flex-col gap-6 pt-8 pb-8">
-        <ProfileIntro
-          label={t("stagePage.about")}
-          badge={<Landmark aria-hidden className="size-12 text-ink-soft" strokeWidth={1.5} />}
-          facts={[
-            { label: t("entity.facts.dates"), value: dates.length ? formatDateRange(locale, { start: dates[0], end: dates[dates.length - 1] }) : t("stages.pending") },
-            { label: t("entity.facts.sports"), value: sports.length },
-            { label: t("entity.facts.sessions"), value: sessions.length },
-            { label: t("sportPage.facts.delegations"), value: delegations.size },
-          ]}
-        >
-          <div className="flex w-full flex-col gap-2 sm:max-w-72">
-            <a
-              href={directions}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${BUTTON} justify-center bg-green-500 text-white hover:bg-green-500-dark`}
+        <PorEtapa
+          clave={(etapa) => JSON.stringify(facts(etapa))}
+          vista={(etapa) => (
+            <ProfileIntro
+              label={t("stagePage.about")}
+              badge={<Landmark aria-hidden className="size-12 text-ink-soft" strokeWidth={1.5} />}
+              facts={facts(etapa)}
             >
-              <MapPin aria-hidden className="size-4" />
-              {t("entity.venue.directions")}
-              <span className="sr-only"> ({t("sportsHub.newTab")})</span>
-            </a>
-            <Link href={sedeHref} className={`${BUTTON} justify-center border border-green-500 text-brand-primary-dark hover:bg-brand-primary-50`}>
-              {t("stagePage.viewSede", { name: sede.name })}
-            </Link>
-          </div>
-        </ProfileIntro>
+              <div className="flex w-full flex-col gap-2 sm:max-w-72">
+                <a
+                  href={directions}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${BUTTON} justify-center bg-green-500 text-white hover:bg-green-500-dark`}
+                >
+                  <MapPin aria-hidden className="size-4" />
+                  {t("entity.venue.directions")}
+                  <span className="sr-only"> ({t("sportsHub.newTab")})</span>
+                </a>
+                <Link href={sedeHref} className={`${BUTTON} justify-center border border-green-500 text-brand-primary-dark hover:bg-brand-primary-50`}>
+                  {t("stagePage.viewSede", { name: sede.name })}
+                </Link>
+              </div>
+            </ProfileIntro>
+          )}
+        />
       </Container>
 
       <div className="bg-surface-muted pt-10 pb-12 md:pt-14 md:pb-16">
         <Container>
-          <Suspense fallback={null}>
-            <ScopedFilters scope={scope} data={snapshot} fields={["sport", "delegation", "status"]} />
-          </Suspense>
+          <SoloEn etapas={["antes", "en-juego", "despues"]}>
+            <Suspense fallback={null}>
+              <ScopedFilters scope={scope} data={snapshot} fields={["sport", "delegation", "status"]} porEtapa />
+            </Suspense>
+          </SoloEn>
           <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
             <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
               <div className="order-1 min-w-0 md:col-span-2 lg:order-none lg:col-span-1">
-                <Suspense fallback={<div className="h-96 rounded-[22px] bg-surface" />}>
-                  <ScopedCalendar
-                    scope={scope}
-                    data={snapshot}
-                    basePath={`/escenarios/${stage.id}`}
-                    title={t("stagePage.calendarTitle")}
-                    emptyMessage={t("stagePage.calendarEmpty")}
-                    showSport
-                  />
-                </Suspense>
+                <PorEtapa
+                  clave={(etapa) => (etapa === "sin-contenido" ? etapa : "programa")}
+                  vista={(etapa) => (
+                    <Suspense fallback={<div className="h-96 rounded-[22px] bg-surface" />}>
+                      <ScopedCalendar
+                        scope={scope}
+                        data={etapa === "sin-contenido" ? sinProgramacion : snapshot}
+                        basePath={`/escenarios/${stage.id}`}
+                        title={t("stagePage.calendarTitle")}
+                        emptyMessage={t("stagePage.calendarEmpty")}
+                        showSport
+                        porEtapa={etapa !== "sin-contenido"}
+                      />
+                    </Suspense>
+                  )}
+                />
               </div>
 
               <Panel id="ubicacion" title={t("sedes.location")} className="order-6 md:col-span-2 lg:order-none lg:col-span-1">
@@ -208,7 +229,16 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
             </div>
 
             <div className="contents lg:flex lg:flex-col lg:gap-7">
-              <NowCard filter={scope} title={t("stagePage.now")} className="order-2 lg:order-none" />
+              <PorEtapa
+                clave={(etapa) => (etapa === "sin-contenido" ? etapa : nowKey(scope, etapa))}
+                vista={(etapa) =>
+                  etapa === "sin-contenido" ? (
+                    <Panel title={t("stagePage.now")} isEmpty emptyMessage={t("sportPage.nowEmpty")} className="order-2 lg:order-none" />
+                  ) : (
+                    <NowCard filter={scope} etapa={etapa} title={t("stagePage.now")} className="order-2 lg:order-none" />
+                  )
+                }
+              />
 
               <Panel
                 id="accesibilidad"
@@ -246,7 +276,7 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
                         {sport.name}
                       </Link>
                       {sessionsOf(sport.id) > 0 && (
-                        <span className="text-[13px] text-neutral-600">
+                        <span data-etapa-oculta="sin-contenido" className="text-[13px] text-neutral-600">
                           {t("stagePage.sessionsIn", { count: sessionsOf(sport.id) })}
                         </span>
                       )}
@@ -255,35 +285,46 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
                 </ul>
               </Panel>
 
-              <Panel
-                id="medallas"
-                title={t("entity.venue.medals")}
-                isEmpty={medals.length === 0}
-                emptyMessage={t("stagePage.medalsEmpty")}
-                className="order-5 lg:order-none"
-              >
-                <div className="flex flex-wrap gap-4 border-b border-border pb-4"><MedalChips count={medalCount} large /></div>
-                <ul className="flex list-none flex-col divide-y divide-border">
-                  {medalEvents.map(([eventId, rows]) => {
-                    const event = getEvent(eventId);
-                    return (
-                      <li key={eventId} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
-                        <Link href={`/resultados/${eventId}`} className="text-sm font-extrabold text-ink hover:underline">
-                          {getSport(event?.sportId ?? "")?.name} · {event?.name} · {event?.gender}
-                        </Link>
-                        <ul className="flex list-none flex-col gap-1 text-[13px] text-neutral-600">
-                          {rows.map((medal) => (
-                            <li key={`${medal.sessionId}-${medal.delegationId}-${medal.athleteId ?? ""}`} className="flex items-center gap-1.5">
-                              <MedalDot type={medal.type} />
-                              {t(`medals.type.${medal.type}`)} · {getDelegation(medal.delegationId)?.name}
-                            </li>
-                          ))}
+              <PorEtapa
+                clave={(etapa) => JSON.stringify(medalsOf(etapa).map((m) => [m.sessionId, m.type, m.delegationId, m.athleteId]))}
+                vista={(etapa) => {
+                  const medals = medalsOf(etapa);
+                  const medalCount = { gold: 0, silver: 0, bronze: 0 };
+                  for (const medal of medals) medalCount[medal.type] += 1;
+                  const medalEvents = [...Map.groupBy(medals, (medal) => medal.eventId)].slice(0, MEDAL_EVENTS_SHOWN);
+                  return (
+                      <Panel
+                        id="medallas"
+                        title={t("entity.venue.medals")}
+                        isEmpty={medals.length === 0}
+                        emptyMessage={t("stagePage.medalsEmpty")}
+                        className="order-5 lg:order-none"
+                      >
+                        <div className="flex flex-wrap gap-4 border-b border-border pb-4"><MedalChips count={medalCount} large /></div>
+                        <ul className="flex list-none flex-col divide-y divide-border">
+                          {medalEvents.map(([eventId, rows]) => {
+                            const event = getEvent(eventId);
+                            return (
+                              <li key={eventId} className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0">
+                                <Link href={`/resultados/${eventId}`} className="text-sm font-extrabold text-ink hover:underline">
+                                  {getSport(event?.sportId ?? "")?.name} · {event?.name} · {event?.gender}
+                                </Link>
+                                <ul className="flex list-none flex-col gap-1 text-[13px] text-neutral-600">
+                                  {rows.map((medal) => (
+                                    <li key={`${medal.sessionId}-${medal.delegationId}-${medal.athleteId ?? ""}`} className="flex items-center gap-1.5">
+                                      <MedalDot type={medal.type} />
+                                      {t(`medals.type.${medal.type}`)} · {getDelegation(medal.delegationId)?.name}
+                                    </li>
+                                  ))}
+                                </ul>
+                              </li>
+                            );
+                          })}
                         </ul>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Panel>
+                      </Panel>
+                  );
+                }}
+              />
             </div>
           </div>
         </Container>

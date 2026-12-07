@@ -1,4 +1,5 @@
-import { RESULTS, SESSIONS } from "./fixtures";
+import type { Etapa } from "./etapa";
+import { datosDe } from "./porEtapa";
 import type { StandingRow } from "./types";
 
 /**
@@ -6,8 +7,9 @@ import type { StandingRow } from "./types";
  * Incluye a todas las delegaciones del grupo, con ceros antes de jugar.
  * Ordena por victorias y, ante empate, por diferencia de marcador.
  */
-export const buildStandings = (eventId: string): StandingRow[] => {
-  const groupSessions = SESSIONS.filter((s) => s.eventId === eventId && s.round === "Grupos");
+export const buildStandings = (eventId: string, etapa?: Etapa): StandingRow[] => {
+  const { results, sessions } = datosDe(etapa);
+  const groupSessions = sessions.filter((s) => s.eventId === eventId && s.round === "Grupos");
   const rows = new Map<string, StandingRow>();
 
   for (const session of groupSessions) {
@@ -19,7 +21,7 @@ export const buildStandings = (eventId: string): StandingRow[] => {
   }
 
   const sessionIds = new Set(groupSessions.map((s) => s.id));
-  for (const result of RESULTS) {
+  for (const result of results) {
     // Un partido en juego todavía no cuenta en la tabla.
     if (result.kind !== "match" || result.provisional || !sessionIds.has(result.sessionId)) continue;
     const sides: [typeof result.home, typeof result.away] = [result.home, result.away];

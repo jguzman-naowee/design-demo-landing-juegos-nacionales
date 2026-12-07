@@ -9,10 +9,13 @@ import { Container } from "@/components/UX-UI/Container";
 import { useLocale, useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import { type CompetitionData, createCompetitionQueries } from "@/modules/competition/core";
+import type { Etapa } from "@/modules/competition/etapa";
+import { useEtapa } from "@/modules/competition/useEtapa";
 import { buildExplorerModel, type EventRow, type ExplorerModel } from "@/modules/competition/explorerModel";
 import { LoadingVeil } from "@/shared/components/LoadingVeil";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { buildDayStrip } from "@/shared/components/competition/buildDayStrip";
+import { dataAtEtapa } from "@/shared/components/competition/dataAtEtapa";
 import { DayStripCard, type DayStripItem } from "@/shared/components/competition/DayStrip";
 import { SessionStatusPill } from "@/shared/components/competition/SessionStatusPill";
 import { ExplorerDetail } from "./ExplorerDetail";
@@ -72,6 +75,7 @@ export const CalendarExplorer = ({ hero, model }: { hero: ReactNode; model: Expl
           (day) => detail.roundsByDay[day - 1] ?? 0,
           (day) => (detail.finalDays[day - 1] ? 1 : 0),
           true,
+          model.today,
         ).filter((day) => !day.disabled),
       ]
     : [];
@@ -224,9 +228,14 @@ export const CalendarExplorer = ({ hero, model }: { hero: ReactNode; model: Expl
   );
 };
 
-/** Copia estática: sin servidor, la URL se lee aquí. Va dentro de `<Suspense>`. */
+/**
+ * Copia estática: sin servidor, la URL se lee aquí. Va dentro de `<Suspense>`.
+ * `data` es el torneo terminado; aquí se recorta a la etapa. Sin contenido no pinta: lo hace la vista.
+ */
 export const ExplorerFromUrl = ({ hero, data }: { hero: ReactNode; data: CompetitionData }) => {
   const params = useSearchParams();
-  const model = buildExplorerModel(createCompetitionQueries(data), Object.fromEntries(params));
+  const etapa: Etapa = useEtapa();
+  if (etapa === "sin-contenido") return null;
+  const model = buildExplorerModel(createCompetitionQueries(dataAtEtapa(data, etapa)), Object.fromEntries(params), etapa);
   return <CalendarExplorer hero={hero} model={model} />;
 };

@@ -2,20 +2,19 @@ import { routeHref } from "@/config/routes";
 import type { Venue as Stage } from "@/modules/competition/types";
 
 /**
- * Escenarios DE PRUEBA de las sedes que no son Bogotá. Los de Bogotá salen del
- * modelo de la final (`competition`); estos no existen allí, así que se inventan
- * aquí, con nombres y direcciones de muestra, para ver cada sede con contenido.
- * Se reemplazan por los reales.
- *
- * Los deportes son ids del modelo, para que lleven su pictograma.
+ * Escenarios DE PRUEBA: fuente de los `VENUES` del modelo (`competition/catalog.ts`).
+ * Cada deporte va en uno solo, en la sede que le da el manual (`sports.ts`).
  */
+// PROVISIONAL: accesibilidad de muestra, como la de los escenarios que había en Bogotá.
+const EXAMPLE_ACCESSIBILITY = ["Rampas de acceso", "Baños adaptados", "Zona para sillas de ruedas"];
+
 const stage = (
   id: string,
   name: string,
   locality: string,
   address: string,
   sportIds: string[],
-): Stage => ({ id, name, locality, address, accessibility: [], sportIds });
+): Stage => ({ id, name, locality, address, accessibility: EXAMPLE_ACCESSIBILITY, sportIds });
 
 /**
  * Coordenadas PROVISIONALES (D3): el centro de cada municipio, no del escenario.
@@ -35,128 +34,99 @@ const CENTER: Record<string, [number, number]> = {
   sincelejo: [9.3047, -75.3978],
 };
 
+// Cada deporte va en un solo escenario: el modelo toma el primero que lo lista.
 const STAGES: Record<string, Stage[]> = {
+  "bogota-dc": [
+    stage("bogota-ecuestre", "Centro Ecuestre", "Suba", "Calle 170 # 70-15", ["ecuestre"]),
+  ],
   cali: [
-    stage(
-      "cali-coliseo",
-      "Coliseo Evangelista Mora",
-      "Comuna 3",
-      "Calle 5 # 24-10",
-      ["baloncesto-5x5", "voleibol-coliseo", "balonmano", "futbol-sala"],
-    ),
-    stage(
-      "cali-piscinas",
-      "Complejo de Piscinas",
-      "Comuna 17",
-      "Carrera 66 # 9-30",
-      ["natacion-carreras", "natacion-clavados", "polo-acuatico"],
-    ),
+    stage("cali-piscinas", "Complejo de Piscinas", "Comuna 17", "Carrera 66 # 9-30", ["natacion-clavados"]),
+    stage("cali-velodromo", "Velódromo", "Comuna 10", "Carrera 39 # 5-60", ["ciclismo-pista"]),
   ],
   cerete: [
-    stage(
-      "cerete-estadio",
-      "Estadio Municipal",
-      "Centro",
-      "Carrera 12 # 8-40",
-      ["futbol", "atletismo", "beisbol"],
-    ),
+    stage("cerete-estadio", "Estadio Municipal", "Centro", "Carrera 12 # 8-40", ["rugby"]),
+    stage("cerete-coliseo", "Coliseo Municipal de Cereté", "Barrio Norte", "Calle 9 # 14-20", ["gimnasia"]),
   ],
   "cienaga-de-oro": [
-    stage("cienaga-coliseo", "Coliseo Cubierto", "Centro", "Calle 14 # 6-22", [
-      "baloncesto-3x3",
-      "voleibol-coliseo",
-      "tenis-mesa",
-    ]),
-    stage(
-      "cienaga-patinodromo",
-      "Patinódromo Municipal",
-      "Barrio Norte",
-      "Carrera 9 # 20-05",
-      ["patinaje-velocidad", "patinaje-artistico"],
-    ),
+    stage("cienaga-arena", "Cancha de Arena Municipal", "Barrio Norte", "Carrera 9 # 20-05", ["voleibol-playa"]),
   ],
   covenas: [
-    stage(
-      "covenas-playa",
-      "Playa Deportiva",
-      "Zona costera",
-      "Avenida Principal # 4-18",
-      ["voleibol-playa", "vela", "surf", "triatlon"],
-    ),
+    stage("covenas-playa", "Playa Deportiva", "Zona costera", "Avenida Principal # 4-18", [
+      "vela",
+      "actividades-subacuaticas",
+    ]),
   ],
   lorica: [
-    stage("lorica-coliseo", "Coliseo de Lorica", "Centro", "Calle 10 # 12-30", [
-      "judo",
-      "boxeo",
-      "karate-do",
-      "taekwondo",
-    ]),
-    stage(
-      "lorica-estadio",
-      "Estadio Gustavo Mejía",
-      "Barrio Sur",
-      "Carrera 15 # 3-50",
-      ["futbol", "sofbol"],
-    ),
+    stage("lorica-estadio", "Estadio Gustavo Mejía", "Barrio Sur", "Carrera 15 # 3-50", ["sofbol"]),
   ],
   monteria: [
-    stage(
-      "monteria-estadio",
-      "Estadio Jaraguay",
-      "Comuna 4",
-      "Avenida Circunvalar # 36-20",
-      ["futbol", "atletismo", "rugby", "beisbol", "sofbol", "tejo"],
-    ),
-    stage(
-      "monteria-coliseo",
-      "Coliseo de Combate",
-      "Comuna 2",
-      "Calle 27 # 5-14",
-      ["judo", "boxeo", "levantamiento-pesas", "gimnasia", "esgrima"],
-    ),
+    stage("monteria-estadio", "Estadio Jaraguay", "Comuna 4", "Avenida Circunvalar # 36-20", ["atletismo"]),
+    stage("monteria-coliseo", "Coliseo de Combate", "Comuna 2", "Calle 27 # 5-14", [
+      "karate-do",
+      "hapkido",
+      "levantamiento-pesas",
+      "esgrima",
+      "tenis-mesa",
+      "badminton",
+      "squash",
+      "baloncesto-3x3",
+      "ajedrez",
+    ]),
+    stage("monteria-acuatico", "Complejo Acuático", "Comuna 6", "Calle 41 # 6-80", [
+      "natacion-carreras",
+      "natacion-artistica",
+      "polo-acuatico",
+    ]),
+    stage("monteria-rio", "Ribera del Sinú", "Centro", "Avenida Primera # 30-10", [
+      "canotaje-slalom-y-kayak-cross",
+      "canotaje-velocidad",
+      "natacion-aguas-abiertas",
+    ]),
+    stage("monteria-ciclismo", "Parque de Ciclismo y Patinaje", "Comuna 9", "Carrera 6 # 60-30", [
+      "ciclismo-ruta",
+      "ciclismo-MTB",
+      "ciclismo-BMX",
+      "ciclismo-BMX-freestyle",
+      "patinaje-velocidad",
+      "patinaje-artistico",
+      "patinaje-skateboarding",
+    ]),
+    stage("monteria-parque", "Parque Deportivo", "Comuna 8", "Calle 44 # 3-25", [
+      "tiro-con-arco",
+      "tiro-deportivo",
+      "tejo",
+      "tenis",
+    ]),
   ],
   "san-antero": [
-    stage(
-      "san-antero-parque",
-      "Parque Deportivo",
-      "Zona costera",
-      "Calle 3 # 2-10",
-      ["tejo", "bowling", "ajedrez"],
-    ),
+    stage("san-antero-bahia", "Bahía de San Antero", "Zona costera", "Calle 3 # 2-10", ["esqui-nautico"]),
   ],
   "san-bernardo-del-viento": [
-    stage(
-      "san-bernardo-coliseo",
-      "Coliseo Municipal",
-      "Centro",
-      "Carrera 5 # 7-12",
-      ["futbol-sala", "voleibol-coliseo", "tenis-mesa"],
-    ),
+    stage("san-bernardo-playa", "Playa de San Bernardo", "Zona costera", "Carrera 5 # 7-12", ["surf"]),
   ],
   sincelejo: [
-    stage(
-      "sincelejo-estadio",
-      "Estadio Álvaro Gómez",
-      "Barrio Centro",
-      "Avenida Okala # 22-40",
-      ["futbol", "atletismo", "rugby"],
-    ),
-    stage(
-      "sincelejo-coliseo",
-      "Coliseo Cubierto",
-      "Barrio Norte",
-      "Calle 25 # 18-06",
-      ["baloncesto-5x5", "balonmano", "gimnasia", "tenis"],
-    ),
+    stage("sincelejo-estadio", "Estadio Álvaro Gómez", "Barrio Centro", "Avenida Okala # 22-40", [
+      "futbol",
+      "beisbol",
+    ]),
+    stage("sincelejo-coliseo", "Coliseo Cubierto", "Barrio Norte", "Calle 25 # 18-06", [
+      "baloncesto-5x5",
+      "balonmano",
+      "voleibol-coliseo",
+      "futbol-sala",
+      "futbol-salon",
+      "porrismo",
+    ]),
+    stage("sincelejo-combate", "Coliseo de Combate de Sincelejo", "Barrio Sur", "Carrera 20 # 31-14", [
+      "boxeo",
+      "judo",
+      "taekwondo",
+    ]),
+    stage("sincelejo-parque", "Parque Deportivo de Sincelejo", "Barrio Oriente", "Calle 40 # 9-55", ["bowling", "golf"]),
   ],
   tolu: [
-    stage(
-      "tolu-malecon",
-      "Malecón Deportivo",
-      "Zona costera",
-      "Avenida Primera # 10-20",
-      ["voleibol-playa", "vela", "natacion-aguas-abiertas"],
-    ),
+    stage("tolu-malecon", "Malecón Deportivo", "Zona costera", "Avenida Primera # 10-20", ["triatlon"]),
+    stage("tolu-coliseo", "Coliseo Municipal de Tolú", "Centro", "Calle 14 # 3-18", ["lucha"]),
   ],
 };
 
@@ -165,14 +135,13 @@ export const EXAMPLE_STAGES: Record<string, Stage[]> = Object.fromEntries(
     slug,
     items.map((item) => {
       const center = CENTER[slug];
-      return center && item.id !== "tolu-malecon"
-        ? { ...item, lat: center[0], lng: center[1] }
-        : item;
+      const base = { ...item, sedeId: slug };
+      return center && item.id !== "tolu-malecon" ? { ...base, lat: center[0], lng: center[1] } : base;
     }),
   ]),
 );
 
-/** Ficha de la sede de un escenario: los del modelo de la final son todos de Bogotá. */
+/** Ficha de la sede de un escenario. */
 export const sedeSlugOfStage = (stageId: string) =>
   Object.entries(EXAMPLE_STAGES).find(([, stages]) => stages.some((s) => s.id === stageId))?.[0] ??
   "bogota-dc";

@@ -8,6 +8,7 @@ import { crumb, routeHref } from "@/config/routes";
 import { content } from "@/content/services";
 import { dummyPhotosFor } from "@/content/services/dummyPhotos";
 import { getT } from "@/i18n/server";
+import { type Etapa, ETAPAS } from "@/modules/competition/etapa";
 import {
   countMedalsOfAthlete,
   countMedalsOfDelegation,
@@ -17,24 +18,24 @@ import {
   medalRankOf,
   medalsBySportOfDelegation,
 } from "@/modules/competition/medals";
+import { datosDe } from "@/modules/competition/porEtapa";
 import {
   athletesOfDelegation,
   getSport,
-  listSessions,
   sportsOfDelegation,
 } from "@/modules/competition/queries";
 import { competitionSnapshot } from "@/modules/competition/snapshot";
 import type { Delegation } from "@/modules/competition/types";
 import { PhotoGrid } from "@/modules/gallery/components/PhotoGrid";
-import { NowCard, Panel } from "@/modules/sports/components/SportPanels";
+import { NowCard, nowKey, Panel } from "@/modules/sports/components/SportPanels";
 import { MedalChips } from "@/shared/components/competition/MedalChips";
-import { ScopedCalendar } from "@/shared/components/competition/ScopedCalendar";
-import { ScopedFilters } from "@/shared/components/competition/ScopedFilters";
+import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
 import { ProfileIntro } from "@/shared/components/entity/ProfileIntro";
 import { PageHero } from "@/shared/components/PageHero";
 import { intentLettersOf } from "../compliance";
 import { DelegationAthletes } from "../components/DelegationAthletes";
 import { IntentLetters } from "../components/DelegationCompliance";
+import { FichaCalendar, FichaFilters } from "../components/FichaPorEtapa";
 
 /** Cuántos deportistas se ven antes de «Ver todos». */
 const ATHLETES_SHOWN = 12;
@@ -44,6 +45,10 @@ const SPORTS_SHOWN = 6;
 
 const ROW =
   "flex min-h-11 items-center gap-3 border-t border-border py-1.5 first:border-t-0";
+
+// Misma bajada que `PageHero`: aquí cambia con la etapa y no cabe en su prop `description`.
+const HERO_DESCRIPTION =
+  "max-w-160 text-base leading-normal text-pretty text-hero-ink md:max-w-4xl xl:max-w-5xl";
 
 /**
  * Ficha de la delegación con la estructura de la del deporte: resumen, filtros,
@@ -72,13 +77,46 @@ export const DelegationProfileView = async ({
   const sports = sportsOfDelegation(delegation.id).sort(
     (a, b) => athleteCount(b.id) - athleteCount(a.id),
   );
-  const medals = countMedalsOfDelegation(delegation.id);
-  const medalSports = medalsBySportOfDelegation(delegation.id);
-  const rank = medalRankOf(delegation.id);
-  const sessionCount = listSessions({ delegationId: delegation.id }).length;
   const letters = intentLettersOf(delegation.id);
   const scope = { delegationId: delegation.id };
-  const snapshot = competitionSnapshot(scope);
+  // Torneo terminado: el navegador lo recorta a la etapa (`FichaPorEtapa`).
+  const snapshot = competitionSnapshot(scope, "despues");
+
+  /** Lo que cambia con la etapa; sin nada cargado la ficha no tiene deportes ni deportistas. */
+  const calcular = (etapa: Etapa) => {
+    const vacio = etapa === "sin-contenido";
+    const { listSessions, medals: all } = datosDe(etapa);
+    return {
+      athletes: vacio ? [] : athletes,
+      medals: countMedalsOfDelegation(delegation.id, etapa),
+      medalSports: medalsBySportOfDelegation(delegation.id, all),
+      rank: medalRankOf(delegation.id, all),
+      sessionCount: listSessions({ delegationId: delegation.id }).length,
+      sports: vacio ? [] : sports,
+    };
+  };
+  const porEtapa = Object.fromEntries(
+    ETAPAS.map((etapa) => [etapa, calcular(etapa)]),
+  ) as Record<Etapa, ReturnType<typeof calcular>>;
+  const de = (etapa: Etapa) => porEtapa[etapa];
+  const fact = (label: string, value: (etapa: Etapa) => number) => ({
+    label,
+    value: (
+      <PorEtapa
+        clave={(etapa) => (etapa === "sin-contenido" ? "—" : String(value(etapa)))}
+        vista={(etapa) => (etapa === "sin-contenido" ? "—" : value(etapa))}
+      />
+    ),
+  });
+
+  const athletesOf = (etapa: Etapa) =>
+    de(etapa).athletes.map((athlete) => ({
+      id: athlete.id,
+      name: athlete.name,
+      sport: athlete.sport,
+      sportId: getSportByName(athlete.sport)?.id,
+      medals: countMedalsOfAthlete(athlete.id, etapa),
+    }));
 
   const sportRow = (sport: (typeof sports)[number]) => (
     <li key={sport.id} className={ROW}>
@@ -111,21 +149,36 @@ export const DelegationProfileView = async ({
           { label: delegation.name },
         ]}
         title={delegation.name}
-        description={t("delegationPage.summary", {
-          sports: sports.length,
-          athletes: athletes.length,
-        })}
       >
-        {rank && (
-          <p className="flex items-baseline gap-2 text-white md:absolute md:right-[var(--a11y-lane,2rem)] md:bottom-6">
-            <b className="text-5xl leading-none font-black">
-              {t("delegationPage.rankValue", { rank })}
-            </b>
-            <span className="text-lg font-light">
-              {t("delegationPage.rankLabel")}
-            </span>
-          </p>
-        )}
+        <PorEtapa
+          clave={(etapa) =>
+            etapa === "sin-contenido" ? "vacio" : String(de(etapa).rank)
+          }
+          vista={(etapa) => {
+            if (etapa === "sin-contenido") return null;
+            const { rank } = de(etapa);
+            return (
+              <>
+                <p className={HERO_DESCRIPTION}>
+                  {t("delegationPage.summary", {
+                    sports: sports.length,
+                    athletes: athletes.length,
+                  })}
+                </p>
+                {rank && (
+                  <p className="flex items-baseline gap-2 text-white md:absolute md:right-[var(--a11y-lane,2rem)] md:bottom-6">
+                    <b className="text-5xl leading-none font-black">
+                      {t("delegationPage.rankValue", { rank })}
+                    </b>
+                    <span className="text-lg font-light">
+                      {t("delegationPage.rankLabel")}
+                    </span>
+                  </p>
+                )}
+              </>
+            );
+          }}
+        />
       </PageHero>
 
       <Container className="flex flex-col gap-6 pt-8 pb-8">
@@ -148,10 +201,10 @@ export const DelegationProfileView = async ({
             )
           }
           facts={[
-            { label: t("entity.facts.medals"), value: medals.total },
-            { label: t("entity.facts.sports"), value: sports.length },
-            { label: t("entity.facts.athletes"), value: athletes.length },
-            { label: t("entity.facts.sessions"), value: sessionCount },
+            fact(t("entity.facts.medals"), (e) => de(e).medals.total),
+            fact(t("entity.facts.sports"), (e) => de(e).sports.length),
+            fact(t("entity.facts.athletes"), (e) => de(e).athletes.length),
+            fact(t("entity.facts.sessions"), (e) => de(e).sessionCount),
           ]}
         >
           {editorial?.description && (
@@ -179,7 +232,7 @@ export const DelegationProfileView = async ({
       <div className="bg-surface-muted pt-10 pb-12 md:pt-14 md:pb-16">
         <Container>
           <Suspense fallback={null}>
-            <ScopedFilters
+            <FichaFilters
               scope={scope}
               data={snapshot}
               fields={["sport", "gender", "status"]}
@@ -192,7 +245,7 @@ export const DelegationProfileView = async ({
                 <Suspense
                   fallback={<div className="h-96 rounded-[22px] bg-surface" />}
                 >
-                  <ScopedCalendar
+                  <FichaCalendar
                     scope={scope}
                     data={snapshot}
                     basePath={`${routeHref("delegations")}/${delegation.id}`}
@@ -203,86 +256,123 @@ export const DelegationProfileView = async ({
                 </Suspense>
               </div>
 
-              <DelegationAthletes
-                id="deportistas"
-                title={t("entity.delegation.athletes")}
-                emptyMessage={t("entity.delegation.athletesEmpty")}
-                className="order-4 md:col-span-2 lg:order-none lg:col-span-1"
-                athletes={athletes.map((athlete) => ({
-                  id: athlete.id,
-                  name: athlete.name,
-                  sport: athlete.sport,
-                  sportId: getSportByName(athlete.sport)?.id,
-                  medals: countMedalsOfAthlete(athlete.id),
-                }))}
-                shown={ATHLETES_SHOWN}
-                directoryHref={`/deportistas?delegacion=${delegation.id}`}
-                caption={t("delegationPage.athletesCaption", {
-                  name: delegation.name,
-                })}
+              <PorEtapa
+                clave={(etapa) => JSON.stringify(athletesOf(etapa))}
+                vista={(etapa) => (
+                  <DelegationAthletes
+                    id="deportistas"
+                    title={t("entity.delegation.athletes")}
+                    emptyMessage={t("entity.delegation.athletesEmpty")}
+                    className="order-4 md:col-span-2 lg:order-none lg:col-span-1"
+                    athletes={athletesOf(etapa)}
+                    shown={ATHLETES_SHOWN}
+                    directoryHref={`/deportistas?delegacion=${delegation.id}`}
+                    caption={t("delegationPage.athletesCaption", {
+                      name: delegation.name,
+                    })}
+                  />
+                )}
               />
             </div>
 
             <div className="contents lg:flex lg:flex-col lg:gap-7">
-              <NowCard filter={scope} className="order-2 lg:order-none" />
+              <PorEtapa
+                clave={(etapa) =>
+                  etapa === "sin-contenido" ? "vacio" : nowKey(scope, etapa)
+                }
+                vista={(etapa) =>
+                  etapa === "sin-contenido" ? (
+                    <Panel
+                      title={t("sportPage.now")}
+                      isEmpty
+                      emptyMessage={t("sportPage.nowEmpty")}
+                      className="order-2 lg:order-none"
+                    />
+                  ) : (
+                    <NowCard
+                      filter={scope}
+                      etapa={etapa}
+                      className="order-2 lg:order-none"
+                    />
+                  )
+                }
+              />
 
-              <Panel
-                id="medallas"
-                title={t("entity.facts.medals")}
-                isEmpty={medals.total === 0}
-                emptyMessage={t("entity.delegation.medalsNone")}
-                className="order-3 lg:order-none"
-              >
-                <div className="flex flex-wrap gap-4 border-b border-border pb-4">
-                  <MedalChips count={medals} large />
-                </div>
-                <ul className="flex list-none flex-col">
-                  {medalSports.map((row) => (
-                    <li
-                      key={row.sportId}
-                      className={`${ROW} flex-wrap justify-between`}
+              <PorEtapa
+                clave={(etapa) =>
+                  JSON.stringify([de(etapa).medals, de(etapa).medalSports])
+                }
+                vista={(etapa) => {
+                  const { medals, medalSports } = de(etapa);
+                  return (
+                    <Panel
+                      id="medallas"
+                      title={t("entity.facts.medals")}
+                      isEmpty={medals.total === 0}
+                      emptyMessage={t("entity.delegation.medalsNone")}
+                      className="order-3 lg:order-none"
                     >
+                      <div className="flex flex-wrap gap-4 border-b border-border pb-4">
+                        <MedalChips count={medals} large />
+                      </div>
+                      <ul className="flex list-none flex-col">
+                        {medalSports.map((row) => (
+                          <li
+                            key={row.sportId}
+                            className={`${ROW} flex-wrap justify-between`}
+                          >
+                            <Link
+                              href={`/deportes/${row.sportId}`}
+                              className="text-sm font-semibold text-ink hover:underline"
+                            >
+                              {getSport(row.sportId)?.name ?? row.sportId}
+                            </Link>
+                            <span className="flex gap-1.5">
+                              <MedalChips count={row} />
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
                       <Link
-                        href={`/deportes/${row.sportId}`}
-                        className="text-sm font-semibold text-ink hover:underline"
+                        href={routeHref("medals")}
+                        className="inline-flex min-h-11 items-center justify-center text-sm font-extrabold text-brand-primary hover:underline"
                       >
-                        {getSport(row.sportId)?.name ?? row.sportId}
+                        {t("delegationPage.medalTable")}
                       </Link>
-                      <span className="flex gap-1.5">
-                        <MedalChips count={row} />
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={routeHref("medals")}
-                  className="inline-flex min-h-11 items-center justify-center text-sm font-extrabold text-brand-primary hover:underline"
-                >
-                  {t("delegationPage.medalTable")}
-                </Link>
-              </Panel>
+                    </Panel>
+                  );
+                }}
+              />
 
-              <Panel
-                id="deportes"
-                title={t("entity.delegation.sports")}
-                isEmpty={sports.length === 0}
-                emptyMessage={t("entity.delegation.sportsEmpty")}
-                className="order-5 lg:order-none"
-              >
-                <ul className="flex list-none flex-col">
-                  {sports.slice(0, SPORTS_SHOWN).map(sportRow)}
-                </ul>
-                {sports.length > SPORTS_SHOWN && (
-                  <details className="group">
-                    <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-extrabold text-brand-primary hover:underline group-open:hidden">
-                      {t("delegationPage.moreSports", { n: sports.length })}
-                    </summary>
-                    <ul className="flex list-none flex-col border-t border-border">
-                      {sports.slice(SPORTS_SHOWN).map(sportRow)}
-                    </ul>
-                  </details>
-                )}
-              </Panel>
+              <PorEtapa
+                clave={(etapa) => (etapa === "sin-contenido" ? "vacio" : "ok")}
+                vista={(etapa) => {
+                  const lista = de(etapa).sports;
+                  return (
+                    <Panel
+                      id="deportes"
+                      title={t("entity.delegation.sports")}
+                      isEmpty={lista.length === 0}
+                      emptyMessage={t("entity.delegation.sportsEmpty")}
+                      className="order-5 lg:order-none"
+                    >
+                      <ul className="flex list-none flex-col">
+                        {lista.slice(0, SPORTS_SHOWN).map(sportRow)}
+                      </ul>
+                      {lista.length > SPORTS_SHOWN && (
+                        <details className="group">
+                          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-extrabold text-brand-primary hover:underline group-open:hidden">
+                            {t("delegationPage.moreSports", { n: lista.length })}
+                          </summary>
+                          <ul className="flex list-none flex-col border-t border-border">
+                            {lista.slice(SPORTS_SHOWN).map(sportRow)}
+                          </ul>
+                        </details>
+                      )}
+                    </Panel>
+                  );
+                }}
+              />
 
               <Panel
                 id="certificados"

@@ -6,13 +6,17 @@ import { cn } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 import type { Athlete } from "@/modules/athletes/types";
 import { MedalDot } from "@/modules/competition/components/MedalDot";
+import { type Etapa, ETAPAS } from "@/modules/competition/etapa";
 import {
   appearancesOfAthlete,
   getFinalDelegation,
+  standingsOfEvent,
 } from "@/modules/competition/lookups";
 import { getEvent } from "@/modules/competition/queries";
 import { MedalChips } from "@/shared/components/competition/MedalChips";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { PageHero } from "@/shared/components/PageHero";
 import { AthleteEvents } from "../components/AthleteEvents";
 import { BackLink } from "../components/BackLink";
@@ -37,18 +41,39 @@ import { crumb, routeHref } from "@/config/routes";
 export const AthleteProfileView = async ({ athlete }: { athlete: Athlete }) => {
   const t = await getT();
   const delegation = getFinalDelegation(athlete.delegationId);
-  const appearances = appearancesOfAthlete(athlete);
-  // De las pruebas y no de `medalsOfAthlete`: esa solo lleva las individuales y
-  // en conjunto la medalla es de la delegación. Una por prueba.
-  const medals = [
-    ...new Map(
-      appearances
-        .filter((a) => a.medal && getEvent(a.eventId)?.awardsMedals)
-        .map((a) => [a.eventId, a]),
-    ).values(),
-  ];
-  const medalCount = { gold: 0, silver: 0, bronze: 0 };
-  for (const { medal } of medals) if (medal) medalCount[medal] += 1;
+
+  /** Pruebas y medallas a esa etapa; solo estas dos secciones cambian con ella. */
+  const calcular = (etapa: Etapa) => {
+    const appearances = appearancesOfAthlete(athlete, etapa);
+    // De las pruebas y no de `medalsOfAthlete`: esa solo lleva las individuales y
+    // en conjunto la medalla es de la delegación. Una por prueba.
+    const medals = [
+      ...new Map(
+        appearances
+          .filter((a) => a.medal && getEvent(a.eventId)?.awardsMedals)
+          .map((a) => [a.eventId, a]),
+      ).values(),
+    ];
+    const medalCount = { gold: 0, silver: 0, bronze: 0 };
+    for (const { medal } of medals) if (medal) medalCount[medal] += 1;
+    // Los deportes de conjunto muestran su tabla: también cuenta para saber si dos etapas se ven igual.
+    const teamEvents = [
+      ...new Set(
+        appearances
+          .filter((a) => a.sport.kind === "team")
+          .map((a) => a.eventId),
+      ),
+    ];
+    return {
+      appearances,
+      medalCount,
+      medals,
+      standings: teamEvents.map((id) => standingsOfEvent(id, etapa)),
+    };
+  };
+  const porEtapa = Object.fromEntries(
+    ETAPAS.map((etapa) => [etapa, calcular(etapa)]),
+  ) as Record<Etapa, ReturnType<typeof calcular>>;
 
   const facts = [
     {
@@ -86,8 +111,23 @@ export const AthleteProfileView = async ({ athlete }: { athlete: Athlete }) => {
   ];
 
   return (
-    // `overflow-x-clip`: ninguna ficha debe dar scroll lateral.
-    <div className="overflow-x-clip">
+    <>
+    {/* Sin deportistas cargados la ficha no existe: se conserva el encabezado del listado. */}
+    <SoloEn etapas={["sin-contenido"]}>
+      <PageHero
+        crumbs={[
+          crumb(t, "home", "nav.home"),
+          crumb(t, "athletes", "athletes.crumb"),
+        ]}
+        title={t("athletes.title")}
+        description={t("athletes.body")}
+      />
+      <Container className="pt-10 pb-24 md:pt-14 md:pb-32">
+        <EmptyState message={t("athlete.notLoaded")} />
+      </Container>
+    </SoloEn>
+    {/* `overflow-x-clip`: ninguna ficha debe dar scroll lateral. */}
+    <div data-etapa-oculta="sin-contenido" className="overflow-x-clip">
       <PageHero
         crumbs={[
           crumb(t, "home", "nav.home"),
@@ -165,33 +205,41 @@ export const AthleteProfileView = async ({ athlete }: { athlete: Athlete }) => {
                 {t("athlete.medals")}
               </h2>
               <div className="mt-3">
-                {medals.length === 0 ? (
-                  <EmptyState className="py-6 md:py-12" message={t("athlete.medalsNone")} />
-                ) : (
-                  <div className="rounded-container border border-border-soft bg-surface px-5 py-4">
-                    <div className="flex flex-wrap gap-4 border-b border-border-soft pb-4">
-                      <MedalChips count={medalCount} large />
-                    </div>
-                    <ul className="list-none divide-y divide-border-soft">
-                      {medals.map((item) => (
-                        <li key={item.eventId}>
-                          <Link
-                            href={`/resultados/${item.eventId}`}
-                            className="flex min-h-11 items-center gap-2.5 py-2 text-base font-semibold text-neutral-900 underline-offset-4 hover:text-green-500 hover:underline"
-                          >
-                            {item.medal && <MedalDot type={item.medal} />}
-                            {item.medal && (
-                              <span className="font-normal text-neutral-600">
-                                {t(`medals.type.${item.medal}`)} ·
-                              </span>
-                            )}
-                            {item.eventLabel}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                <PorEtapa
+                  clave={(etapa) =>
+                    JSON.stringify(porEtapa[etapa].medals.map((m) => [m.eventId, m.medal]))
+                  }
+                  vista={(etapa) => {
+                    const { medalCount, medals } = porEtapa[etapa];
+                    return medals.length === 0 ? (
+                      <EmptyState className="py-6 md:py-12" message={t("athlete.medalsNone")} />
+                    ) : (
+                      <div className="rounded-container border border-border-soft bg-surface px-5 py-4">
+                        <div className="flex flex-wrap gap-4 border-b border-border-soft pb-4">
+                          <MedalChips count={medalCount} large />
+                        </div>
+                        <ul className="list-none divide-y divide-border-soft">
+                          {medals.map((item) => (
+                            <li key={item.eventId}>
+                              <Link
+                                href={`/resultados/${item.eventId}`}
+                                className="flex min-h-11 items-center gap-2.5 py-2 text-base font-semibold text-neutral-900 underline-offset-4 hover:text-green-500 hover:underline"
+                              >
+                                {item.medal && <MedalDot type={item.medal} />}
+                                {item.medal && (
+                                  <span className="font-normal text-neutral-600">
+                                    {t(`medals.type.${item.medal}`)} ·
+                                  </span>
+                                )}
+                                {item.eventLabel}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  }}
+                />
               </div>
             </section>
 
@@ -200,20 +248,28 @@ export const AthleteProfileView = async ({ athlete }: { athlete: Athlete }) => {
                 {t("athletes.col.event")}
               </h2>
               <div className="mt-3">
-                {appearances.length === 0 ? (
-                  <EmptyState className="py-6 md:py-12" message={t("athlete.eventsEmpty")} />
-                ) : (
-                  <AthleteEvents
-                    appearances={appearances}
-                    classification={athlete.classification}
-                    delegationId={athlete.delegationId}
-                  />
-                )}
+                {/* Una variante por cada juego distinto de pruebas, posiciones y marcadores. */}
+                <PorEtapa
+                  clave={(etapa) => JSON.stringify(porEtapa[etapa])}
+                  vista={(etapa) =>
+                    porEtapa[etapa].appearances.length === 0 ? (
+                      <EmptyState className="py-6 md:py-12" message={t("athlete.eventsEmpty")} />
+                    ) : (
+                      <AthleteEvents
+                        appearances={porEtapa[etapa].appearances}
+                        classification={athlete.classification}
+                        delegationId={athlete.delegationId}
+                        etapa={etapa}
+                      />
+                    )
+                  }
+                />
               </div>
             </section>
           </div>
         </div>
       </Container>
     </div>
+    </>
   );
 };

@@ -6,7 +6,6 @@ import Link from "next/link";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import { useLocale, useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
-import { CURRENT_DAY } from "@/modules/competition/constants";
 import type { EventRow, ExplorerModel } from "@/modules/competition/explorerModel";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { LoadingVeil } from "@/shared/components/LoadingVeil";
@@ -42,7 +41,7 @@ export const ROW_LINK = "transition-colors hover:bg-surface-soft focus-visible:b
 export const useExplorerDays = (model: ExplorerModel): DayStripItem[] => {
   const t = useT();
   const locale = useLocale();
-  return buildDayStrip(t, locale, 0, () => "", () => 1, (day) => model.dayFinals[day - 1] ?? 0)
+  return buildDayStrip(t, locale, 0, () => "", () => 1, (day) => model.dayFinals[day - 1] ?? 0, false, model.today)
     .filter((day) => !day.disabled);
 };
 
@@ -138,7 +137,7 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
                     <ChevronRight aria-hidden className="size-4 shrink-0 text-brand-primary" />
                   </span>
                   {row.cells.map((cell) => (
-                    <DayCell key={cell.day} cell={cell} today={cell.day === CURRENT_DAY} label={plural("explorer.events", cell.count)} />
+                    <DayCell key={cell.day} cell={cell} today={cell.day === model.today} label={plural("explorer.events", cell.count)} />
                   ))}
                   <TotalCell n={finalsOf(row.cells)} />
                 </Link>
@@ -161,7 +160,7 @@ export const ExplorerGrid = ({ model, empty, updating = false }: ExplorerGridPro
                     <ChevronRight aria-hidden className="size-4 shrink-0 text-brand-primary" />
                   </span>
                   {row.cells.map((cell) => (
-                    <DayCell key={cell.day} cell={cell} today={cell.day === CURRENT_DAY} label={roundsLabel(cell)} />
+                    <DayCell key={cell.day} cell={cell} today={cell.day === model.today} label={roundsLabel(cell)} />
                   ))}
                   <TotalCell n={finalsOf(row.cells)} />
                 </Link>

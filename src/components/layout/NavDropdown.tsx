@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import { isEntryActive, isNavItemActive } from "./navActive";
-import type { NavItem } from "./navigation";
+import { type NavItem, ocultaAttr } from "./navigation";
 
 /**
  * Enlace del menú con submenú desplegable.
@@ -171,6 +171,7 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
                 <li
                   key={child.href}
                   className="border-b border-border-soft last:border-b-0"
+                  data-etapa-oculta={ocultaAttr(child.ocultaEn)}
                 >
                   <Link
                     href={child.href}

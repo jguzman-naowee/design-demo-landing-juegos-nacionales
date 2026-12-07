@@ -5,7 +5,10 @@ import { content } from "@/content/services";
 import type { Post } from "@/content/types";
 import { NewsFeature } from "@/modules/news/components/NewsFeature";
 import { EmptyState } from "@/shared/components/EmptyState";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { getT } from "@/i18n/server";
+
+const CON_CONTENIDO = ["antes", "en-juego", "despues"] as const;
 
 /** Notas destacadas en la home. El resto vive en `/noticias`. */
 const FEATURED_LIMIT = 2;
@@ -80,28 +83,40 @@ export const NewsSection = async () => {
           <EmptyState message={t("home.news.empty")} />
         </Container>
       ) : (
-        <div className="mt-14 flex flex-col gap-6">
-          {items.map((post, index) => (
-            <NewsFeature
-              key={post.id}
-              post={post}
-              imageSide={index % 2 === 0 ? "left" : "right"}
-            />
-          ))}
-        </div>
+        <>
+          {/* `sin-contenido` = nada cargado: las notas de relleno no se muestran. */}
+          <SoloEn etapas={["sin-contenido"]}>
+            <Container className="mt-14">
+              <EmptyState message={t("home.news.empty")} />
+            </Container>
+          </SoloEn>
+          <SoloEn etapas={CON_CONTENIDO}>
+            <div className="mt-14 flex flex-col gap-6">
+              {items.map((post, index) => (
+                <NewsFeature
+                  key={post.id}
+                  post={post}
+                  imageSide={index % 2 === 0 ? "left" : "right"}
+                />
+              ))}
+            </div>
+          </SoloEn>
+        </>
       )}
 
-      <Container className="mt-14 flex justify-center">
-        <Button
-          href="/noticias"
-          variant="success"
-          size="lg"
-          className="h-12 px-6 text-sm"
-        >
-          <Newspaper aria-hidden className="size-5" strokeWidth={1.3} />
-          {t("home.news.cta")}
-        </Button>
-      </Container>
+      <SoloEn etapas={CON_CONTENIDO}>
+        <Container className="mt-14 flex justify-center">
+          <Button
+            href="/noticias"
+            variant="success"
+            size="lg"
+            className="h-12 px-6 text-sm"
+          >
+            <Newspaper aria-hidden className="size-5" strokeWidth={1.3} />
+            {t("home.news.cta")}
+          </Button>
+        </Container>
+      </SoloEn>
     </section>
   );
 };

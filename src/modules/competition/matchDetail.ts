@@ -1,6 +1,8 @@
 import { makeRandom } from "@/lib/seeded-random";
 import { ATHLETES, FIRST_F, FIRST_M, SURNAMES } from "@/modules/athletes/fixtures";
-import { EVENTS, REGISTRATIONS, RESULTS, SESSIONS } from "./fixtures";
+import type { Etapa } from "./etapa";
+import { EVENTS, REGISTRATIONS, SESSIONS } from "./fixtures";
+import { datosDe } from "./porEtapa";
 import type { LineupPlayer, MatchPeriod, PeriodKind, Session } from "./types";
 
 // Nóminas y parciales de ejemplo. Generador propio por clave: una sola tirada en
@@ -148,9 +150,9 @@ const split = (total: number, count: number, next: (max: number) => number) => {
 };
 
 /** Parciales del partido. En juego, solo la primera mitad de los periodos. */
-export const periodsOf = (sessionId: string): MatchPeriod[] => {
+export const periodsOf = (sessionId: string, etapa?: Etapa): MatchPeriod[] => {
   const session = sessionsById.get(sessionId);
-  const result = RESULTS.find((r) => r.sessionId === sessionId);
+  const result = datosDe(etapa).getResult(sessionId);
   const event = session && eventsById.get(session.eventId);
   const periods = event && FORMATS[event.sportId]?.periods;
   if (!periods || result?.kind !== "match") return [];

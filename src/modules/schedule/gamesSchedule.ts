@@ -109,10 +109,6 @@ export const daysInMonth = (month: string) => {
 /** Día de la semana, lunes = 0. */
 export const weekdayMon0 = (iso: string) => (new Date(toUtc(iso)).getUTCDay() + 6) % 7;
 
-// Colombia no tiene horario de verano: «hoy» es la fecha en UTC-5.
-export const todayInBogota = (now: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(now);
-
 export type PhaseStatus = "closed" | "active" | "next" | "upcoming";
 
 /** Estado frente a `today`; solo la primera fase por abrir es «próxima». */

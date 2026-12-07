@@ -8,6 +8,8 @@ import { buildScopedModel } from "@/modules/competition/calendarModel";
 import { FilterSheet } from "@/shared/components/FilterSheet";
 import { type CompetitionData, createCompetitionQueries } from "@/modules/competition/core";
 import type { Scope } from "@/modules/competition/selectors";
+import { useEtapa } from "@/modules/competition/useEtapa";
+import { dataAtEtapa } from "./dataAtEtapa";
 import { withFilterIcons } from "./sportOptions";
 import { useUrlFilters } from "@/shared/hooks/useUrlFilters";
 
@@ -18,15 +20,24 @@ export const ScopedFilters = ({
   scope,
   data,
   fields: wanted,
+  porEtapa = false,
 }: {
   scope: Scope;
   data: CompetitionData;
   fields: ScopedField[];
+  /** `data` es el torneo terminado y aquí se recorta a la etapa, como en `ScopedCalendar`. */
+  porEtapa?: boolean;
 }) => {
   const t = useT();
   const params = useSearchParams();
   const { get, set } = useUrlFilters();
-  const { options, totalEvents } = buildScopedModel(createCompetitionQueries(data), scope, Object.fromEntries(params));
+  const etapa = useEtapa();
+  const { options, totalEvents } = buildScopedModel(
+    createCompetitionQueries(porEtapa ? dataAtEtapa(data, etapa) : data),
+    scope,
+    Object.fromEntries(params),
+    porEtapa ? etapa : undefined,
+  );
   if (totalEvents === 0) return null;
 
   const all: Record<ScopedField, { param: string; label: string; placeholder: string; options: { value: string; label: string }[]; resets?: string[] }> = {

@@ -11,6 +11,8 @@ import type {
   SessionStatus,
 } from "./types";
 import { CURRENT_DAY, FAVORITE_DELEGATION, FINAL_START_DATE } from "./constants";
+import { cutResults, cutSessions, medalsOf } from "./cut";
+import type { Etapa } from "./etapa";
 
 // Final de ejemplo: todo inventado y determinista. Se reemplaza por la API de la suite.
 export { CURRENT_DAY, FINAL_DAYS, FINAL_START_DATE } from "./constants";
@@ -59,7 +61,6 @@ const TIMED = new Set([
 const ROUND_ROBIN: [home: number, away: number, day: number][] = [
   [0, 1, 1], [2, 3, 1], [0, 2, 2], [1, 3, 2], [0, 3, 3], [1, 2, 3],
 ];
-const GROUPS_LAST_DAY = 3;
 
 const markKind = (sportId: string, eventName: string) => {
   if (/salto|lanzamiento/i.test(eventName)) return "distance";
@@ -87,6 +88,8 @@ const PLAIN_MEDAL_SPORTS = new Set(["hapkido", "tejo"]);
 
 const build = () => {
   const next = makeRandom(1622);
+  // Marcas de lo que en la foto del día 4 aún no se juega: aparte, para no mover lo ya sorteado.
+  const nextLate = makeRandom(9091);
   const events: CompetitionEvent[] = [];
   const sessions: Session[] = [];
   const registrations: Registration[] = [];
@@ -133,26 +136,25 @@ const build = () => {
     return session;
   };
 
-  const mark = (kind: ReturnType<typeof markKind>, position: number): string | undefined => {
-    if (kind === "time") return `1:${pad(50 + position)}.${pad(next(100))}`;
+  const mark = (kind: ReturnType<typeof markKind>, position: number, draw = next): string | undefined => {
+    if (kind === "time") return `1:${pad(50 + position)}.${pad(draw(100))}`;
     if (kind === "distance") return `${(7.4 - position * 0.21).toFixed(2)} m`;
     if (kind === "weight") return `${190 - position * 6} kg`;
     return undefined;
   };
 
-  // En juego: solo hay un avance parcial (los 4 primeros) y se marca provisional.
+  // Torneo terminado: `cortarEn` lo recorta a cada etapa (el día 4 solo deja el avance parcial).
   const emitRanking = (session: Session, order: Athlete[], kind: ReturnType<typeof markKind>) => {
-    if (session.status === "scheduled") return;
-    const live = session.status === "live";
+    const fromMain = session.day < CURRENT_DAY ? order.length : session.day === CURRENT_DAY ? 4 : 0;
     results.push({
       kind: "ranking",
       sessionId: session.id,
-      provisional: live,
-      entries: (live ? order.slice(0, 4) : order).map((athlete, index) => ({
+      provisional: false,
+      entries: order.map((athlete, index) => ({
         athleteId: athlete.id,
         delegationId: athlete.delegationId,
         position: index + 1,
-        mark: mark(kind, index + 1),
+        mark: mark(kind, index + 1, index < fromMain ? next : nextLate),
       })),
     });
   };
@@ -165,15 +167,13 @@ const build = () => {
   };
 
   const emitMatch = (session: Session, scores: [number, number]) => {
-    if (session.status === "scheduled" || !session.sides) return;
-    const live = session.status === "live";
-    const [home, away] = live ? [Math.floor(scores[0] / 2), Math.floor(scores[1] / 2)] : scores;
+    if (!session.sides) return;
     results.push({
       kind: "match",
       sessionId: session.id,
-      provisional: live,
-      home: { delegationId: session.sides[0], score: home },
-      away: { delegationId: session.sides[1], score: away },
+      provisional: false,
+      home: { delegationId: session.sides[0], score: scores[0] },
+      away: { delegationId: session.sides[1], score: scores[1] },
     });
   };
 
@@ -261,15 +261,8 @@ const build = () => {
         const ranked = [...teams].sort(
           (a, b) => wins.get(b)!.won - wins.get(a)!.won || wins.get(b)!.diff - wins.get(a)!.diff,
         );
-        const groupsDone = CURRENT_DAY > GROUPS_LAST_DAY;
-        emitMatch(
-          addSession(event.id, sport.id, 5, "Tercer puesto", groupsDone ? [ranked[2], ranked[3]] : undefined),
-          scorePair(sport.id),
-        );
-        emitMatch(
-          addSession(event.id, sport.id, 6, "Final", groupsDone ? [ranked[0], ranked[1]] : undefined),
-          scorePair(sport.id),
-        );
+        emitMatch(addSession(event.id, sport.id, 5, "Tercer puesto", [ranked[2], ranked[3]]), scorePair(sport.id));
+        emitMatch(addSession(event.id, sport.id, 6, "Final", [ranked[0], ranked[1]]), scorePair(sport.id));
       }
     }
   }
@@ -280,52 +273,21 @@ const build = () => {
 const BUILT = build();
 
 export const EVENTS: CompetitionEvent[] = BUILT.events;
-export const SESSIONS: Session[] = BUILT.sessions;
 export const REGISTRATIONS: Registration[] = BUILT.registrations;
-// PROVISIONAL: una planilla de ejemplo en la primera final cerrada.
-const EXAMPLE_PLANILLA = { url: "/planillas/planilla-ejemplo.pdf", nombre: "Planilla oficial" };
-const withPlanilla = (() => {
-  const finals = new Set(BUILT.sessions.filter((s) => s.round === "Final").map((s) => s.id));
-  const first = BUILT.results.find((r) => !r.provisional && finals.has(r.sessionId));
-  return (result: SessionResult): SessionResult => (result === first ? { ...result, planilla: EXAMPLE_PLANILLA } : result);
-})();
-export const RESULTS: SessionResult[] = BUILT.results.map(withPlanilla);
 
-/** Medallas que salen de las finales y los terceros puestos ya terminados. */
-export const MEDALS: Medal[] = (() => {
-  const medals: Medal[] = [];
-  const byId = new Map(SESSIONS.map((session) => [session.id, session]));
-  const events = new Map(EVENTS.map((event) => [event.id, event]));
+/** Torneo terminado, con sus pruebas y sus marcas: de aquí sale lo que ve cada etapa (`cortarEn`). */
+export const SESSIONS_FINAL: Session[] = BUILT.sessions;
+export const RESULTS_FINAL: SessionResult[] = BUILT.results;
 
-  for (const result of RESULTS) {
-    if (result.provisional) continue;
-    const session = byId.get(result.sessionId)!;
-    const event = events.get(session.eventId)!;
-    if (!event.awardsMedals) continue;
+/** Lo que se ve en cada etapa: programación, resultados y medallas recortados a su día. */
+export const cortarEn = (etapa: Etapa) => {
+  const sessions = cutSessions(SESSIONS_FINAL, etapa);
+  const results = cutResults(RESULTS_FINAL, sessions, etapa);
+  return { sessions, results, medals: medalsOf(results, sessions, EVENTS) };
+};
 
-    if (result.kind === "ranking") {
-      if (session.round !== "Final") continue;
-      const types = ["gold", "silver", "bronze"] as const;
-      for (const entry of result.entries.filter((e) => e.position <= 3)) {
-        medals.push({
-          eventId: event.id,
-          delegationId: entry.delegationId,
-          athleteId: entry.athleteId,
-          type: types[entry.position - 1],
-        });
-      }
-    } else if (session.round === "Final" || session.round === "Tercer puesto") {
-      const homeWins = result.home.score > result.away.score;
-      const [winner, loser] = homeWins ? [result.home, result.away] : [result.away, result.home];
-      if (session.round === "Final") {
-        medals.push(
-          { eventId: event.id, delegationId: winner.delegationId, type: "gold" },
-          { eventId: event.id, delegationId: loser.delegationId, type: "silver" },
-        );
-      } else {
-        medals.push({ eventId: event.id, delegationId: winner.delegationId, type: "bronze" });
-      }
-    }
-  }
-  return medals;
-})();
+// La foto de la demo (etapa «en juego»): lo que ya leen las consultas y las vistas.
+const DEMO = cortarEn("en-juego");
+export const SESSIONS: Session[] = DEMO.sessions;
+export const RESULTS: SessionResult[] = DEMO.results;
+export const MEDALS: Medal[] = DEMO.medals;

@@ -7,7 +7,10 @@ import { useLocale, useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
 import { buildScopedModel } from "@/modules/competition/calendarModel";
 import { type CompetitionData, createCompetitionQueries } from "@/modules/competition/core";
+import { diaDeEtapa } from "@/modules/competition/etapa";
 import { type Scope, toSearchParams } from "@/modules/competition/selectors";
+import { useEtapa } from "@/modules/competition/useEtapa";
+import { dataAtEtapa } from "@/shared/components/competition/dataAtEtapa";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { buildDayStrip, longDayLabel } from "@/shared/components/competition/buildDayStrip";
 import { DayStrip } from "@/shared/components/competition/DayStrip";
@@ -28,6 +31,7 @@ export const ScopedCalendar = ({
   title,
   emptyMessage,
   showSport = false,
+  porEtapa = false,
 }: {
   scope: Scope;
   data: CompetitionData;
@@ -37,6 +41,8 @@ export const ScopedCalendar = ({
   emptyMessage: string;
   /** Antepone el deporte a la prueba: sin deporte fijo, «100 m» es ambiguo. */
   showSport?: boolean;
+  /** `data` es el torneo terminado (`competitionSnapshot(scope, "despues")`) y aquí se recorta a la etapa. */
+  porEtapa?: boolean;
 }) => {
   const t = useT();
   const locale = useLocale();
@@ -44,7 +50,13 @@ export const ScopedCalendar = ({
   // Se abre por jornada: al cambiar de día vuelve a recogerse.
   const [openedDay, setOpenedDay] = useState<number | null>(null);
 
-  const model = buildScopedModel(createCompetitionQueries(data), scope, Object.fromEntries(params));
+  const etapa = useEtapa();
+  const model = buildScopedModel(
+    createCompetitionQueries(porEtapa ? dataAtEtapa(data, etapa) : data),
+    scope,
+    Object.fromEntries(params),
+    porEtapa ? etapa : undefined,
+  );
   const { query, rows, medals } = model;
   const href = (day: number) => `${basePath}?${toSearchParams({ ...query, day }, scope)}#calendario`;
 
@@ -82,7 +94,7 @@ export const ScopedCalendar = ({
         {model.totalEvents > 0 && (
           <div className={cn(block, "border-b-0 py-5")}>
             <DayStrip
-              items={buildDayStrip(t, locale, query.day, href, (day) => model.dayCounts[day - 1] ?? 0, (day) => model.finalDays[day - 1] ?? 0, true)}
+              items={buildDayStrip(t, locale, query.day, href, (day) => model.dayCounts[day - 1] ?? 0, (day) => model.finalDays[day - 1] ?? 0, true, porEtapa ? diaDeEtapa(etapa) : undefined)}
               label={t("competition.days")}
               prevLabel={t("competition.prevDays")}
               nextLabel={t("competition.nextDays")}

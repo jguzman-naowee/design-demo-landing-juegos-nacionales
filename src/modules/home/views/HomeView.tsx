@@ -1,6 +1,8 @@
 import { Banner } from "@/components/UX-UI/Banner";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { GallerySection } from "../components/GallerySection";
 import { HeroFlagMarquee } from "../components/HeroFlagMarquee";
+import { HomeCountdown, HoyEnLosJuegos } from "../components/HomeEtapa";
 import { HeroLayers } from "../components/HeroLayers";
 import { MainAccessSection } from "../components/MainAccessSection";
 import { NewsSection } from "../components/NewsSection";
@@ -38,6 +40,14 @@ export const HomeView = async () => {
           <HeroFlagMarquee />
         </HeroLayers>
       </section>
+
+      {/* Propuestas por etapa: la cuenta regresiva solo antes del arranque; «Hoy» solo durante los Juegos. */}
+      <SoloEn etapas={["antes"]}>
+        <HomeCountdown />
+      </SoloEn>
+      <SoloEn etapas={["en-juego"]}>
+        <HoyEnLosJuegos />
+      </SoloEn>
 
       <MainAccessSection />
       <NewsSection />

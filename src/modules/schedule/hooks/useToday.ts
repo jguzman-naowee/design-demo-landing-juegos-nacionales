@@ -1,19 +1,20 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { todayInBogota } from "../gamesSchedule";
+import { esEtapa, ETAPA_DEMO, hoyDeEtapa } from "@/modules/competition/etapa";
 
-// Revisa cada minuto: una pestaña abierta pasada la medianoche cambia de día sola.
+// El script del layout fija la etapa antes de hidratar; solo cambia si el marco la cambia.
 const subscribe = (onChange: () => void) => {
-  const id = window.setInterval(onChange, 60_000);
-  return () => window.clearInterval(id);
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributeFilter: ["data-etapa"], attributes: true });
+  return () => observer.disconnect();
 };
 
-const clientToday = () => todayInBogota(new Date());
+const clientToday = () => {
+  const etapa = document.documentElement.dataset.etapa;
+  return hoyDeEtapa(esEtapa(etapa) ? etapa : ETAPA_DEMO);
+};
 
-/**
- * «Hoy» en Colombia. Hidrata con la fecha del servidor y luego toma la del
- * navegador, así la copia estática (fecha de compilación) no se queda vieja.
- */
+/** «Hoy» de la etapa activa: el mismo reloj para cronograma, voluntarios y competencia. */
 export const useToday = (serverToday: string) =>
   useSyncExternalStore(subscribe, clientToday, () => serverToday);

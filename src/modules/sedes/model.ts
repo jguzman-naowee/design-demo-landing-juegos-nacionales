@@ -1,12 +1,10 @@
 import { listVenues } from "@/modules/competition/queries";
 import type { Sport, Venue as Stage } from "@/modules/competition/types";
 import { CITY_CENTER, REGION_OF_SEDE } from "./regions";
-import { EXAMPLE_STAGES } from "./stages";
 import { type Venue as Sede, VENUES as SEDES } from "./data";
 
-/** Escenarios de una sede. Bogotá sale del modelo de la final; el resto, de `stages.ts` (DE PRUEBA). */
-export const stagesOfSede = (slug: string): Stage[] =>
-  slug === "bogota-dc" ? listVenues() : (EXAMPLE_STAGES[slug] ?? []);
+/** Escenarios de una sede: los del modelo de competencia con su `sedeId` (DE PRUEBA, ver `stages.ts`). */
+export const stagesOfSede = (slug: string): Stage[] => listVenues().filter((stage) => stage.sedeId === slug);
 
 export const toBubble = ({ id, name }: Sport) => ({ id, name });
 

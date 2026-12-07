@@ -1,4 +1,5 @@
 import type { getTranslations, TranslationKey } from "@/i18n/dictionary";
+import type { Etapa } from "@/modules/competition/etapa";
 import { getEvent, getSport, getVenue, listSessions } from "@/modules/competition/queries";
 import type { Session } from "@/modules/competition/types";
 import { VENUES as SEDES } from "@/modules/sedes/data";
@@ -237,10 +238,12 @@ const buildPending = (t: T, competitions: ScheduleCompetition[], events: Schedul
 };
 
 /** Cronograma completo, ya traducido y serializable para el cliente. */
-export const buildGamesSchedule = (t: T): GamesSchedule => {
+export const buildGamesSchedule = (t: T, etapa?: Etapa): GamesSchedule => {
   const phases = buildPhases(t);
   const volunteers = buildVolunteers(t);
-  const { competitions, events: sessionEvents } = buildCompetitions(t);
+  // Sin contenido cargado no hay programación deportiva: las fechas de los Juegos quedan por confirmar.
+  const { competitions, events: sessionEvents } =
+    etapa === "sin-contenido" ? { competitions: [], events: [] } : buildCompetitions(t);
   // `buildDeadlines` lee INSCRIPTION_STAGES por índice: voluntarios se suma después.
   const events = [...buildDeadlines(t, phases), ...volunteers.events, ...sessionEvents];
   const pending = buildPending(t, competitions, events);

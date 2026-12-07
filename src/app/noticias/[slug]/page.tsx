@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { content } from "@/content/services";
 import { PostDetailView } from "@/modules/news/views/PostDetailView";
+import { EmptyState } from "@/shared/components/EmptyState";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
 
 export const revalidate = 300;
 
@@ -57,5 +59,15 @@ export default async function PostPage({ params }: PageProps) {
 
   if (!post) notFound();
 
-  return <PostDetailView post={post} />;
+  // `sin-contenido` = nada cargado: la nota de relleno no se muestra.
+  return (
+    <>
+      <SoloEn etapas={["sin-contenido"]}>
+        <EmptyState className="mx-auto my-16 max-w-site" message="Aún no hay noticias publicadas." />
+      </SoloEn>
+      <SoloEn etapas={["antes", "en-juego", "despues"]}>
+        <PostDetailView post={post} />
+      </SoloEn>
+    </>
+  );
 }

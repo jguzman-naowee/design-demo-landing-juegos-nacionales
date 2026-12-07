@@ -1000,3 +1000,15 @@ html:has([data-lock-screen]) [data-site-chrome] {
     padding-right: var(--a11y-lane);
   }
 }
+
+/* Etapa del evento (`html[data-etapa]`, fijada por el script del layout). Sin atributo, la de la demo. */
+[data-etapa-solo] { display: none; }
+html:not([data-etapa]) [data-etapa-solo~="en-juego"],
+html[data-etapa="sin-contenido"] [data-etapa-solo~="sin-contenido"],
+html[data-etapa="antes"] [data-etapa-solo~="antes"],
+html[data-etapa="en-juego"] [data-etapa-solo~="en-juego"],
+html[data-etapa="despues"] [data-etapa-solo~="despues"] { display: contents; }
+html[data-etapa="sin-contenido"] [data-etapa-oculta~="sin-contenido"],
+html[data-etapa="antes"] [data-etapa-oculta~="antes"],
+html[data-etapa="en-juego"] [data-etapa-oculta~="en-juego"],
+html[data-etapa="despues"] [data-etapa-oculta~="despues"] { display: none !important; }
