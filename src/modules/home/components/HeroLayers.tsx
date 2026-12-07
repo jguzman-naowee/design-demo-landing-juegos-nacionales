@@ -130,7 +130,7 @@ export const HeroLayers = ({ alts, mascotLabel, children }: HeroLayersProps) => 
         {LAYERS.map((l) => (
           <div
             key={l.key}
-            className="hero-parallax absolute"
+            className={cn("hero-parallax absolute", l.key === "pajaro" && "hero-mascot-low")}
             style={
               {
                 left: `${l.box.left}%`,
