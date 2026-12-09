@@ -7,6 +7,8 @@ export interface InscriptionStage {
   /** Grupo que comparten varias etapas; las filas del mismo grupo van seguidas. */
   group?: TranslationKey;
   label: TranslationKey;
+  /** Fecha de apertura, ISO `AAAA-MM-DD`. */
+  opensOn: string;
 }
 
 export type StageStatus = "closed" | "next" | "upcoming";
@@ -14,29 +16,14 @@ export type StageStatus = "closed" | "next" | "upcoming";
 /** Arte original, que se sigue ofreciendo como descarga. */
 export const INSCRIPTION_CALENDAR_PNG = "/images/Calendario.png";
 
+// Fechas de la revisión del cliente (07-dic-2026).
 export const INSCRIPTION_STAGES: InscriptionStage[] = [
-  { label: "schedule.row.intent", closesOn: "2025-08-30" },
-  { label: "schedule.row.numeric", closesOn: "2027-03-30" },
-  {
-    group: "schedule.group.longList",
-    label: "schedule.row.national",
-    closesOn: "2027-05-30",
-  },
-  {
-    group: "schedule.group.longList",
-    label: "schedule.row.paraNational",
-    closesOn: "2027-06-30",
-  },
-  {
-    group: "schedule.group.nominal",
-    label: "schedule.row.national",
-    closesOn: "2027-09-30",
-  },
-  {
-    group: "schedule.group.nominal",
-    label: "schedule.row.paraNational",
-    closesOn: "2027-10-30",
-  },
+  { label: "schedule.row.intent", opensOn: "2026-08-01", closesOn: "2026-08-30" },
+  { label: "schedule.row.numeric", opensOn: "2027-03-01", closesOn: "2027-03-30" },
+  { group: "schedule.group.longList", label: "schedule.row.national", opensOn: "2027-05-01", closesOn: "2027-05-30" },
+  { group: "schedule.group.longList", label: "schedule.row.paraNational", opensOn: "2027-06-01", closesOn: "2027-06-30" },
+  { group: "schedule.group.nominal", label: "schedule.row.national", opensOn: "2027-09-01", closesOn: "2027-09-30" },
+  { group: "schedule.group.nominal", label: "schedule.row.paraNational", opensOn: "2027-10-01", closesOn: "2027-10-30" },
 ];
 
 // Colombia no tiene horario de verano: el día cierra a las 24:00 en UTC-5.

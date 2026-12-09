@@ -16,7 +16,7 @@ export const Cierre2027 = () => (
     <Container className="grid max-w-4xl items-start gap-8 md:grid-cols-[auto_1fr] md:items-stretch">
       <div className="relative aspect-square w-full max-w-64 overflow-hidden rounded-container bg-surface-muted md:h-full md:w-auto">
         <Image
-          src="/images/naki-arquero.png"
+          src="/images/naki/arco.webp"
           alt="Naki, el personaje oficial de los Juegos Córdoba–Sucre 2027: una garza Agamí con gorra, camiseta y tenis, que tensa un arco."
           fill
           sizes="256px"

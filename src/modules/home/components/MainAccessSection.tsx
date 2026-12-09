@@ -20,11 +20,11 @@ export const MainAccessSection = async () => {
   return (
     <section aria-label={t("home.access.title")} className="bg-surface py-10">
       <Container>
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <ul className="flex flex-wrap justify-center gap-4">
           {ACCESSES.map(({ href, icon: Icon, labelKey }, i) => {
             const tile = TILES[i % TILES.length];
             return (
-              <li key={href} data-etapa-oculta={ocultaAttrDeHref(href)}>
+              <li key={href} data-etapa-oculta={ocultaAttrDeHref(href)} className="w-full md:w-[calc((100%-2rem)/3)]">
                 <Link
                   href={href}
                   className={`group relative isolate flex min-h-48 flex-col justify-between overflow-hidden rounded-container p-6 text-white shadow-sm transition motion-safe:hover:-translate-y-1 hover:shadow-lg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink md:min-h-56 ${tile.base}`}

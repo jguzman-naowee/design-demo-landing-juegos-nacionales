@@ -6,12 +6,14 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
 import { SelectField } from "@/components/UX-UI/SelectField";
 import type { TranslationKey } from "@/i18n/dictionary";
 import { useLocale, useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { hoyReal } from "@/modules/competition/etapa";
 import {
   addDays,
   addMonths,
@@ -50,6 +52,8 @@ interface Bar {
   family?: PhaseFamily;
   tbc?: boolean;
   text?: string;
+  /** Segunda línea dentro de la franja (fechas). */
+  sub?: string;
 }
 
 type Row =
@@ -220,10 +224,12 @@ interface ScheduleTimelineProps {
   gamesGrid?: ReactNode;
 }
 
+const noSubscribe = () => () => {};
+
 /** Línea de tiempo: todo el ciclo por meses o los días de competencia, un deporte por fila. */
 export const ScheduleTimeline = ({
   schedule,
-  today,
+  today: scenarioToday,
   switcher,
   gamesGrid,
 }: ScheduleTimelineProps) => {
@@ -252,6 +258,9 @@ export const ScheduleTimeline = ({
   const hasGames = competitions.length > 0;
   const zoom: Zoom = hasGames ? zoomPick : "cycle";
   const asGrid = zoom === "games" && !!gamesGrid;
+  // El ciclo marca «Hoy» en la fecha real; los días de competencia siguen el escenario de la demo.
+  const realToday = useSyncExternalStore(noSubscribe, hoyReal, () => scenarioToday);
+  const today = zoom === "cycle" ? realToday : scenarioToday;
 
   // ── Rango ──────────────────────────────────────────────────────────────
   // Deportes en orden alfabético (sin tildes), no en el del calendario.
@@ -275,7 +284,8 @@ export const ScheduleTimeline = ({
   const lastMonth =
     zoom === "games" && compEnd ? monthOf(compEnd) : monthOf(allDates.at(-1)!);
   const start = `${firstMonth}-01`;
-  const end = `${addMonths(lastMonth, 1)}-01`;
+  // Un mes de aire al final del ciclo para que los últimos rótulos no queden pegados al borde.
+  const end = `${addMonths(lastMonth, zoom === "cycle" ? 2 : 1)}-01`;
   const span = dayMs(end) - dayMs(start);
   const pct = (iso: string) => ((dayMs(iso) - dayMs(start)) / span) * 100;
   const clamp = (v: number) => Math.min(Math.max(v, 0), 100);
@@ -283,6 +293,15 @@ export const ScheduleTimeline = ({
   // En la vista por días, rombos y «Hoy» van al centro de su día.
   const point = (iso: string) =>
     zoom === "games" ? (pct(iso) + pct(addDays(iso, 1))) / 2 : pct(iso);
+
+  // «1–30 mar»; si cruza de mes, «15 may–14 jun».
+  const shortSpan = (from: string, to: string) => {
+    const day = (iso: string) => Number(iso.slice(8));
+    const mon = (iso: string) => monthShort(iso.slice(0, 7), locale).toLowerCase();
+    return from.slice(0, 7) === to.slice(0, 7)
+      ? `${day(from)}–${day(to)} ${mon(to)}`
+      : `${day(from)} ${mon(from)}–${day(to)} ${mon(to)}`;
+  };
 
   const range = (from: string, to: string) =>
     from === to
@@ -318,10 +337,13 @@ export const ScheduleTimeline = ({
         tone: status,
         family: p.family,
         tbc: p.startTbc && p.start > today,
-        text:
-          zoom === "cycle" && daysBetween(p.start, p.end) > 120
-            ? t("schedule.tl.closes", { date: longDate(p.end, locale) })
-            : undefined,
+        text: zoom === "cycle" ? [p.title, p.trackShort].filter(Boolean).join(" · ") : undefined,
+        sub:
+          zoom !== "cycle"
+            ? undefined
+            : daysBetween(p.start, p.end) > 120
+              ? t("schedule.tl.closes", { date: longDate(p.end, locale) })
+              : shortSpan(p.start, p.end),
       },
       finals: [],
     }));
@@ -588,7 +610,7 @@ export const ScheduleTimeline = ({
               <div
                 className="relative [--tl-label:7rem] md:[--tl-label:16rem]"
                 style={{
-                  minWidth: `calc(${units.length * (zoom === "cycle" ? 3.25 : 2.75)}rem + var(--tl-label))`,
+                  minWidth: `calc(${units.length * (zoom === "cycle" ? 12 : 2.75)}rem + var(--tl-label))`,
                 }}
               >
                 <div
@@ -872,12 +894,16 @@ const TimelineRow = ({ row, pct, point, clamp, onPick }: TimelineRowProps) => {
                 width: `${Math.max(clamp(pct(addDays(row.bar.to, 1))) - clamp(pct(row.bar.from)), 0.8)}%`,
               }}
               className={cn(
-                "absolute top-1.5 flex h-11 cursor-pointer items-center overflow-hidden rounded-lg px-2.5 text-left text-xs font-bold transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
+                "absolute top-1.5 flex h-11 cursor-pointer items-center overflow-clip rounded-lg px-2.5 text-left text-xs font-bold transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-primary",
                 barClass(row.bar),
                 row.bar.tbc && TBC,
               )}
             >
-              <span className="truncate">{row.bar.text}</span>
+              {/* `overflow-clip` y no `hidden`: así el rótulo puede quedar fijo al desplazar hasta el final de la franja. */}
+              <span className="sticky left-[calc(var(--tl-label)+0.625rem)] flex min-w-0 flex-col leading-tight">
+                <span className="truncate">{row.bar.text}</span>
+                {row.bar.sub && <span className="truncate font-semibold opacity-80">{row.bar.sub}</span>}
+              </span>
             </button>
             {row.finals.map((f) => (
               <button
@@ -888,8 +914,9 @@ const TimelineRow = ({ row, pct, point, clamp, onPick }: TimelineRowProps) => {
                 onClick={(event) =>
                   onPick(event.currentTarget, f.title, [row.label, row.sub])
                 }
-                style={{ left: `calc(${point(f.date)}% - 12px)` }}
-                className="absolute top-4 flex size-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand-primary"
+                // Medalla al centro de su día en cualquier zoom, centrada en alto sobre la barra (DC-325).
+                style={{ left: `calc(${(pct(f.date) + pct(addDays(f.date, 1))) / 2}% - 12px)` }}
+                className="absolute top-4 z-10 flex size-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-brand-primary"
               >
                 <Medal type="gold" size={20} label="" />
               </button>

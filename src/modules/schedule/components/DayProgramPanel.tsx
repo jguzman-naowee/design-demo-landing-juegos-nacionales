@@ -10,7 +10,8 @@ import type { DayProgramItem } from "../dayProgram";
 const TH = "px-3 py-2 text-left text-xs font-bold tracking-label text-neutral-600 uppercase";
 const TD = "px-3 py-2 align-middle";
 
-/** Tabla compacta de la jornada ya elegida por etapa (`DayProgram`); `total` separa «sin nada» de «sin jornada». */
+/** Tabla compacta de la jornada ya elegida por etapa (`DayProgram`); `total` separa «sin nada» de «sin jornada».
+ *  Sin columna de hora: el programa del día no muestra horas (DC-284). */
 export const DayProgramPanel = ({ rows, total }: { rows: DayProgramItem[]; total: number }) => {
   const t = useT();
 
@@ -22,7 +23,6 @@ export const DayProgramPanel = ({ rows, total }: { rows: DayProgramItem[]; total
         <caption className="sr-only">{t("dayProgram.title")}</caption>
         <thead className="sticky top-0 z-10 bg-surface-muted">
           <tr>
-            <th scope="col" className={TH}>{t("dayProgram.time")}</th>
             <th scope="col" className={TH}>{t("competition.label.event")}</th>
             <th scope="col" className={cn(TH, "hidden md:table-cell")}>{t("competition.venue")}</th>
             <th scope="col" className={cn(TH, "text-right")}>{t("competition.label.status")}</th>
@@ -31,7 +31,6 @@ export const DayProgramPanel = ({ rows, total }: { rows: DayProgramItem[]; total
         <tbody className="divide-y divide-border">
           {rows.map((item) => (
             <tr key={item.id} className="hover:bg-surface-muted">
-              <td className={cn(TD, "w-16 font-extrabold text-ink tabular-nums")}>{item.time}</td>
               <td className={cn(TD, "min-w-0")}>
                 <Link href={`/resultados/${item.eventId}`} className="relative font-bold text-ink after:absolute after:inset-x-0 after:-inset-y-3.5 after:content-[''] hover:text-brand-primary hover:underline">
                   {item.sportName} · {item.event}
@@ -40,7 +39,11 @@ export const DayProgramPanel = ({ rows, total }: { rows: DayProgramItem[]; total
                   {[item.category, item.round].filter(Boolean).join(" · ")}
                 </span>
               </td>
-              <td className={cn(TD, "hidden text-ink-soft md:table-cell")}>{item.venueName}</td>
+              <td className={cn(TD, "hidden text-ink-soft md:table-cell")}>
+                {item.venueHref ? (
+                  <Link href={item.venueHref} className="relative z-10 hover:text-brand-primary hover:underline">{item.venueName}</Link>
+                ) : item.venueName}
+              </td>
               <td className={cn(TD, "text-right whitespace-nowrap")}>
                 <SessionStatusLabel status={item.status} />
               </td>

@@ -64,8 +64,8 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
     climate && { label: t("sedes.fact.temperature"), value: String(climate.temperature), unit: "°C", Icon: Thermometer },
     coords && {
       label: t("stages.coords"),
-      value: `${Math.abs(coords.lat).toFixed(2)}°${coords.lat >= 0 ? "N" : "S"}`,
-      unit: `${Math.abs(coords.lng).toFixed(2)}°${coords.lng >= 0 ? "E" : "O"}`,
+      value: `${+Math.abs(coords.lat).toFixed(4)}°${coords.lat >= 0 ? "N" : "S"}`,
+      unit: `${+Math.abs(coords.lng).toFixed(4)}°${coords.lng >= 0 ? "E" : "O"}`,
       Icon: MapPin,
     },
   ].filter((fact): fact is NonNullable<typeof fact> => Boolean(fact));

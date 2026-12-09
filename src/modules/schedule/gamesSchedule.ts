@@ -49,6 +49,11 @@ export interface ScheduleEvent {
   milestone?: boolean;
   /** Entra en «Próximas fechas». */
   agenda?: boolean;
+  /** Jornada de un deporte: enlaces a su perfil, a la sede (con bandera) y a cada prueba del día. */
+  sportHref?: string;
+  sede?: { slug: string; name: string; initials: string; hasFlag?: boolean };
+  rounds?: { label: string; href: string }[];
+  medals?: boolean;
 }
 
 export type PendingKind = "inscription" | "competition" | "ceremony" | "activity";

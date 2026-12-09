@@ -27,6 +27,9 @@ import {
 import { competitionSnapshot } from "@/modules/competition/snapshot";
 import type { Delegation } from "@/modules/competition/types";
 import { PhotoGrid } from "@/modules/gallery/components/PhotoGrid";
+import { SportBubbles } from "@/modules/sedes/components/SportBubbles";
+import { toBubble } from "@/modules/sedes/model";
+import { sedesOfSport, sedesOfSports } from "@/modules/sedes/sports";
 import { NowCard, nowKey, Panel } from "@/modules/sports/components/SportPanels";
 import { MedalChips } from "@/shared/components/competition/MedalChips";
 import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
@@ -92,7 +95,8 @@ export const DelegationProfileView = async ({
       medalSports: medalsBySportOfDelegation(delegation.id, all),
       rank: medalRankOf(delegation.id, all),
       sessionCount: listSessions({ delegationId: delegation.id }).length,
-      sports: vacio ? [] : sports,
+      // Los deportes salen de la intención de participación: existen sin contenido cargado.
+      sports,
     };
   };
   const porEtapa = Object.fromEntries(
@@ -128,13 +132,18 @@ export const DelegationProfileView = async ({
           className="size-7 text-ink-soft"
         />
       </span>
-      <Link
-        href={`/deportes/${sport.id}`}
-        className="min-w-0 flex-1 text-sm font-semibold text-ink hover:underline"
-      >
-        {sport.name}
-      </Link>
-      <span className="text-[13px] text-neutral-600">
+      <span className="flex min-w-0 flex-1 flex-col">
+        <Link
+          href={`/deportes/${sport.id}`}
+          className="text-sm font-semibold text-ink hover:underline"
+        >
+          {sport.name}
+        </Link>
+        <span className="text-[13px] text-neutral-600">
+          {sedesOfSport(sport.id).map((sede) => sede.name).join(" · ") || t("stages.pending")}
+        </span>
+      </span>
+      <span data-etapa-oculta="sin-contenido" className="text-[13px] text-neutral-600">
         {t("delegationPage.athletesIn", { count: athleteCount(sport.id) })}
       </span>
     </li>
@@ -202,7 +211,7 @@ export const DelegationProfileView = async ({
           }
           facts={[
             fact(t("entity.facts.medals"), (e) => de(e).medals.total),
-            fact(t("entity.facts.sports"), (e) => de(e).sports.length),
+            { label: t("entity.facts.sports"), value: sports.length },
             fact(t("entity.facts.athletes"), (e) => de(e).athletes.length),
             fact(t("entity.facts.sessions"), (e) => de(e).sessionCount),
           ]}
@@ -232,15 +241,18 @@ export const DelegationProfileView = async ({
       <div className="bg-surface-muted pt-10 pb-12 md:pt-14 md:pb-16">
         <Container>
           <Suspense fallback={null}>
+            <div data-etapa-oculta="sin-contenido">
             <FichaFilters
               scope={scope}
               data={snapshot}
               fields={["sport", "gender", "status"]}
             />
+            </div>
           </Suspense>
           {/* Con `order` el DOM sigue el orden de escritorio; unificarlo exige reescribir las dos columnas (pendiente). */}
           <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
+            {/* Sin contenido se oculta la columna de competencia y deportes y sedes ocupan el ancho. */}
+            <div data-etapa-oculta="sin-contenido" className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
               <div className="order-1 min-w-0 md:col-span-2 lg:order-none lg:col-span-1">
                 <Suspense
                   fallback={<div className="h-96 rounded-[22px] bg-surface" />}
@@ -281,14 +293,7 @@ export const DelegationProfileView = async ({
                   etapa === "sin-contenido" ? "vacio" : nowKey(scope, etapa)
                 }
                 vista={(etapa) =>
-                  etapa === "sin-contenido" ? (
-                    <Panel
-                      title={t("sportPage.now")}
-                      isEmpty
-                      emptyMessage={t("sportPage.nowEmpty")}
-                      className="order-2 lg:order-none"
-                    />
-                  ) : (
+                  etapa === "sin-contenido" ? null : (
                     <NowCard
                       filter={scope}
                       etapa={etapa}
@@ -304,6 +309,7 @@ export const DelegationProfileView = async ({
                 }
                 vista={(etapa) => {
                   const { medals, medalSports } = de(etapa);
+                  if (etapa === "sin-contenido") return null;
                   return (
                     <Panel
                       id="medallas"
@@ -345,7 +351,7 @@ export const DelegationProfileView = async ({
               />
 
               <PorEtapa
-                clave={(etapa) => (etapa === "sin-contenido" ? "vacio" : "ok")}
+                clave={() => "ok"}
                 vista={(etapa) => {
                   const lista = de(etapa).sports;
                   return (
@@ -374,12 +380,44 @@ export const DelegationProfileView = async ({
                 }}
               />
 
+              <PorEtapa
+                clave={() => "ok"}
+                vista={(etapa) => {
+                  const sedes = sedesOfSports(de(etapa).sports.map((sport) => sport.id));
+                  return (
+                    <Panel
+                      id="sedes"
+                      title={t("entity.delegation.venues")}
+                      isEmpty={sedes.length === 0}
+                      emptyMessage={t("entity.delegation.venuesEmpty")}
+                      className="order-6 lg:order-none"
+                    >
+                      <ul className="flex list-none flex-col">
+                        {sedes.map(({ sede, sports: own }) => (
+                          <li key={sede.slug} className="flex flex-col gap-2 border-t border-border py-3 first:border-t-0 first:pt-0">
+                            <span className="flex flex-col">
+                              <Link href={`/sedes/${sede.slug}`} className="text-sm font-semibold text-ink hover:underline">
+                                {sede.name}
+                              </Link>
+                              <span className="text-[13px] text-neutral-600">
+                                {t(`venues.levelOne.${sede.level}`)} · {own.map((sport) => sport.name).join(", ")}
+                              </span>
+                            </span>
+                            <SportBubbles sports={own.map(toBubble)} name={sede.name} />
+                          </li>
+                        ))}
+                      </ul>
+                    </Panel>
+                  );
+                }}
+              />
+
               <Panel
                 id="certificados"
                 title={t("entity.delegation.letters")}
                 isEmpty={letters.length === 0}
                 emptyMessage={t("entity.delegation.lettersEmpty")}
-                className="order-6 lg:order-none"
+                className="order-7 lg:order-none"
               >
                 <IntentLetters letters={letters} />
                 <p className="text-xs text-neutral-600">

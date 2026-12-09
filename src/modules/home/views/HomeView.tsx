@@ -3,6 +3,7 @@ import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { GallerySection } from "../components/GallerySection";
 import { HeroFlagMarquee } from "../components/HeroFlagMarquee";
 import { HomeCountdown, HoyEnLosJuegos } from "../components/HomeEtapa";
+import { buildHeroAlts } from "../components/HeroCopy";
 import { HeroLayers } from "../components/HeroLayers";
 import { MainAccessSection } from "../components/MainAccessSection";
 import { NewsSection } from "../components/NewsSection";
@@ -35,6 +36,7 @@ export const HomeView = async () => {
             deportes: t("home.hero.sports"),
             subtitulo: t("home.hero.subtitle"),
           }}
+          etapaAlts={buildHeroAlts(t)}
           mascotLabel={t("home.hero.mascot")}
         >
           <HeroFlagMarquee />

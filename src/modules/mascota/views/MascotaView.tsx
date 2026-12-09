@@ -62,10 +62,10 @@ export const MascotaView = async () => {
                 `quality={90}` porque es línea negra fina sobre plano de color y a 75
                 el reencodeado le deja halos en el contorno. */}
             <Image
-              src="/images/naki-arquero.png"
+              src="/images/naki/arco.webp"
               alt="Naki, el personaje oficial de los Juegos Córdoba–Sucre 2027: una garza Agamí con gorra, camiseta y tenis, que tensa un arco frente a una diana de tiro con arco."
-              width={1343}
-              height={1171}
+              width={900}
+              height={900}
               sizes="(min-width: 1024px) 640px, 85vw"
               quality={90}
               className="mx-auto h-auto w-full max-w-sm lg:-my-10 lg:max-w-none lg:scale-[1.19]"

@@ -19,9 +19,7 @@ import type { Sport } from "@/modules/competition/types";
 import { SportLinks } from "@/modules/documents/components/SportLinks";
 import { sedesOfSport } from "@/modules/sedes/sports";
 import { buildSportEntries } from "@/modules/documents/sportsCatalog";
-import { EmptyState } from "@/shared/components/EmptyState";
 import { PorEtapa } from "@/shared/components/etapa/PorEtapa";
-import { SoloEn } from "@/shared/components/etapa/SoloEn";
 import { PageHero } from "@/shared/components/PageHero";
 import { SportDescription } from "@/modules/sports/components/SportDescription";
 import { ProfileIntro } from "@/shared/components/entity/ProfileIntro";
@@ -33,6 +31,7 @@ import {
   nowKey,
   SportMedals,
   SportModalities,
+  SportDelegations,
   SportRules,
   SportSedes,
 } from "../components/SportPanels";
@@ -78,7 +77,12 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
   const facts = [
     {
       label: t("entity.facts.dates"),
-      value: range ? formatDateRange(locale, range) : t("stages.pending"),
+      value: range ? (
+        <>
+          <span data-etapa-oculta="sin-contenido">{formatDateRange(locale, range)}</span>
+          <span data-etapa-oculta="antes en-juego despues">{t("stages.pending")}</span>
+        </>
+      ) : t("stages.pending"),
     },
     {
       label: t("entity.facts.modalities"),
@@ -92,21 +96,14 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
 
   return (
     <>
-      {/* Sin contenido solo queda el título; el resto de la ficha se oculta. */}
-      <SoloEn etapas={["sin-contenido"]}>
-        <PageHero crumbs={crumbs} title={sport.name} />
-        <Container className="pt-10 pb-20">
-          <EmptyState message={t("sportPage.pending")} />
-        </Container>
-      </SoloEn>
-      <div data-etapa-oculta="sin-contenido" className="contents">
+      {/* Sin contenido se ve lo que existe antes de competir (sedes, delegaciones, reglas); lo de competencia se oculta. */}
+      <div className="contents">
         <PageHero
           crumbs={crumbs}
           title={sport.name}
           description={[
             t(sport.kind === "team" ? "sports.team" : "sports.individual"),
             sport.paralympic && t("sports.paralympic"),
-            range && formatDateRange(locale, range),
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -148,16 +145,18 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
         <div className="bg-surface-faint pt-10 pb-8 md:pt-14">
           <Container>
             <Suspense fallback={null}>
+              <div data-etapa-oculta="sin-contenido">
               <ScopedFilters
                 scope={scope}
                 data={snapshot}
                 fields={["event", "gender", "round", "delegation", "status"]}
                 porEtapa
               />
+              </div>
             </Suspense>
             <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
               <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
-                <div className="order-1 min-w-0 md:col-span-2 lg:order-none lg:col-span-1">
+                <div data-etapa-oculta="sin-contenido" className="order-1 min-w-0 md:col-span-2 lg:order-none lg:col-span-1">
                   <Suspense
                     fallback={<div className="h-96 rounded-[22px] bg-surface" />}
                   >
@@ -179,13 +178,23 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
               <div className="contents lg:flex lg:flex-col lg:gap-7">
                 <PorEtapa
                   clave={(etapa) => nowKey(scope, etapa)}
-                  vista={(etapa) => <NowCard filter={scope} etapa={etapa} className="order-2 lg:order-none" />}
+                  vista={(etapa) => (
+                    <div data-etapa-oculta="sin-contenido" className="contents">
+                      <NowCard filter={scope} etapa={etapa} className="order-2 lg:order-none" />
+                    </div>
+                  )}
                 />
                 <PorEtapa
                   clave={(etapa) => medalsKey(sport.id, etapa)}
                   vista={(etapa) => (
-                    <SportMedals sportId={sport.id} etapa={etapa} className="order-4 md:order-3 lg:order-none" />
+                    <div data-etapa-oculta="sin-contenido" className="contents">
+                      <SportMedals sportId={sport.id} etapa={etapa} className="order-4 md:order-3 lg:order-none" />
+                    </div>
                   )}
+                />
+                <SportDelegations
+                  sportId={sport.id}
+                  className="order-5 md:col-span-2 lg:order-none lg:col-span-1"
                 />
                 <SportModalities
                   sportId={sport.id}
@@ -201,6 +210,7 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
         </div>
 
         <section
+          data-etapa-oculta="sin-contenido"
           aria-labelledby="deporte-galeria"
           className="bg-surface py-8"
         >

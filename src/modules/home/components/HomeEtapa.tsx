@@ -13,7 +13,6 @@ import { SessionStatusLabel } from "@/shared/components/competition/SessionStatu
 
 // Copys de las dos piezas propuestas; pasan al diccionario cuando se aprueben.
 const COPY = {
-  proposal: "Propuesta de diseño",
   countdown: "Cuenta regresiva",
   countdownTitle: (n: number) => `Faltan ${n} días para la inauguración`,
   opening: "Inauguración",
@@ -28,10 +27,11 @@ const COPY = {
 const SESSIONS_SHOWN = 4;
 const LEADERS_SHOWN = 3;
 
-const BADGE = "rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-neutral-600";
 // Título y enlace en una fila; en móvil el enlace baja si no cabe. Cebra: filas pares en gris sutil.
+// Las dos listas llevan borde y se estiran al alto de la fila; las filas reparten el sobrante.
 const HEAD = "flex flex-wrap items-center justify-between gap-x-3";
-const ROW = "flex min-h-14 items-center gap-3 bg-surface px-4 py-2 even:bg-surface-muted";
+const ROW = "flex min-h-14 flex-1 items-center gap-3 bg-surface px-4 py-2 even:bg-surface-muted";
+const LIST = "flex flex-1 flex-col overflow-hidden rounded-2xl border border-border-soft";
 const LINK = "inline-flex min-h-11 items-center text-sm font-extrabold text-brand-primary hover:underline";
 
 /** Cuenta regresiva a la inauguración. PROPUESTA: solo se pinta antes del arranque. */
@@ -51,10 +51,6 @@ export const HomeCountdown = async () => {
             <p className="text-base text-ink-soft">
               {COPY.opening}: <strong className="font-bold text-ink">{COPY.tbc}</strong>
             </p>
-            <span className="flex flex-wrap items-center gap-2">
-              <span className={BADGE}>{COPY.proposal}</span>
-              <span className={BADGE}>{t("medals.exampleData")}</span>
-            </span>
           </div>
           <span
             aria-hidden
@@ -81,7 +77,8 @@ export const HoyEnLosJuegos = async () => {
   return (
     <section aria-labelledby="home-hoy" className="bg-surface pt-10">
       <Container>
-        <div className="flex flex-col gap-6 px-6 py-6 md:px-8">
+        {/* En desktop el Container ya da el margen lateral: sin px ni pb alinea con las secciones vecinas (DC-277). */}
+        <div className="flex flex-col gap-6 px-6 py-6 md:px-8 lg:px-0 lg:pb-0">
           <h2 id="home-hoy" className="text-2xl leading-8 font-extrabold text-ink">
             {COPY.today}
           </h2>
@@ -94,13 +91,12 @@ export const HoyEnLosJuegos = async () => {
                   {COPY.allCalendar}
                 </Link>
               </div>
-              <ul className="flex flex-col overflow-hidden rounded-2xl">
+              <ul className={LIST}>
                 {sessions.map((session) => {
                   const event = datos.getEvent(session.eventId);
                   const sport = event && datos.getSport(event.sportId);
                   return (
                     <li key={session.id} className={ROW}>
-                      <span className="w-12 flex-none text-sm font-extrabold text-ink tabular-nums">{session.time}</span>
                       <span className="min-w-0 flex-1">
                         <Link
                           href={`/resultados/${session.eventId}`}
@@ -126,7 +122,7 @@ export const HoyEnLosJuegos = async () => {
                   {COPY.allMedals}
                 </Link>
               </div>
-              <ol className="flex flex-col overflow-hidden rounded-2xl">
+              <ol className={LIST}>
                 {leaders.map((row, index) => {
                   const delegation = datos.getDelegation(row.delegationId);
                   return (

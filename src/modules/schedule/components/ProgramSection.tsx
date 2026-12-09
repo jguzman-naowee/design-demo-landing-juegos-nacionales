@@ -1,4 +1,6 @@
 import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { Fragment, type ReactNode } from "react";
 import { Container } from "@/components/UX-UI/Container";
 import { SportPictogram } from "@/components/UX-UI/SportIcon/SportPictogram";
 import { TABLE_HEAD_CELL } from "@/components/UX-UI/table";
@@ -17,7 +19,18 @@ const formatDate = (locale: string, date: string) =>
     .format(new Date(`${date}T00:00:00Z`))
     .replace(".", "");
 
-/** Programa deportivo: hitos de apertura y cierre, y una fila por deporte. */
+const LINK = "hover:text-brand-primary hover:underline";
+
+/** Lista separada por comas; cada elemento con perfil va enlazado. */
+const linkList = (items: { key: string; name: string; href?: string }[]): ReactNode =>
+  items.map((it, i) => (
+    <Fragment key={it.key}>
+      {i > 0 && ", "}
+      {it.href ? <Link href={it.href} className={LINK}>{it.name}</Link> : it.name}
+    </Fragment>
+  ));
+
+/** Programa deportivo: hitos de apertura y cierre, y una fila por deporte. Deporte, escenario y sede llevan a su perfil. */
 export const ProgramSection = async () => {
   const t = await getT();
   const locale = await getLocale();
@@ -43,14 +56,16 @@ export const ProgramSection = async () => {
               <dt className="text-xs font-bold tracking-label text-neutral-600 uppercase">
                 {t(`program.${m.id}`)}
               </dt>
-              <dd
-                className={cn(
-                  "text-xl font-bold",
-                  m.date ? "text-ink" : "text-ink-muted",
-                )}
-              >
-                {m.date ? formatDate(locale, m.date) : pending}
-              </dd>
+              {m.date && m.sample ? (
+                <>
+                  <dd data-etapa-solo="sin-contenido" className="text-xl font-bold text-ink-muted">{pending}</dd>
+                  <dd data-etapa-solo="antes en-juego despues" className="text-xl font-bold text-ink">{formatDate(locale, m.date)}</dd>
+                </>
+              ) : (
+                <dd className={cn("text-xl font-bold", m.date ? "text-ink" : "text-ink-muted")}>
+                  {m.date ? formatDate(locale, m.date) : pending}
+                </dd>
+              )}
             </div>
           ))}
         </dl>
@@ -74,9 +89,9 @@ export const ProgramSection = async () => {
                         className="size-8 flex-none text-ink-soft"
                       />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="text-sm font-bold text-ink">
+                        <Link href={`/deportes/${row.sportId}`} className={cn("text-sm font-bold text-ink", LINK)}>
                           {row.name}
-                        </span>
+                        </Link>
                         <span className="text-xs text-ink-soft">
                           {row.modalities.join(", ")}
                         </span>
@@ -110,8 +125,8 @@ export const ProgramSection = async () => {
                               ? `${formatDate(locale, row.congresillo.date)}${row.congresillo.time ? ` · ${row.congresillo.time}` : ""}`
                               : "",
                           ],
-                          ["venue", row.venues.join(", ")],
-                          ["sede", row.sedes.join(", ")],
+                          ["venue", row.venues.length ? linkList(row.venues.map((v) => ({ key: v.id, name: v.name, href: v.href }))) : ""],
+                          ["sede", row.sedes.length ? linkList(row.sedes.map((s) => ({ key: s.slug, name: s.name, href: `/sedes/${s.slug}` }))) : ""],
                         ] as const
                       ).map(([col, value]) => (
                         <div key={col}>
@@ -175,7 +190,7 @@ export const ProgramSection = async () => {
                             name={row.name}
                             className="size-8 flex-none text-ink-soft"
                           />
-                          {row.name}
+                          <Link href={`/deportes/${row.sportId}`} className={LINK}>{row.name}</Link>
                         </span>
                       </th>
                       <td className="px-4 py-3.5 text-ink-soft">
@@ -209,7 +224,7 @@ export const ProgramSection = async () => {
                           !row.venues.length && "text-ink-muted",
                         )}
                       >
-                        {row.venues.join(", ") || pending}
+                        {row.venues.length ? linkList(row.venues.map((v) => ({ key: v.id, name: v.name, href: v.href }))) : pending}
                       </td>
                       <td
                         className={cn(
@@ -217,7 +232,7 @@ export const ProgramSection = async () => {
                           !row.sedes.length && "text-ink-muted",
                         )}
                       >
-                        {row.sedes.join(", ") || pending}
+                        {row.sedes.length ? linkList(row.sedes.map((s) => ({ key: s.slug, name: s.name, href: `/sedes/${s.slug}` }))) : pending}
                       </td>
                     </tr>
                   ))}

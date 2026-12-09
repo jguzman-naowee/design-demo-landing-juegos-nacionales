@@ -1,6 +1,8 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { type ReactNode, useRef, useState } from "react";
 import type { TranslationKey } from "@/i18n/dictionary";
 import { useLocale, useT } from "@/i18n/LocaleProvider";
@@ -291,18 +293,37 @@ export const ScheduleMonth = ({
                   <ul className="flex flex-col gap-2">
                     {dayEvents.map((e) => (
                       <li key={e.id} className="flex items-start gap-2.5">
-                        {e.time && (
-                          <span className="w-12 flex-none pt-0.5 text-sm font-bold text-neutral-600">
-                            {e.time}
+                        {/* Sin horas (DC-319): a la izquierda va la bandera de la sede (DC-322). */}
+                        {e.sede && (
+                          <span className="relative mt-0.5 flex h-5 w-7.5 flex-none items-center justify-center overflow-hidden rounded-[3px] bg-surface-muted text-[10px] font-bold text-ink-soft ring-1 ring-border-soft">
+                            {e.sede.initials}
+                            {e.sede.hasFlag !== false && (
+                              <Image src={`/images/sedes/${e.sede.slug}.png`} alt="" width={60} height={40} className="absolute inset-0 size-full object-cover" />
+                            )}
                           </span>
                         )}
                         <span className="flex min-w-0 flex-col gap-0.5">
-                          <span className="text-sm font-bold text-ink">
-                            {e.title}
-                          </span>
-                          <span className="text-xs text-neutral-600">
-                            {e.meta}
-                          </span>
+                          {e.sportHref ? (
+                            <Link href={e.sportHref} className="text-sm font-bold text-ink hover:text-brand-primary hover:underline">
+                              {e.title}
+                            </Link>
+                          ) : (
+                            <span className="text-sm font-bold text-ink">{e.title}</span>
+                          )}
+                          {e.sede ? (
+                            <span className="text-xs text-neutral-600">
+                              <Link href={`/sedes/${e.sede.slug}`} className="hover:text-brand-primary hover:underline">{e.sede.name}</Link>
+                              {(e.rounds ?? []).map((r) => (
+                                <span key={r.label}>
+                                  {" · "}
+                                  <Link href={r.href} className="hover:text-brand-primary hover:underline">{r.label}</Link>
+                                </span>
+                              ))}
+                              {e.medals && ` · ${t("schedule.ev.medals")}`}
+                            </span>
+                          ) : (
+                            <span className="text-xs text-neutral-600">{e.meta}</span>
+                          )}
                         </span>
                       </li>
                     ))}

@@ -25,7 +25,7 @@ export const GallerySection = async () => {
   const { items } = await content.listPhotos({ limit: SLIDE_LIMIT });
 
   return (
-    <section aria-labelledby="galeria" className="bg-surface py-8">
+    <section aria-labelledby="galeria" data-etapa-oculta="sin-contenido" className="bg-surface py-8">
       <Container className="flex flex-wrap items-center justify-between gap-10">
         <div className="flex flex-col gap-0">
           <h2
@@ -53,20 +53,13 @@ export const GallerySection = async () => {
         </SoloEn>
       </Container>
 
-      {/* Encabezado y cuerpo separados: sin fotos se conserva el título y solo se
-          reemplaza esto. */}
+      {/* En `sin-contenido` la sección se oculta entera (DC-275); en otra etapa sin fotos se conserva el título. */}
       {items.length === 0 ? (
         <Container className="mt-14">
           <EmptyState message={t("home.gallery.empty")} />
         </Container>
       ) : (
         <>
-          {/* Regla 6 del CLAUDE.md, con su excepción: en `sin-contenido` no hay fotos de relleno. */}
-          <SoloEn etapas={["sin-contenido"]}>
-            <Container className="mt-14">
-              <EmptyState message={t("home.gallery.empty")} />
-            </Container>
-          </SoloEn>
           <SoloEn etapas={CON_CONTENIDO}>
             {/* A sangre: el carrusel se corta contra el borde del viewport para que se
                vea que hay más contenido a los lados. */}

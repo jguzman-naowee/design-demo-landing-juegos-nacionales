@@ -1,6 +1,7 @@
 import { diaDeEtapa, type Etapa } from "@/modules/competition/etapa";
 import { competition } from "@/modules/competition/queries";
 import type { CompetitionEvent, SessionStatus } from "@/modules/competition/types";
+import { venueHref } from "@/modules/sedes/links";
 
 /** Una competencia de la jornada, plana y sin resultados: es lo que viaja al navegador. */
 export interface DayProgramItem {
@@ -16,6 +17,8 @@ export interface DayProgramItem {
   category: string;
   round: string;
   venueName: string;
+  /** Perfil del escenario, si tiene. */
+  venueHref?: string;
   status: SessionStatus;
 }
 
@@ -50,6 +53,7 @@ export const buildDayProgram = (): DayProgramData => {
         category: event.category,
         round: session.round,
         venueName: competition.getVenue(session.venueId)?.name ?? session.venueId,
+        venueHref: venueHref(competition.getVenue(session.venueId)),
         status: session.status,
       },
     ];

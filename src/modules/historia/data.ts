@@ -312,7 +312,7 @@ export const MILESTONE_IMAGES: Record<string, MilestoneImage> = {
   },
   // Naki saludando y no con el arco: el cierre de la página, justo debajo, ya usa esa pose.
   "hito-2027": {
-    src: "/images/hero/pajaro-saludo.webp",
+    src: "/images/hero/naki-home.webp",
     alt: "Naki, el personaje oficial de los Juegos Córdoba–Sucre 2027: una garza Agamí con gorra y camiseta que saluda con el ala.",
     ready: true,
     cutout: true,

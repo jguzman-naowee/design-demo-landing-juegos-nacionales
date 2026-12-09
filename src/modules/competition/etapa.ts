@@ -26,8 +26,11 @@ const sumarDias = (fecha: string, dias: number): string => {
 };
 
 /** «Hoy» de cada etapa, un solo reloj para cronograma, voluntarios y competencia. */
+// Sin contenido es el sitio de hoy: su «hoy» es la fecha real en Colombia (UTC-5).
+export const hoyReal = () => new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10);
+
 export const hoyDeEtapa = (etapa: Etapa): string =>
-  etapa === "sin-contenido" ? sumarDias(FINAL_START_DATE, -340)
+  etapa === "sin-contenido" ? hoyReal()
   : etapa === "antes" ? sumarDias(FINAL_START_DATE, -30)
   : etapa === "en-juego" ? sumarDias(FINAL_START_DATE, CURRENT_DAY - 1)
   : sumarDias(FINAL_START_DATE, FINAL_DAYS + 6);

@@ -755,11 +755,14 @@
     }
   }
 
-  /* DC-260: en móvil Naki baja hasta que el borde de la portada corte sus patas (~92% de su alto),
-     sin escalarla. 70cqh − 0.292·ancho del escenario sale de su caja (top 23%, w 33.3%). */
-  @media (width < 40rem) {
+  /* El busto de Naki nace del borde inferior de la portada y lo rebasa 3 % para no dejar hueco
+     con el parallax: (1 − arranque)·alto + 3 − 0,7224·alto del escenario (caja: top 20 %, w 40 %). */
+  .hero-mascot-low {
+    translate: 0 calc(68cqh - 0.4064 * max(100cqw, 177.78cqh));
+  }
+  @media (max-width: 1023px) {
     .hero-mascot-low {
-      translate: 0 calc(70cqh - 0.292 * max(100cqw, 177.78cqh));
+      translate: 0 calc(73cqh - 0.4064 * max(100cqw, 177.78cqh));
     }
   }
 

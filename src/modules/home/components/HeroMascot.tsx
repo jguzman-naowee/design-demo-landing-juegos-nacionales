@@ -7,8 +7,6 @@ import { cn } from "@/lib/utils";
 type Pose = "base" | "guino" | "saludo";
 type Gesture = Exclude<Pose, "base">;
 
-const POSES: Pose[] = ["base", "guino", "saludo"];
-
 /** Guion en bucle: [pose, milisegundos en ella]. Vuelve siempre a la base entre gestos. */
 const SCRIPT: [Pose, number][] = [
   ["base", 3400],
@@ -75,7 +73,6 @@ type HeroMascotProps = {
  * vive en `morph` (Web Animations, fuera del ciclo de React).
  */
 export const HeroMascot = ({ label, className, style }: HeroMascotProps) => {
-  const layers = useRef<Partial<Record<Pose, HTMLImageElement | null>>>({});
   const body = useRef<HTMLSpanElement>(null);
   const lean = useRef<HTMLSpanElement>(null);
   const current = useRef<Pose>("base");
@@ -88,12 +85,8 @@ export const HeroMascot = ({ label, className, style }: HeroMascotProps) => {
   const swap = useRef(0);
 
   /** Muestra una sola pose: las demás quedan a opacidad 0 en el mismo fotograma. */
-  const showOnly = (pose: Pose) => {
-    POSES.forEach((p) => {
-      const el = layers.current[p];
-      if (el) el.style.opacity = p === pose ? "1" : "0";
-    });
-  };
+  // El arte oficial es una sola imagen: no hay capas que alternar, el gesto lo da el movimiento.
+  const showOnly = (pose: Pose) => void pose;
 
   const morph = (to: Pose) => {
     const from = current.current;
@@ -127,8 +120,6 @@ export const HeroMascot = ({ label, className, style }: HeroMascotProps) => {
   };
 
   useEffect(() => {
-    // Decodificadas de antemano: si una pose tarda un fotograma en pintarse, el corte deja un hueco.
-    Object.values(layers.current).forEach((el) => el?.decode?.().catch(() => {}));
     // Con movimiento reducido no hay bucle; el clic sigue cambiando la pose.
     if (reducedMotion()) return;
     timer.current = window.setTimeout(runLoop, 2400);
@@ -166,24 +157,16 @@ export const HeroMascot = ({ label, className, style }: HeroMascotProps) => {
       <span className="mascot-breath block origin-bottom">
         <span ref={lean} className="block origin-bottom">
           <span ref={body} className="relative block origin-bottom">
-            {POSES.map((p) => (
-              <Image
-                key={p}
-                ref={(el) => {
-                  layers.current[p] = el;
-                }}
-                src={`/images/hero/pajaro-${p}.webp`}
-                alt=""
-                width={852}
-                height={1000}
-                priority={p === "base"}
-                loading={p === "base" ? undefined : "eager"}
-                quality={90}
-                sizes="(min-width: 1024px) 34vw, 60vw"
-                className={cn("h-auto w-full", p !== "base" && "absolute inset-0")}
-                style={{ opacity: p === "base" ? 1 : 0 }}
-              />
-            ))}
+            <Image
+              src="/images/hero/naki-home.webp"
+              alt=""
+              width={900}
+              height={1104}
+              priority
+              quality={90}
+              sizes="(min-width: 1024px) 34vw, 60vw"
+              className="h-auto w-full"
+            />
 
             {burst?.pose === "guino" && (
               <span

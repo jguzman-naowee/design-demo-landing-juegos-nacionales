@@ -1,6 +1,6 @@
 import { getSport } from "@/modules/competition/queries";
 import type { Sport } from "@/modules/competition/types";
-import { type Venue as Sede, VENUES } from "./data";
+import { type Venue as Sede, VENUE_LEVELS, VENUES } from "./data";
 
 /**
  * Deportes de cada sede según los manuales (Word de revisión, 01-dic-2026): ÚNICA fuente de las
@@ -31,9 +31,33 @@ export const SPORTS_OF_SEDE: Record<string, string[]> = {
   cali: ["ciclismo-pista", "natacion-clavados"],
 };
 
+/** Rama o variante que se juega en esa sede, cuando el catálogo agrupa varias (tabla del cliente, 07-dic-2026). */
+const NAME_AT_SEDE: Record<string, Record<string, string>> = {
+  monteria: {
+    "actividades-subacuaticas": "Actividades subacuáticas · distancias cortas",
+    futbol: "Fútbol 11 femenino",
+  },
+  sincelejo: { futbol: "Fútbol 11 masculino", sofbol: "Sóftbol femenino" },
+  lorica: { sofbol: "Sóftbol masculino" },
+  cerete: { gimnasia: "Gimnasia artística, rítmica y trampolín" },
+  covenas: { "actividades-subacuaticas": "Actividades subacuáticas · distancias largas" },
+};
+
 export const sportsOfSede = (slug: string): Sport[] =>
-  (SPORTS_OF_SEDE[slug] ?? []).flatMap((id) => getSport(id) ?? []);
+  (SPORTS_OF_SEDE[slug] ?? []).flatMap((id) => {
+    const sport = getSport(id);
+    if (!sport) return [];
+    const name = NAME_AT_SEDE[slug]?.[id];
+    return name ? { ...sport, name } : sport;
+  });
 
 /** Sedes donde se compite un deporte; vacío = «por confirmar». */
 export const sedesOfSport = (sportId: string): Sede[] =>
   VENUES.filter((sede) => SPORTS_OF_SEDE[sede.slug]?.includes(sportId));
+
+/** Sedes de una delegación según sus deportes, por nivel, con los deportes que juega en cada una. */
+export const sedesOfSports = (sportIds: string[]) =>
+  VENUES.flatMap((sede) => {
+    const sports = sportsOfSede(sede.slug).filter((sport) => sportIds.includes(sport.id));
+    return sports.length ? [{ sede, sports }] : [];
+  }).sort((a, b) => VENUE_LEVELS.indexOf(a.sede.level) - VENUE_LEVELS.indexOf(b.sede.level));

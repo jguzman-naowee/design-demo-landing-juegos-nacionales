@@ -4,6 +4,9 @@ import Image from "next/image";
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { MAIN_ACTION } from "@/components/layout/navigation";
+import { SoloEn } from "@/shared/components/etapa/SoloEn";
+import { routeHref } from "@/config/routes";
+import { HERO_ETAPAS, type HeroEtapaAlts } from "./HeroCopy";
 import { HeroMascot } from "./HeroMascot";
 
 type Layer = {
@@ -24,7 +27,7 @@ type Layer = {
 
 // El bloque de texto se diseñó en un lienzo 1920×1080 y se parte en tres capas; las cajas ya están en % del escenario.
 const LAYERS: Layer[] = [
-  { key: "pajaro", src: "/images/hero/pajaro-base.webp", width: 852, height: 1000, box: { left: 17.5, top: 23, width: 33.3 }, depth: 20, delay: 0.25, entrance: "left", float: 5.5 },
+  { key: "pajaro", src: "/images/hero/naki-home.webp", width: 900, height: 1104, box: { left: 14.15, top: 20, width: 40 }, depth: 20, delay: 0.25, entrance: "left", float: 5.5 },
   { key: "titulo", src: "/images/hero/titulo.webp", width: 1368, height: 212, box: { left: 44, top: 28.5, width: 35.9 }, depth: 12, delay: 0.55, entrance: "pop", float: 7 },
   { key: "deportes", src: "/images/hero/deportes.webp", width: 1105, height: 119, box: { left: 47.7, top: 38.9, width: 29 }, depth: 15, delay: 0.75, entrance: "rise", float: 6.2 },
   { key: "subtitulo", src: "/images/hero/subtitulo.webp", width: 1150, height: 344, box: { left: 47, top: 46.2, width: 30.2 }, depth: 9, delay: 0.95, entrance: "rise", float: 8 },
@@ -49,6 +52,8 @@ const LinkIf = ({ href, children }: { href?: string; children: ReactNode }) =>
 type HeroLayersProps = {
   /** Descripciones de las capas con texto; el fondo es decorativo. */
   alts: Record<"titulo" | "deportes" | "subtitulo", string>;
+  /** Descripciones de cada pieza por etapa; con `sin-contenido` se queda el arte original. */
+  etapaAlts: HeroEtapaAlts;
   /** Nombre accesible del botón de la mascota. */
   mascotLabel: string;
   children?: ReactNode;
@@ -61,7 +66,7 @@ type HeroLayersProps = {
  * El escenario replica el `object-cover` + `object-[50%_35%]` de la imagen que
  * reemplaza, así el recorte es el mismo en cada breakpoint.
  */
-export const HeroLayers = ({ alts, mascotLabel, children }: HeroLayersProps) => {
+export const HeroLayers = ({ alts, etapaAlts, mascotLabel, children }: HeroLayersProps) => {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -147,19 +152,39 @@ export const HeroLayers = ({ alts, mascotLabel, children }: HeroLayersProps) => 
                 style={pieceTiming(l)}
               />
             ) : (
-              <LinkIf href={l.key === "titulo" ? MAIN_ACTION.href : undefined}>
-                <Image
-                  src={l.src}
-                  alt={alts[l.key as keyof typeof alts]}
-                  width={l.width}
-                  height={l.height}
-                  priority
-                  quality={90}
-                  sizes="(min-width: 1024px) 40vw, 80vw"
-                  className={cn("hero-piece h-auto w-full", `hero-in-${l.entrance}`)}
-                  style={pieceTiming(l)}
-                />
-              </LinkIf>
+              <>
+                <SoloEn etapas={["sin-contenido"]}>
+                  <LinkIf href={l.key === "titulo" ? MAIN_ACTION.href : undefined}>
+                    <Image
+                      src={l.src}
+                      alt={alts[l.key as keyof typeof alts]}
+                      width={l.width}
+                      height={l.height}
+                      priority
+                      quality={90}
+                      sizes="(min-width: 1024px) 40vw, 80vw"
+                      className={cn("hero-piece h-auto w-full", `hero-in-${l.entrance}`)}
+                      style={pieceTiming(l)}
+                    />
+                  </LinkIf>
+                </SoloEn>
+                {HERO_ETAPAS.map((h) => (
+                  <SoloEn key={h.etapa} etapas={[h.etapa]}>
+                    <LinkIf href={l.key === "titulo" ? routeHref(h.to) : undefined}>
+                      <Image
+                        src={l.src.replace(".webp", `-${h.etapa}.webp`)}
+                        alt={etapaAlts[h.etapa][l.key as keyof typeof alts]}
+                        width={l.width}
+                        height={l.height}
+                        quality={90}
+                        sizes="(min-width: 1024px) 40vw, 80vw"
+                        className={cn("hero-piece h-auto w-full", `hero-in-${l.entrance}`)}
+                        style={pieceTiming(l)}
+                      />
+                    </LinkIf>
+                  </SoloEn>
+                ))}
+              </>
             )}
           </div>
         ))}

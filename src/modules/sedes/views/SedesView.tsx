@@ -68,10 +68,10 @@ export const SedesView = async () => {
                 {level === "alterna" && (
                   // Naki de fondo, suavizado: decorativo y detrás del contenido.
                   <Image
-                    src="/images/naki-arquero.png"
+                    src="/images/naki/arco.webp"
                     alt=""
-                    width={1343}
-                    height={1171}
+                    width={900}
+                    height={900}
                     className="pointer-events-none absolute -right-8 -bottom-10 w-72 opacity-[0.1] select-none md:w-96"
                   />
                 )}

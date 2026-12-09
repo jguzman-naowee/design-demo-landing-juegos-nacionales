@@ -8,7 +8,7 @@ import { buildMedalTable } from "@/modules/competition/medals";
 import type { Etapa } from "@/modules/competition/etapa";
 import { datosDe } from "@/modules/competition/porEtapa";
 import {
-  getAthlete, getDelegation, getEvent, getVenue, listEvents, listSessions, type SessionFilter,
+  getAthlete, getDelegation, getEvent, getVenue, listEvents, listSessions, registrationsOfEvent, type SessionFilter,
 } from "@/modules/competition/queries";
 import { genderSlugOf } from "@/modules/competition/selectors";
 import type { RankingEntry, Session } from "@/modules/competition/types";
@@ -218,13 +218,30 @@ export const SportSedes = async ({ sportId, className }: { sportId: string; clas
     ? []
     : [...new Set(listSessions({ sportId }).map((s) => s.venueId))].flatMap((id) => getVenue(id) ?? []);
   const single = venues.length === 1;
+  const sedes = sedesOfSport(sportId);
   return (
     <section id="sedes" aria-labelledby="sedes-title" className={cn("flex scroll-mt-24 flex-col gap-3", className)}>
       <h2 id="sedes-title" className="pl-1 text-xl font-extrabold text-ink">{t("sportPage.venuesTitle")}</h2>
-      {venues.length === 0 ? (
+      {sedes.length === 0 ? (
         <EmptyState message={t("entity.sport.venuesEmpty")} />
       ) : (
-        <ul className={cn("grid grid-cols-1 gap-4", !single && "sm:grid-cols-2")}>
+        // La sede sale de los manuales y existe antes de competir; los escenarios, de la programación.
+        <ul className="flex list-none flex-wrap gap-2">
+          {sedes.map((sede) => (
+            <li key={sede.slug}>
+              <Link
+                href={`/sedes/${sede.slug}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink hover:border-brand-primary"
+              >
+                {sede.name}
+                <span className="text-xs font-normal text-neutral-600">{t(`venues.levelOne.${sede.level}`)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {venues.length > 0 && (
+        <ul data-etapa-oculta="sin-contenido" className={cn("grid grid-cols-1 gap-4", !single && "sm:grid-cols-2")}>
           {venues.map((venue) => (
             <li key={venue.id}>
               <EscenarioCard
@@ -237,5 +254,30 @@ export const SportSedes = async ({ sportId, className }: { sportId: string; clas
         </ul>
       )}
     </section>
+  );
+};
+
+/** Delegaciones inscritas en el deporte (intención de participación): existen antes de competir. */
+export const SportDelegations = async ({ sportId, className }: { sportId: string; className?: string }) => {
+  const t = await getT();
+  const ids = new Set(listEvents({ sportId }).flatMap((e) => registrationsOfEvent(e.id)).map((r) => r.delegationId));
+  const delegations = [...ids].flatMap((id) => getDelegation(id) ?? []).sort((a, b) => a.name.localeCompare(b.name, "es"));
+  return (
+    <Panel
+      id="delegaciones"
+      title={t("sportPage.delegationsTitle")}
+      isEmpty={delegations.length === 0}
+      emptyMessage={t("sportPage.delegationsEmpty")}
+      className={className}
+    >
+      <ul className="flex list-none flex-col">
+        {delegations.map((d) => (
+          <li key={d.id} className="flex min-h-11 items-center gap-3 border-t border-border py-1.5 first:border-t-0">
+            <Flag url={d.flagUrl} width={28} />
+            <Link href={`/delegaciones/${d.id}`} className="text-sm font-semibold text-ink hover:underline">{d.name}</Link>
+          </li>
+        ))}
+      </ul>
+    </Panel>
   );
 };

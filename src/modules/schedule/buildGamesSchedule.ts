@@ -13,13 +13,11 @@ import {
   type SchedulePending,
   type SchedulePhase,
 } from "./gamesSchedule";
-import { INSCRIPTION_STAGES, type InscriptionStage } from "./inscriptionCalendar";
+import { INSCRIPTION_STAGES } from "./inscriptionCalendar";
 import { CONGRESILLOS, MILESTONES } from "./program";
 
 type T = ReturnType<typeof getTranslations>;
 
-// PROVISIONAL: la intención de participación no tiene fase previa de la que colgar su apertura.
-const CYCLE_START = "2025-07-01";
 const REMINDER_DAYS = 3;
 const REMINDER_STAGE: TranslationKey = "schedule.row.numeric";
 
@@ -29,20 +27,6 @@ const UNDATED: { id: string; title: TranslationKey; kind: SchedulePending["kind"
   { id: "trainings", title: "schedule.pending.trainings", kind: "activity" },
   { id: "accreditation", title: "schedule.pending.accreditation", kind: "activity" },
 ];
-
-/**
- * Apertura = día siguiente al cierre de la fase previa de la misma rama
- * (Nacionales o Paranacionales); una fase sin rama es previa de ambas.
- */
-const previousClose = (stages: InscriptionStage[], i: number) => {
-  const stage = stages[i];
-  for (let j = i - 1; j >= 0; j -= 1) {
-    const prev = stages[j];
-    if (!prev.group || !stage.group) return prev.closesOn;
-    if (prev.group !== stage.group && prev.label === stage.label) return prev.closesOn;
-  }
-  return undefined;
-};
 
 const FAMILY: Partial<Record<TranslationKey, PhaseFamily>> = {
   "schedule.row.intent": "intent",
@@ -58,7 +42,6 @@ const TRACK_SHORT: Partial<Record<TranslationKey, TranslationKey>> = {
 
 const buildPhases = (t: T): SchedulePhase[] =>
   INSCRIPTION_STAGES.map((stage, i) => {
-    const prev = previousClose(INSCRIPTION_STAGES, i);
     const short = stage.group ? TRACK_SHORT[stage.label] : undefined;
     return {
       id: `phase-${i}`,
@@ -66,8 +49,8 @@ const buildPhases = (t: T): SchedulePhase[] =>
       title: t(stage.group ?? stage.label),
       track: stage.group ? t(stage.label) : undefined,
       trackShort: short ? t(short) : undefined,
-      start: prev ? addDays(prev, 1) : CYCLE_START,
-      startTbc: true,
+      start: stage.opensOn,
+      startTbc: false,
       end: stage.closesOn,
     };
   });
@@ -139,11 +122,12 @@ const buildVolunteers = (t: T): { phase: SchedulePhase; events: ScheduleEvent[] 
   return { phase, events };
 };
 
-const sedeOf = (venueId: string) => {
+const sedeDe = (venueId: string) => {
   const venue = getVenue(venueId);
   // Sin `sedeId` el modelo de competencia asume Bogotá (igual que `program.ts`).
-  return SEDES.find((s) => s.slug === (venue?.sedeId ?? "bogota-dc"))?.name;
+  return SEDES.find((s) => s.slug === (venue?.sedeId ?? "bogota-dc"));
 };
+const sedeOf = (venueId: string) => sedeDe(venueId)?.name;
 
 const isMedalFinal = (s: Session) => s.round === "Final" && Boolean(getEvent(s.eventId)?.awardsMedals);
 
@@ -177,6 +161,9 @@ const buildCompetitions = (t: T) => {
       const day = sessions.filter((s) => s.date === date);
       const final = day.some(isMedalFinal);
       const rounds = [...new Set(day.map((s) => s.round))].join(", ");
+      const sede = sedeDe(day[0].venueId);
+      // Cada ronda lleva a la primera prueba que la juega ese día.
+      const roundLinks = [...new Map(day.map((s) => [s.round, { label: s.round, href: `/resultados/${s.eventId}` }])).values()];
       events.push({
         id: `day-${sportId}-${date}`,
         kind: final ? "final" : "session",
@@ -185,6 +172,10 @@ const buildCompetitions = (t: T) => {
         title: sport.name,
         short: sport.name,
         meta: [place, rounds, final ? t("schedule.ev.medals") : ""].filter(Boolean).join(" · "),
+        sportHref: `/deportes/${sportId}`,
+        sede: sede && { slug: sede.slug, name: sede.name, initials: sede.initials, hasFlag: sede.hasFlag },
+        rounds: roundLinks,
+        medals: final,
       });
     }
   }
@@ -201,7 +192,8 @@ const buildPending = (t: T, competitions: ScheduleCompetition[], events: Schedul
     pending.push({ id: "comp-para", title: t("schedule.pending.paraComp"), kind: "competition" });
   }
   for (const m of MILESTONES) {
-    if (m.date) {
+    // Una fecha de ejemplo solo vale si hay final cargada; en «sin-contenido» sigue por confirmar.
+    if (m.date && (!m.sample || competitions.length)) {
       events.push({
         id: `ceremony-${m.id}`,
         kind: "ceremony",
