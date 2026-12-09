@@ -733,6 +733,8 @@
   /* Portada por capas: el escenario 16:9 copia el `object-cover` de la imagen original. */
   .hero-layers {
     container-type: size;
+    /* Cubre hasta 2,5:1; más ancho, la composición deja de crecer y se centra: si no, el alto fijo corta a Naki. */
+    --stage-w: min(max(100cqw, 177.78cqh), 250cqh);
     --mx: 0;
     --my: 0;
   }
@@ -743,7 +745,7 @@
     position: absolute;
     top: 35%;
     left: 50%;
-    width: max(100cqw, calc(100cqh * 16 / 9));
+    width: var(--stage-w);
     aspect-ratio: 16 / 9;
     transform: translate(-50%, -35%);
   }
@@ -758,11 +760,11 @@
   /* El busto de Naki nace del borde inferior de la portada y lo rebasa 3 % para no dejar hueco
      con el parallax: (1 − arranque)·alto + 3 − 0,7224·alto del escenario (caja: top 20 %, w 40 %). */
   .hero-mascot-low {
-    translate: 0 calc(68cqh - 0.4064 * max(100cqw, 177.78cqh));
+    translate: 0 calc(68cqh - 0.4064 * var(--stage-w));
   }
   @media (max-width: 1023px) {
     .hero-mascot-low {
-      translate: 0 calc(73cqh - 0.4064 * max(100cqw, 177.78cqh));
+      translate: 0 calc(73cqh - 0.4064 * var(--stage-w));
     }
   }
 
