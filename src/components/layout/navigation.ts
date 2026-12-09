@@ -28,13 +28,12 @@ export interface NavItem {
   ocultaEn?: readonly Etapa[];
 }
 
-// Sin contenido cargado se esconde lo que quedaría vacío; antes del arranque no hay medallas que mostrar.
+// Sin contenido cargado se esconde lo que quedaría vacío (deportes y delegaciones se conocen desde antes);
+// antes del arranque no hay medallas que mostrar.
 const OCULTA_EN: Partial<Record<RouteId, readonly Etapa[]>> = {
   scheduleResults: ["sin-contenido"],
   medals: ["sin-contenido", "antes"],
-  sports: ["sin-contenido"],
   athletes: ["sin-contenido"],
-  delegations: ["sin-contenido"],
   venues: ["sin-contenido"],
   news: ["sin-contenido"],
 };
@@ -58,12 +57,11 @@ export const NAV_ITEMS: NavItem[] = [
     "enrollmentSchedule",
     "history",
     "venues",
-    "delegations",
     "documentation",
     "mascot",
   ]),
   // Cada entrada lleva subtítulo (`hintKey`): son las secciones de datos en vivo.
-  group("competition", "nav.competition", ["scheduleResults", "medals", "sports", "athletes"]),
+  group("competition", "nav.competition", ["scheduleResults", "medals", "sports", "athletes", "delegations"]),
   { id: "news", labelKey: "nav.news", entry: entry("news"), ocultaEn: OCULTA_EN.news },
   { id: "volunteers", labelKey: "nav.volunteers", entry: entry("volunteers") },
   // El Directorio va primero, para orientar hacia la organización antes que al soporte.
