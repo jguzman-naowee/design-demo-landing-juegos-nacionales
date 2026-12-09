@@ -13,6 +13,7 @@ import { SessionStatusLabel } from "@/shared/components/competition/SessionStatu
 
 // Copys de las dos piezas propuestas; pasan al diccionario cuando se aprueben.
 const COPY = {
+  proposal: "Propuesta de diseño",
   countdown: "Cuenta regresiva",
   countdownTitle: (n: number) => `Faltan ${n} días para la inauguración`,
   opening: "Inauguración",
@@ -27,6 +28,7 @@ const COPY = {
 const SESSIONS_SHOWN = 4;
 const LEADERS_SHOWN = 3;
 
+const BADGE = "rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-neutral-600";
 // Título y enlace en una fila; en móvil el enlace baja si no cabe. Cebra: filas pares en gris sutil.
 // Las dos listas llevan borde y se estiran al alto de la fila; las filas reparten el sobrante.
 const HEAD = "flex flex-wrap items-center justify-between gap-x-3";
@@ -51,6 +53,10 @@ export const HomeCountdown = async () => {
             <p className="text-base text-ink-soft">
               {COPY.opening}: <strong className="font-bold text-ink">{COPY.tbc}</strong>
             </p>
+            <span className="flex flex-wrap items-center gap-2">
+              <span className={BADGE}>{COPY.proposal}</span>
+              <span className={BADGE}>{t("medals.exampleData")}</span>
+            </span>
           </div>
           <span
             aria-hidden
