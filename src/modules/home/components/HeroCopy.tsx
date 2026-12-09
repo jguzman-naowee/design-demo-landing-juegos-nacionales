@@ -5,11 +5,12 @@ type Translate = (key: TranslationKey) => string;
 type Piece = "titulo" | "deportes" | "subtitulo";
 
 /** `sin-contenido` conserva el arte original; las demás etapas traen su propio arte con el mismo estilo. */
+// `subtituloAncho`: ancho en px del arte cuando la tarjeta se ensancha para que el subtítulo no haga salto (DC-323).
 export const HERO_ETAPAS = [
-  { etapa: "antes", key: "antes", to: "sports" },
-  { etapa: "en-juego", key: "live", to: "scheduleResults" },
-  { etapa: "despues", key: "after", to: "medals" },
-] as const satisfies readonly { etapa: string; key: string; to: RouteId }[];
+  { etapa: "antes", key: "antes", to: "sports", subtituloAncho: 1150 },
+  { etapa: "en-juego", key: "live", to: "scheduleResults", subtituloAncho: 1364 },
+  { etapa: "despues", key: "after", to: "medals", subtituloAncho: 1408 },
+] as const satisfies readonly { etapa: string; key: string; to: RouteId; subtituloAncho: number }[];
 
 export type HeroEtapaAlts = Record<(typeof HERO_ETAPAS)[number]["etapa"], Record<Piece, string>>;
 

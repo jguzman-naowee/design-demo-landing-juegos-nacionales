@@ -168,22 +168,28 @@ export const HeroLayers = ({ alts, etapaAlts, mascotLabel, children }: HeroLayer
                     />
                   </LinkIf>
                 </SoloEn>
-                {HERO_ETAPAS.map((h) => (
+                {HERO_ETAPAS.map((h) => {
+                  // La pieza más ancha desborda su caja por igual a cada lado: mismo eje que el título.
+                  const ancho = l.key === "subtitulo" ? h.subtituloAncho : l.width;
+                  const escala = ancho / l.width;
+                  const ensanche = escala === 1 ? {} : { width: `${escala * 100}%`, maxWidth: "none", marginLeft: `${(1 - escala) * 50}%` };
+                  return (
                   <SoloEn key={h.etapa} etapas={[h.etapa]}>
                     <LinkIf href={l.key === "titulo" ? routeHref(h.to) : undefined}>
                       <Image
                         src={l.src.replace(".webp", `-${h.etapa}.webp`)}
                         alt={etapaAlts[h.etapa][l.key as keyof typeof alts]}
-                        width={l.width}
+                        width={ancho}
                         height={l.height}
                         quality={90}
                         sizes="(min-width: 1024px) 40vw, 80vw"
                         className={cn("hero-piece h-auto w-full", `hero-in-${l.entrance}`)}
-                        style={pieceTiming(l)}
+                        style={{ ...pieceTiming(l), ...ensanche }}
                       />
                     </LinkIf>
                   </SoloEn>
-                ))}
+                  );
+                })}
               </>
             )}
           </div>
