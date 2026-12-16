@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Container } from "@/components/UX-UI/Container";
 import { routeHref } from "@/config/routes";
-import { getT } from "@/i18n/server";
+import { getLocale, getT } from "@/i18n/server";
 import { MedalDot } from "@/modules/competition/components/MedalDot";
 import { FINAL_START_DATE } from "@/modules/competition/constants";
 import { hoyDeEtapa } from "@/modules/competition/etapa";
@@ -9,6 +9,7 @@ import { buildMedalTable } from "@/modules/competition/medals";
 import { datosDe } from "@/modules/competition/porEtapa";
 import { daysBetween } from "@/modules/schedule/gamesSchedule";
 import { Flag } from "@/shared/components/competition/Flag";
+import { DateTbcInfo } from "@/shared/components/DateTbcInfo";
 import { SessionStatusLabel } from "@/shared/components/competition/SessionStatusPill";
 
 // Copys de las dos piezas propuestas; pasan al diccionario cuando se aprueben.
@@ -17,7 +18,6 @@ const COPY = {
   countdown: "Cuenta regresiva",
   countdownTitle: (n: number) => `Faltan ${n} días para la inauguración`,
   opening: "Inauguración",
-  tbc: "[FECHA POR CONFIRMAR]",
   today: "Hoy en los Juegos",
   live: "Competencias del día",
   medals: "Medallero parcial",
@@ -38,8 +38,10 @@ const LINK = "inline-flex min-h-11 items-center text-sm font-extrabold text-bran
 
 /** Cuenta regresiva a la inauguración. PROPUESTA: solo se pinta antes del arranque. */
 export const HomeCountdown = async () => {
-  const t = await getT();
+  const [t, locale] = await Promise.all([getT(), getLocale()]);
   const days = daysBetween(hoyDeEtapa("antes"), FINAL_START_DATE);
+  const openingDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${FINAL_START_DATE}T00:00:00Z`));
 
   return (
     <section aria-labelledby="home-cuenta" className="bg-surface pt-10">
@@ -50,8 +52,11 @@ export const HomeCountdown = async () => {
             <h2 id="home-cuenta" className="text-2xl leading-8 font-extrabold text-ink">
               {COPY.countdownTitle(days)}
             </h2>
-            <p className="text-base text-ink-soft">
-              {COPY.opening}: <strong className="font-bold text-ink">{COPY.tbc}</strong>
+            <p className="flex flex-wrap items-center text-base text-ink-soft">
+              <span>
+                {COPY.opening}: <strong className="font-bold text-ink">{openingDate}</strong>
+              </span>
+              <DateTbcInfo kind="games" className="-my-2 ml-1" />
             </p>
             <span className="flex flex-wrap items-center gap-2">
               <span className={BADGE}>{COPY.proposal}</span>

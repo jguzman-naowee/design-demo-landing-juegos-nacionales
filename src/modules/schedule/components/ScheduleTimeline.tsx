@@ -13,6 +13,7 @@ import { SelectField } from "@/components/UX-UI/SelectField";
 import type { TranslationKey } from "@/i18n/dictionary";
 import { useLocale, useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { FINAL_START_DATE } from "@/modules/competition/constants";
 import { hoyReal } from "@/modules/competition/etapa";
 import {
   addDays,
@@ -398,7 +399,8 @@ export const ScheduleTimeline = ({
       kind: "milestone",
       id: e.id,
       label: e.short,
-      sub: e.meta,
+      // Antes de la inauguración la fecha sigue siendo una estimación.
+      sub: e.kind === "ceremony" && today < FINAL_START_DATE ? `${e.meta} · ${t("dateTbc.title")}` : e.meta,
       sr: longDate(e.date, locale),
       date: e.date,
       text: longDate(e.date, locale),

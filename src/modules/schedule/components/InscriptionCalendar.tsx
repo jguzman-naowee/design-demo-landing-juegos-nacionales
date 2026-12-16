@@ -3,6 +3,7 @@ import { getLocale, getT } from "@/i18n/server";
 import { publicPath } from "@/lib/publicPath";
 import { ETAPA_DEMO, type Etapa, hoyDeEtapa } from "@/modules/competition/etapa";
 import { cn } from "@/lib/utils";
+import { DateTbcInfo } from "@/shared/components/DateTbcInfo";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { StatusPill } from "@/shared/components/StatusPill";
 import {
@@ -69,6 +70,10 @@ export const InscriptionCalendar = async ({
     "{date}",
   );
 
+  // La inscripción nominal es la que cierra pegada a la inauguración: se mueve con ella.
+  const dependsOnOpening = (stage: InscriptionStage) =>
+    stage.group === "schedule.group.nominal";
+
   const stageName = (stage: InscriptionStage) =>
     stage.group ? `${t(stage.group)} · ${t(stage.label)}` : t(stage.label);
 
@@ -100,12 +105,17 @@ export const InscriptionCalendar = async ({
                   <span className="sr-only">{i + 1}. </span>
                   {stageName(stage)}
                 </p>
-                <p className="text-sm text-ink-soft">
-                  {closesBefore}
-                  <time dateTime={stage.closesOn} className="font-semibold">
-                    {date.full}
-                  </time>
-                  {closesAfter}
+                <p className="flex flex-wrap items-center text-sm text-ink-soft">
+                  <span>
+                    {closesBefore}
+                    <time dateTime={stage.closesOn} className="font-semibold">
+                      {date.full}
+                    </time>
+                    {closesAfter}
+                  </span>
+                  {dependsOnOpening(stage) && (
+                    <DateTbcInfo kind="inscription" className="-my-3 ml-1" />
+                  )}
                 </p>
                 {label && (
                   <StatusPill
@@ -220,7 +230,12 @@ export const InscriptionCalendar = async ({
                       colSpan={group.group ? 1 : 2}
                       className="border-b border-border-soft px-4 py-2 font-normal"
                     >
-                      {t(stage.label)}
+                      <span className="flex items-center gap-1">
+                        {t(stage.label)}
+                        {dependsOnOpening(stage) && (
+                          <DateTbcInfo kind="inscription" className="-my-2" />
+                        )}
+                      </span>
                     </th>
 
                     {deadlines.map((d) => {

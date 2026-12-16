@@ -576,6 +576,28 @@
     }
   }
 
+  /* Aviso de «fecha por confirmar»: late tres veces al entrar en pantalla y se detiene (WCAG 2.2.2). */
+  .fecha-pulso[data-pulsa]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--color-brand-primary);
+    pointer-events: none;
+    animation: fecha-pulso 1.4s ease-out 3 both;
+  }
+
+  @keyframes fecha-pulso {
+    from {
+      transform: scale(1);
+      opacity: 0.5;
+    }
+    to {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+  }
+
   /* El bloque global ya anula duraciones; aquí se quitan también esperas y desplazamientos. */
   @media (prefers-reduced-motion: reduce) {
     .tl-card,
@@ -587,6 +609,9 @@
       clip-path: none !important;
     }
     .tl-pulse::after {
+      animation: none;
+    }
+    .fecha-pulso[data-pulsa]::after {
       animation: none;
     }
   }

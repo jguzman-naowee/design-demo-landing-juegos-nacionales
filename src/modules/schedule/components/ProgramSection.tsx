@@ -7,6 +7,7 @@ import { TABLE_HEAD_CELL } from "@/components/UX-UI/table";
 import { getLocale, getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { ScrollRegion } from "@/shared/components/competition/ScrollRegion";
+import { DateTbcInfo } from "@/shared/components/DateTbcInfo";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { buildProgram, MILESTONES } from "../program";
 
@@ -58,8 +59,20 @@ export const ProgramSection = async () => {
               </dt>
               {m.date && m.sample ? (
                 <>
-                  <dd data-etapa-solo="sin-contenido" className="text-xl font-bold text-ink-muted">{pending}</dd>
-                  <dd data-etapa-solo="antes en-juego despues" className="text-xl font-bold text-ink">{formatDate(locale, m.date)}</dd>
+                  {/* `data-etapa-solo` pasa a `display: contents`: el flex va en un `span` interior. */}
+                  <dd data-etapa-solo="sin-contenido" className="text-xl font-bold text-ink-muted">
+                    <span className="flex items-center gap-1">
+                      {pending}
+                      <DateTbcInfo kind="games" className="-my-2" />
+                    </span>
+                  </dd>
+                  <dd data-etapa-solo="antes" className="text-xl font-bold text-ink">
+                    <span className="flex items-center gap-1">
+                      {formatDate(locale, m.date)}
+                      <DateTbcInfo kind="games" className="-my-2" />
+                    </span>
+                  </dd>
+                  <dd data-etapa-solo="en-juego despues" className="text-xl font-bold text-ink">{formatDate(locale, m.date)}</dd>
                 </>
               ) : (
                 <dd className={cn("text-xl font-bold", m.date ? "text-ink" : "text-ink-muted")}>

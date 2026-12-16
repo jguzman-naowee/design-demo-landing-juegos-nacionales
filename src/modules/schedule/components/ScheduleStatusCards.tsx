@@ -2,6 +2,7 @@
 
 import { useLocale, useT } from "@/i18n/LocaleProvider";
 import { cn } from "@/lib/utils";
+import { DateTbcInfo } from "@/shared/components/DateTbcInfo";
 import { daysBetween, type GamesSchedule, phaseStatuses } from "../gamesSchedule";
 import { shortDate } from "../scheduleFormat";
 
@@ -16,7 +17,7 @@ const CARD = "flex flex-col gap-1 rounded-container bg-surface-muted px-5.5 py-5
 const EYEBROW = "text-xs font-bold tracking-label text-neutral-600 uppercase";
 const TITLE = "text-xl font-bold text-ink";
 
-/** «12 al 17 nov 2027»: el rango en una línea corta. */
+/** «1 al 6 nov 2027»: el rango en una línea corta. */
 const compactRange = (from: string, to: string, locale: string) => {
   const start = from.slice(0, 7) === to.slice(0, 7) ? String(Number(from.slice(8))) : shortDate(from, locale);
   return `${start} al ${shortDate(to, locale)} ${to.slice(0, 4)}`;
@@ -108,8 +109,9 @@ export const ScheduleStatusCards = ({ schedule, today, stacked }: ScheduleStatus
           <strong className={TITLE}>
             {gamesStart && gamesEnd ? t("schedule.now.gamesName") : t("schedule.now.gamesTbcTitle")}
           </strong>
-          <span className="text-sm text-ink-soft">
+          <span className="flex items-center text-sm text-ink-soft">
             {gamesStart && gamesEnd ? compactRange(gamesStart, gamesEnd, locale) : gamesSub()}
+            {gamesStart && gamesEnd && today < gamesStart && <DateTbcInfo kind="games" className="-my-3 ml-1" />}
           </span>
           {showGamesTile ? <span className="sr-only">{gamesSub()}</span> : gamesStart && gamesEnd && <span className="text-sm text-ink-soft">{gamesSub()}</span>}
         </div>
