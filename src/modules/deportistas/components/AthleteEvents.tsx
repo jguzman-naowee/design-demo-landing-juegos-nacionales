@@ -86,12 +86,10 @@ const statusOf = (items: Appearance[]): SessionStatus =>
  */
 export const AthleteEvents = async ({
   appearances,
-  classification,
   delegationId,
   etapa,
 }: {
   appearances: Appearance[];
-  classification?: string;
   /** Delegación del deportista: es la que se resalta en la tabla de posiciones. */
   delegationId: string;
   /** Etapa en que se pintan las posiciones de los deportes de conjunto. */
@@ -179,13 +177,9 @@ export const AthleteEvents = async ({
                           className={LINK}
                         >
                           {name}
-                          {classification ? ` ${classification}` : ""}
                         </Link>
                       ) : (
-                        <>
-                          {name}
-                          {classification ? ` ${classification}` : ""}
-                        </>
+                        <>{name}</>
                       )}
                     </span>
                     {tags.length > 0 && (
@@ -205,8 +199,6 @@ export const AthleteEvents = async ({
                   <span className="flex flex-col gap-0.5">
                     <span className="text-xs text-neutral-600">
                       {item.round}
-                      {item.provisional &&
-                        ` · ${t("athletes.profile.provisional")}`}
                     </span>
                     {summary && (
                       <span className="flex items-center gap-2 text-base font-semibold text-neutral-900">

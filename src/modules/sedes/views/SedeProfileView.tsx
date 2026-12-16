@@ -1,3 +1,4 @@
+import { MOSTRAR } from "@/config/pendientes";
 import { Mountain, Gauge, Thermometer, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -44,9 +45,9 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
   const stages = stagesOfSede(sede.slug);
   const sports = sportsOfSede(sede.slug);
   const region = regionOf(sede);
-  const climate = CLIMATE_OF_SEDE[sede.slug];
+  const climate = MOSTRAR.venueClimate ? CLIMATE_OF_SEDE[sede.slug] : undefined;
   const coords = coordsOfSede(sede, stages);
-  const others = VENUES.filter((venue) => venue.level === sede.level && venue.slug !== sede.slug).slice(0, 3);
+  const others = VENUES.filter((venue) => (!MOSTRAR.venueLevel || venue.level === sede.level) && venue.slug !== sede.slug).slice(0, 3);
 
   // Sin contenido cargado no hay programación ni medallas, aunque el modelo de ejemplo las tenga.
   const sessionsOf = (etapa: Etapa) =>
@@ -76,7 +77,7 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
         crumbs={[
           crumb(t, "home", "nav.home"),
           crumb(t, "venues"),
-          { label: t(`venues.level.${sede.level}`) },
+          ...(MOSTRAR.venueLevel ? [{ label: t(`venues.level.${sede.level}`) }] : []),
           { label: sede.name },
         ]}
         title={sede.name}
@@ -84,9 +85,11 @@ export const SedeProfileView = async ({ sede }: { sede: Sede }) => {
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <div className="flex min-w-0 flex-1 basis-96 flex-col gap-4">
             <p className="flex flex-wrap items-center gap-2.5 text-[15px] font-semibold text-brand-primary-100">
-              <span className="rounded-full bg-dark-blue-500 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white uppercase">
-                {t(`venues.levelOne.${sede.level}`)}
-              </span>
+              {MOSTRAR.venueLevel && (
+                <span className="rounded-full bg-dark-blue-500 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white uppercase">
+                  {t(`venues.levelOne.${sede.level}`)}
+                </span>
+              )}
               {region && (
                 <>
                   <Image

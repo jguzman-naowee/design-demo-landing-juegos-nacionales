@@ -1,3 +1,4 @@
+import { MOSTRAR } from "@/config/pendientes";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { RichText } from "@/components/UX-UI/RichText";
@@ -190,8 +191,8 @@ export const SportModalities = async ({ sportId, className }: { sportId: string;
 
 export const SportRules = async ({ editorial, className }: { editorial: EntityEditorial | null; className?: string }) => {
   const t = await getT();
-  const system = editorial?.competitionSystem;
-  const rules = editorial?.rulesSummary;
+  const system = MOSTRAR.sportReview ? editorial?.competitionSystem : undefined;
+  const rules = MOSTRAR.sportReview ? editorial?.rulesSummary : undefined;
   return (
     <Panel id="reglas" title={t("sportPage.rulesTitle")} isEmpty={!system && !rules} emptyMessage={t("entity.sport.systemEmpty")} className={className}>
       {system && (
@@ -234,7 +235,7 @@ export const SportSedes = async ({ sportId, className }: { sportId: string; clas
                 className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink hover:border-brand-primary"
               >
                 {sede.name}
-                <span className="text-xs font-normal text-neutral-600">{t(`venues.levelOne.${sede.level}`)}</span>
+                {MOSTRAR.venueLevel && <span className="text-xs font-normal text-neutral-600">{t(`venues.levelOne.${sede.level}`)}</span>}
               </Link>
             </li>
           ))}

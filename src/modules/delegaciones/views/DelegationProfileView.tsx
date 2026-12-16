@@ -1,3 +1,4 @@
+import { MOSTRAR } from "@/config/pendientes";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -400,7 +401,7 @@ export const DelegationProfileView = async ({
                                 {sede.name}
                               </Link>
                               <span className="text-[13px] text-neutral-600">
-                                {t(`venues.levelOne.${sede.level}`)} · {own.map((sport) => sport.name).join(", ")}
+                                {MOSTRAR.venueLevel && `${t(`venues.levelOne.${sede.level}`)} · `}{own.map((sport) => sport.name).join(", ")}
                               </span>
                             </span>
                             <SportBubbles sports={own.map(toBubble)} name={sede.name} />

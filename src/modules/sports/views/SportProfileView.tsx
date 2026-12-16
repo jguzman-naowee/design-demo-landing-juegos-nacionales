@@ -1,3 +1,4 @@
+import { MOSTRAR } from "@/config/pendientes";
 import { Suspense } from "react";
 import Image from "next/image";
 import { Carousel } from "@/components/UX-UI/Carousel";
@@ -45,6 +46,7 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
   const t = await getT();
   const locale = await getLocale();
   const editorial = await content.getEntityEditorial("sport", sport.id);
+  const description = MOSTRAR.sportReview ? editorial?.description : undefined;
   // Sin fotos propias la galería nunca queda vacía: relleno de stock (CLAUDE.md, regla 6).
   const own = await content.listPhotos({ albumSlug: sport.id, limit: 12 });
   const gallery = own.items.length ? own.items : dummyPhotosFor(sport.id);
@@ -113,7 +115,7 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
           <ProfileIntro
             label={t("sportPage.how")}
             heading={
-              editorial?.description || entry?.manual
+              description || entry?.manual
                 ? t("sportPage.how")
                 : undefined
             }
@@ -127,11 +129,11 @@ export const SportProfileView = async ({ sport }: { sport: Sport }) => {
             }
             facts={facts}
           >
-            {editorial?.description && (
+            {description && (
               <SportDescription
                 sport={sport.name}
-                summary={<RichText value={editorial.description} />}
-                full={<RichText value={editorial.longDescription ?? editorial.description} tone="strong" />}
+                summary={<RichText value={description} />}
+                full={<RichText value={editorial?.longDescription ?? description} tone="strong" />}
               />
             )}
             {entry?.manual && (

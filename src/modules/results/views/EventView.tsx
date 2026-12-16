@@ -29,7 +29,6 @@ import { SessionStatusPill } from "@/shared/components/competition/SessionStatus
 import { StandingsTable } from "@/modules/competition/components/StandingsTable";
 import { matchHref } from "@/modules/results/links";
 import type { CompetitionEvent } from "@/modules/competition/types";
-import { publicPath } from "@/lib/publicPath";
 import { RoundHeader } from "@/modules/results/components/RoundHeader";
 import { RoundResults } from "@/modules/results/components/RoundResults";
 
@@ -114,23 +113,6 @@ const RoundOutcome = async ({ event, sessionId, etapa }: { event: CompetitionEve
         </p>
       )}
     </>
-  );
-};
-
-const PlanillaLink = async ({ sessionId, etapa }: { sessionId: string; etapa: Etapa }) => {
-  const t = await getT();
-  const planilla = datosDe(etapa).getResult(sessionId)?.planilla;
-  if (!planilla) return null;
-  return (
-    <a
-      href={publicPath(planilla.url)}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${t("event.planilla")}: ${planilla.nombre} (${t("sportsHub.newTab")})`}
-      className="inline-flex min-h-11 w-fit items-center rounded-full border border-border-field px-4 py-2 text-sm font-bold text-ink-soft hover:border-brand-primary hover:text-brand-primary"
-    >
-      {t("event.planilla")}
-    </a>
   );
 };
 
@@ -231,10 +213,6 @@ export const EventView = async ({ event }: { event: CompetitionEvent }) => {
                     vista={(etapa) => <RoundOutcome event={event} sessionId={session.id} etapa={etapa} />}
                   />
                 </RoundHeader>
-                <PorEtapa
-                  clave={(etapa) => (datosDe(etapa).getResult(session.id)?.planilla ? firmaDeSesion(session.id, etapa) : "-")}
-                  vista={(etapa) => <PlanillaLink sessionId={session.id} etapa={etapa} />}
-                />
               </Container>
             </article>
           ))}

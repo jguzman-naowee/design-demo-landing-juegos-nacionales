@@ -62,8 +62,7 @@ export const RoundHeader = async ({
             <span className="min-w-0 flex-1">
               <span className="block truncate font-display text-lg font-extrabold">{venue.name}</span>
               <span className="block text-sm text-white/85 sm:truncate">
-                {t("stages.locality", { locality: venue.locality })}
-                {city ? ` · ${city}` : ""}
+                {city ?? ""}
               </span>
             </span>
             <span className="hidden items-center gap-1 text-sm font-bold sm:flex">

@@ -100,14 +100,6 @@ export const AthleteProfileView = async ({ athlete }: { athlete: Athlete }) => {
       label: t("athletes.col.sex"),
       value: t(`athletes.sex.${sexOf(athlete)}`),
     },
-    ...(athlete.classification
-      ? [
-          {
-            label: t("athlete.classification"),
-            value: athlete.classification,
-          },
-        ]
-      : []),
   ];
 
   return (
@@ -257,7 +249,6 @@ export const AthleteProfileView = async ({ athlete }: { athlete: Athlete }) => {
                     ) : (
                       <AthleteEvents
                         appearances={porEtapa[etapa].appearances}
-                        classification={athlete.classification}
                         delegationId={athlete.delegationId}
                         etapa={etapa}
                       />

@@ -1,5 +1,6 @@
 "use client";
 
+import { MOSTRAR } from "@/config/pendientes";
 import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -296,7 +297,7 @@ export const ScheduleMonth = ({
                         {/* Sin horas (DC-319): a la izquierda va la bandera de la sede (DC-322). */}
                         {e.sede && (
                           <span className="relative mt-0.5 flex h-5 w-7.5 flex-none items-center justify-center overflow-hidden rounded-[3px] bg-surface-muted text-[10px] font-bold text-ink-soft ring-1 ring-border-soft">
-                            {e.sede.initials}
+                            {MOSTRAR.venueInitials && e.sede.initials}
                             {e.sede.hasFlag !== false && (
                               <Image src={`/images/sedes/${e.sede.slug}.png`} alt="" width={60} height={40} className="absolute inset-0 size-full object-cover" />
                             )}

@@ -1,3 +1,4 @@
+import { MOSTRAR } from "@/config/pendientes";
 import { Check, Landmark, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -89,9 +90,11 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
       >
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <p className="flex min-w-0 flex-1 basis-96 flex-wrap items-center gap-2.5 text-[15px] font-semibold text-brand-primary-100">
-            <span className="rounded-full bg-dark-blue-500 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white uppercase">
-              {t(`venues.levelOne.${sede.level}`)}
-            </span>
+            {MOSTRAR.venueLevel && (
+              <span className="rounded-full bg-dark-blue-500 px-2.5 py-1 text-xs font-extrabold tracking-wider text-white uppercase">
+                {t(`venues.levelOne.${sede.level}`)}
+              </span>
+            )}
             {region && (
               <Image
                 src={`/images/delegaciones/${region.flag}.png`}
@@ -102,7 +105,7 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
               />
             )}
             <span>
-              {[stage.locality, sede.name, address].filter(Boolean).join(" · ")}
+              {[sede.name, address].filter(Boolean).join(" · ")}
             </span>
           </p>
         </div>
@@ -174,7 +177,7 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
                     <div className="min-w-0">
                       <p className="text-[15px] font-bold text-ink">{address ?? t("stages.addressPending")}</p>
                       <p className="text-[13px] text-neutral-600">
-                        {[stage.locality, sede.name].filter(Boolean).join(", ")}
+                        {sede.name}
                         {hasCoords && ` · ${stage.lat!.toFixed(2)}°, ${stage.lng!.toFixed(2)}°`}
                       </p>
                     </div>
@@ -217,7 +220,7 @@ export const StageProfileView = async ({ stage, sede }: { stage: Stage; sede: Se
                           <span className="flex flex-col gap-0.5 p-4">
                             <b className="text-[15px] font-extrabold text-ink group-hover:underline">{other.name}</b>
                             <span className="text-[13px] text-neutral-600">
-                              {other.locality} · {other.sportIds.length} {t("sedes.sports")}
+                              {other.sportIds.length} {t("sedes.sports")}
                             </span>
                           </span>
                         </Link>

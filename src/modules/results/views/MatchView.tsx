@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Container } from "@/components/UX-UI/Container";
 import { crumb, routeHref } from "@/config/routes";
 import { getLocale, getT } from "@/i18n/server";
-import { publicPath } from "@/lib/publicPath";
 import { cn } from "@/lib/utils";
 import { StandingsTable } from "@/modules/competition/components/StandingsTable";
 import {
@@ -62,12 +61,9 @@ const Side = ({ id, align, pendingLabel }: { id?: string; align: "start" | "end"
   </Link>
   );
 
-const PlayerRow = ({ player, t }: { player: LineupPlayer; t: T }) => (
+// El backend solo trae el nombre: sin dorsal, titular ni posición.
+const PlayerRow = ({ player }: { player: LineupPlayer }) => (
   <li className="flex min-h-12 items-center gap-3 px-3 py-2 odd:bg-surface-soft">
-    <span className="flex size-8 flex-none items-center justify-center rounded-full bg-brand-primary text-xs font-extrabold text-white tabular-nums">
-      <span aria-hidden>{player.number}</span>
-      <span className="sr-only">{t("match.number", { n: player.number })}</span>
-    </span>
     <span className="min-w-0 flex-1 text-sm font-semibold text-ink">
       {/* Solo los inscritos tienen ficha: el resto de la nómina va sin enlace. */}
       {player.athleteId ? (
@@ -78,19 +74,12 @@ const PlayerRow = ({ player, t }: { player: LineupPlayer; t: T }) => (
         player.name
       )}
     </span>
-    {player.position && <span className="text-right text-xs font-bold text-neutral-600">{player.position}</span>}
   </li>
 );
 
 const Lineup = ({ eventId, delegationId, t, defaultOpen }: { eventId: string; delegationId: string; t: T; defaultOpen?: boolean }) => {
   const players = lineupOf(eventId, delegationId);
-  const starters = players.filter((p) => p.starter);
-  const bench = players.filter((p) => !p.starter);
   const name = getDelegation(delegationId)?.name ?? delegationId;
-  const groups = bench.length > 0
-    ? [{ label: t("match.starters"), players: starters }, { label: t("match.bench"), players: bench }]
-    : [{ label: undefined, players: starters }];
-
   return (
     <TeamPanel
       label={t("match.lineupOf", { team: name })}
@@ -102,18 +91,11 @@ const Lineup = ({ eventId, delegationId, t, defaultOpen }: { eventId: string; de
         </>
       }
     >
-      {groups.map((group) => (
-        <div key={group.label ?? "all"}>
-          {group.label && (
-            <p className="px-4 pt-4 pb-2 text-xs font-bold tracking-label text-neutral-600 uppercase">{group.label}</p>
-          )}
-          <ol className="flex flex-col">
-            {group.players.map((player) => (
-              <PlayerRow key={player.number} player={player} t={t} />
-            ))}
-          </ol>
-        </div>
-      ))}
+      <ol className="flex flex-col">
+        {players.map((player, i) => (
+          <PlayerRow key={`${i}-${player.name}`} player={player} />
+        ))}
+      </ol>
     </TeamPanel>
   );
 };
@@ -163,19 +145,6 @@ const Scoreboard = async ({ event, sessionId, etapa }: { event: CompetitionEvent
         </dl>
       )}
       {score?.provisional && <p className="mt-4 text-center text-sm text-neutral-600">{t("match.liveNote")}</p>}
-      {result?.planilla && (
-        <div className="mt-5 flex justify-center">
-          <a
-            href={publicPath(result.planilla.url)}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${t("event.planilla")}: ${result.planilla.nombre} (${t("sportsHub.newTab")})`}
-            className={PILL_LINK}
-          >
-            {t("event.planilla")}
-          </a>
-        </div>
-      )}
     </section>
   );
 };

@@ -1,5 +1,4 @@
 import { FileText } from "lucide-react";
-import { MAIN_ACTION } from "@/components/layout/navigation";
 import { getT } from "@/i18n/server";
 import { getSport } from "@/modules/competition/queries";
 import type { IntentLetter } from "../compliance";
@@ -14,8 +13,8 @@ const formatDate = (date: string) =>
   });
 
 /**
- * Certificados de intención: fecha y enlace a la plataforma, que es donde se ven
- * (pedido de producto, 2026-12-03). Sin estado a la vista. El vacío lo pone `Panel`.
+ * Certificados de intención: solo deporte y fecha, que es lo que el backend trae.
+ * Sin estado ni archivo a la vista. El vacío lo pone `Panel`.
  */
 export const IntentLetters = async ({
   letters,
@@ -47,18 +46,6 @@ export const IntentLetters = async ({
                 date: formatDate(letter.date),
               })}
             </p>
-            {letter.fileUrl ? (
-              <a
-                href={MAIN_ACTION.href}
-                className="mt-2 inline-flex min-h-11 items-center rounded-full border border-border-field px-3.5 text-xs font-extrabold text-ink-soft hover:border-brand-primary hover:text-brand-primary"
-              >
-                {t("entity.delegation.letterView")}
-              </a>
-            ) : (
-              <span className="mt-1 text-xs text-neutral-600">
-                {t("entity.delegation.letterPending")}
-              </span>
-            )}
           </li>
         );
       })}

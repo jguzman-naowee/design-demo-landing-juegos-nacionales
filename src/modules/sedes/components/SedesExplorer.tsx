@@ -1,5 +1,6 @@
 "use client";
 
+import { MOSTRAR } from "@/config/pendientes";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -212,7 +213,7 @@ export const SedesExplorer = ({
                           : "border-border-soft",
                       )}
                     >
-                      {sede.initials}
+                      {MOSTRAR.venueInitials && sede.initials}
                       {sede.hasFlag !== false && (
                         <Image
                           src={`/images/sedes/${sede.slug}.png`}
@@ -297,9 +298,11 @@ export const SedesExplorer = ({
         key={current.slug}
         className="animate-fade-up relative z-10 flex flex-col items-center gap-1.5 text-center"
       >
-        <p className="text-xs font-semibold tracking-label text-neutral-600 uppercase">
-          {t(`venues.levelOne.${current.level}`)}
-        </p>
+        {MOSTRAR.venueLevel && (
+          <p className="text-xs font-semibold tracking-label text-neutral-600 uppercase">
+            {t(`venues.levelOne.${current.level}`)}
+          </p>
+        )}
         <h2 className="font-display text-xl leading-6 font-bold text-neutral-900">
           {current.name}
         </h2>
