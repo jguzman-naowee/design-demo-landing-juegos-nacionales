@@ -647,7 +647,7 @@ const dictionaries = {
     "program.col.sede": "Sede",
     "schedule.legend": "Cierre de inscripciones",
     "schedule.calendarAlt":
-      "Calendario de cierre de inscripciones. Intención de participación: 30 de agosto de 2025. Inscripción numérica: 30 de marzo de 2027. Lista larga, Nacionales: 30 de mayo de 2027. Lista larga, Paranacionales: 30 de junio de 2027. Inscripción nominal, Nacionales: 30 de septiembre de 2027. Inscripción nominal, Paranacionales: 30 de octubre de 2027.",
+      "Calendario de cierre de inscripciones. Intención de participación: 30 de agosto de 2026. Inscripción numérica: 30 de marzo de 2027. Lista larga, Nacionales: 30 de mayo de 2027. Lista larga, Paranacionales: 30 de junio de 2027. Inscripción nominal, Nacionales: 30 de septiembre de 2027. Inscripción nominal, Paranacionales: 30 de octubre de 2027.",
     "schedule.table.caption":
       "Calendario de cierre de inscripciones por etapa",
     "schedule.table.region": "Calendario de cierre de inscripciones (desplazable)",
@@ -1735,7 +1735,7 @@ const dictionaries = {
     "program.col.sede": "Host city",
     "schedule.legend": "Registration deadline",
     "schedule.calendarAlt":
-      "Registration deadline calendar. Intention to participate: 30 August 2025. Numeric registration: 30 March 2027. Long list, National Games: 30 May 2027. Long list, Para National Games: 30 June 2027. Nominal registration, National Games: 30 September 2027. Nominal registration, Para National Games: 30 October 2027.",
+      "Registration deadline calendar. Intention to participate: 30 August 2026. Numeric registration: 30 March 2027. Long list, National Games: 30 May 2027. Long list, Para National Games: 30 June 2027. Nominal registration, National Games: 30 September 2027. Nominal registration, Para National Games: 30 October 2027.",
     "schedule.table.caption": "Registration deadline calendar by stage",
     "schedule.table.region": "Registration deadline calendar (scrollable)",
     "schedule.table.number": "No.",

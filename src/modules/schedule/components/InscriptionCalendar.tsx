@@ -1,6 +1,4 @@
-import { Download } from "lucide-react";
 import { getLocale, getT } from "@/i18n/server";
-import { publicPath } from "@/lib/publicPath";
 import { ETAPA_DEMO, type Etapa, hoyDeEtapa } from "@/modules/competition/etapa";
 import { cn } from "@/lib/utils";
 import { DateTbcInfo } from "@/shared/components/DateTbcInfo";
@@ -11,7 +9,6 @@ import {
   getDeadlines,
   getStageStatuses,
   groupStages,
-  INSCRIPTION_CALENDAR_PNG,
   type InscriptionStage,
   type StageStatus,
 } from "../inscriptionCalendar";
@@ -272,14 +269,6 @@ export const InscriptionCalendar = async ({
 
       <div className="flex flex-col items-start gap-2 text-sm text-ink-soft md:flex-row md:items-center md:justify-between">
         <p>{t("schedule.status.asOf", { date: today })}</p>
-        <a
-          href={publicPath(INSCRIPTION_CALENDAR_PNG)}
-          download
-          className="inline-flex items-center gap-1.5 font-semibold text-brand-primary underline underline-offset-4"
-        >
-          <Download aria-hidden className="size-4" />
-          {t("schedule.download")}
-        </a>
       </div>
     </div>
   );

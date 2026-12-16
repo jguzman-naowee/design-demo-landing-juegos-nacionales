@@ -13,9 +13,6 @@ export interface InscriptionStage {
 
 export type StageStatus = "closed" | "next" | "upcoming";
 
-/** Arte original, que se sigue ofreciendo como descarga. */
-export const INSCRIPTION_CALENDAR_PNG = "/images/Calendario.png";
-
 // Fechas de la revisión del cliente (07-dic-2026).
 export const INSCRIPTION_STAGES: InscriptionStage[] = [
   { label: "schedule.row.intent", opensOn: "2026-08-01", closesOn: "2026-08-30" },

@@ -17,7 +17,6 @@ Estado: PROVISIONAL. Inventario automático de `public/images` y `public/Media` 
 | `/Media/Logos/spanish-language-square.svg` | components/layout/LocaleSwitch.tsx | sin documentar | Confirmar origen |
 | `/Media/Noticias/noticia-1.png` | content/fixtures/index.ts | sin documentar | Confirmar origen |
 | `/Media/Noticias/noticia-2.png` | content/fixtures/index.ts | sin documentar | Confirmar origen |
-| `/images/Calendario.png` | modules/schedule/inscriptionCalendar.ts | sin documentar | Confirmar origen |
 | `/images/banner-encabezado.png` | shared/components/PageHero.tsx | sin documentar | Confirmar origen |
 | `/images/banner-falta-1-ano.png` | modules/historia/components/Cierre2027.tsx | sin documentar | Confirmar origen |
 | `/images/banner-hero-principal.jpg` | modules/home/views/HomeView.tsx | arte de Naki entregado por el negocio (Descargas, 27-nov) | Confirmar origen |
