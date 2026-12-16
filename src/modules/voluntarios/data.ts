@@ -3,10 +3,6 @@ import { VENUES } from "@/modules/sedes/data";
 /** Periodo de inscripción (levantamiento del 23-nov-2026): lo leen la página y el cronograma. */
 export const VOLUNTEER_PERIOD = { start: "2027-01-01", end: "2027-04-30" } as const;
 
-/** Máximos del formulario, pedidos por la PMO (revisión 01-dic-2026). */
-export const MAX_SEDES = 2;
-export const MAX_AREAS = 4;
-
 /** Las 12 áreas que compartió la PMO (correo del 02-dic-2026), en su orden. Preliminares hasta que confirme el cliente. */
 const ROLES = [
   { id: "alojamiento", icon: "hotel", title: "Alojamiento", text: "Acompaña a las delegaciones en los hoteles: llegada, habitaciones y novedades." },
@@ -30,7 +26,7 @@ export const VOLUNTARIOS = {
     title: "Vive los Juegos desde adentro",
     paragraphs: [
       "El voluntariado es el corazón de los XXIII Juegos Nacionales y VII Juegos Paranacionales. Cerca de 1.100 personas acompañarán a deportistas, delegaciones y público en las sedes de Córdoba y Sucre.",
-      "No necesitas experiencia previa: te formamos para las áreas que elijas y te acompañamos durante todo el evento.",
+      "No necesitas experiencia previa: te formamos para el área que te asignen y te acompañamos durante todo el evento.",
     ],
     facts: [
       { value: "~1.100", label: "Voluntarios convocados" },
@@ -40,15 +36,15 @@ export const VOLUNTARIOS = {
   },
   roles: ROLES,
   requirements: [
-    "Tener 16 años o más (menores de edad, con autorización del acudiente).",
+    "Tener 16 años o más.",
     "Disponibilidad mínima de 5 días durante los Juegos.",
     "Asistir a la jornada de formación virtual.",
     "Ganas de servir y trabajar en equipo.",
   ],
   steps: [
-    { title: "Regístrate", text: "Diligencia el formulario con tus datos, tus áreas de preferencia (hasta 4) y tu sede (hasta 2)." },
+    { title: "Regístrate", text: "Diligencia el formulario con tus datos, tu lugar de residencia y tu foto tipo documento." },
     { title: "Fórmate", text: "Completa la formación virtual y la inducción en tu sede." },
-    { title: "Recibe tu acreditación", text: "Te asignamos área, sede y turnos, y recibes tu uniforme." },
+    { title: "Recibe tu acreditación", text: "La organización revisa tus datos y tu foto, te asigna área, sede y turnos, y te acredita." },
     { title: "¡Vive los Juegos!", text: "Acompaña a los deportistas y haz parte de la historia." },
   ],
   faq: [
@@ -57,19 +53,12 @@ export const VOLUNTARIOS = {
     { id: "certificado", title: "¿Recibo certificado?", content: "Sí. Al cumplir los turnos asignados recibes un certificado con las horas de servicio." },
   ],
   minAge: 16,
-  /** Foto tipo documento: formatos y peso máximo que acepta el formulario. */
-  photo: { accept: ["image/jpeg", "image/png"], maxBytes: 2 * 1024 * 1024 },
-  /** DEMO: los documentos reales los define el comité organizador. */
-  committeeDocuments: [
-    { id: "doc-identidad", label: "Copia del documento de identidad" },
-    { id: "doc-eps", label: "Certificado de afiliación a salud (EPS)" },
-    { id: "doc-antecedentes", label: "Certificado de antecedentes" },
-  ],
+  /** Foto: misma regla que en Acreditaciones (JPG o PNG, 5 MB, 300 px, de frente y fondo blanco). */
+  photo: { accept: ["image/jpeg", "image/png"], maxBytes: 5 * 1024 * 1024, minPx: 300 },
   documentTypes: [
     { value: "CC", label: "Cédula de ciudadanía" },
     { value: "TI", label: "Tarjeta de identidad" },
     { value: "CE", label: "Cédula de extranjería" },
-    { value: "PPT", label: "Permiso por protección temporal" },
     { value: "PA", label: "Pasaporte" },
   ],
 } as const;
