@@ -30,7 +30,7 @@ const CONTINUATION = {
   team: `Los partidos se programan durante varias jornadas en los escenarios designados para el deporte, con árbitros certificados por la federación. Los marcadores se publican en el calendario oficial al terminar cada encuentro, y el medallero se actualiza cuando se juegan las finales.`,
 };
 
-// Cuerpo del modal, después del resumen. El último párrafo (la nota de demo) va siempre.
+// Cuerpo del modal, después del resumen. El último párrafo (remite al manual) va siempre.
 const BODY = {
   individual: (n: string) => [
     `${n} forma parte del programa de los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027. Las pruebas se organizan por rama (femenina y masculina) y por categoría de edad, de modo que cada deportista compite contra quienes tienen su misma condición y nivel.`,
@@ -38,7 +38,7 @@ const BODY = {
     `Antes de los Juegos, cada delegación define su equipo a partir de los resultados de sus campeonatos departamentales y de las marcas mínimas que fija la federación. Por eso en las pruebas coinciden deportistas con trayectoria internacional y jóvenes que compiten por primera vez en un evento de carácter nacional.`,
     `Durante la competencia, los jueces verifican la inscripción, el uniforme y el material de cada deportista antes de cada prueba. Cualquier reclamación sobre un resultado se presenta por escrito ante el jurado de apelación, dentro del plazo que fija el reglamento, y su decisión es definitiva.`,
     `Además de las medallas por prueba, los resultados suman puntos para la clasificación general por delegaciones. Esa tabla se consulta en el medallero de los Juegos y permite comparar el rendimiento de cada departamento en el conjunto del programa deportivo.`,
-    `Cada delegación puede inscribir deportistas según lo que fija el reglamento del deporte. Las reglas completas, las modalidades y los cambios más recientes están en el manual de competencia, disponible en la sección de documentos. Este texto es un resumen de demostración y será reemplazado por el contenido oficial.`,
+    `Cada delegación puede inscribir deportistas según lo que fija el reglamento del deporte. Las reglas completas, las modalidades y los cambios más recientes están en el manual de competencia, disponible en la sección de documentos.`,
   ],
   team: (n: string) => [
     `${n} forma parte del programa de los XXIII Juegos Deportivos Nacionales y VII Juegos Paranacionales 2027. Cada delegación inscribe equipos por rama (femenina y masculina) y por categoría, y todos se miden en los escenarios designados para el deporte.`,
@@ -46,7 +46,7 @@ const BODY = {
     `Cada delegación conforma su equipo a partir de sus torneos departamentales y de las convocatorias de su liga. Las nóminas se inscriben antes del inicio de los Juegos y solo se permiten cambios por lesión o fuerza mayor, con la autorización del comité organizador.`,
     `Antes de cada partido, los árbitros revisan la nómina, los uniformes y los documentos de los jugadores. Las sanciones que se acumulan durante el torneo, como tarjetas o expulsiones, pueden impedir que un jugador participe en el siguiente encuentro.`,
     `La posición final de cada equipo suma puntos para la clasificación general por delegaciones. Esa tabla se consulta en el medallero de los Juegos y permite comparar el rendimiento de cada departamento en el conjunto del programa deportivo.`,
-    `Los criterios de desempate, el número de jugadores por equipo y la duración de los partidos están en el reglamento y en el manual de competencia, disponibles en la sección de documentos. Este texto es un resumen de demostración y será reemplazado por el contenido oficial.`,
+    `Los criterios de desempate, el número de jugadores por equipo y la duración de los partidos están en el reglamento y en el manual de competencia, disponibles en la sección de documentos.`,
   ],
 };
 

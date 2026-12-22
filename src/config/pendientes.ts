@@ -3,5 +3,5 @@ export const MOSTRAR: Record<"venueLevel" | "venueClimate" | "venueInitials" | "
   venueLevel: false, // principal / subsede / alterna y lo que se agrupa por ello
   venueClimate: false, // altura, presión y temperatura de la sede
   venueInitials: false, // siglas de la sede
-  sportReview: false, // descripción, sistema de competencia y resumen del reglamento del deporte
+  sportReview: true, // descripción, sistema de competencia y resumen del reglamento del deporte; visible con textos de ejemplo
 };
